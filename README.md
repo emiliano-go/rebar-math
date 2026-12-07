@@ -88,15 +88,18 @@ generic tactics, one oracle call per rung, first close wins, no model at all.
 
 | ladder | statements | closed | per item | miss |
 |---|---|---|---|---|
-| corpus preludes as authored (11 rungs) | 28 | 25 (89.3%) | 2.9 s | 2 propositional, 1 derivative |
-| Mathlib imported everywhere (13 rungs, goal renamed) | 28 | **27 (96.4%)** | 9.0 s | the derivative |
+| corpus preludes as authored (13 rungs) | 28 | 27 (96.4%) | 3.2 s | the derivative |
+| Mathlib imported everywhere (13 rungs, goal renamed) | 28 | 27 (96.4%) | 9.0 s | the derivative |
 
-Wins by rung at 27/28: `rfl` 8, `omega` 7, `simp` 4, `decide` 3, `tauto` 2,
-`ring`, `positivity`, `norm_num` 1 each. The two propositional misses exist
-because those items' own preludes are core-only, where `tauto`/`aesop` do not
-exist; importing Mathlib closes both, and the goal has to be renamed because
-Mathlib already declares `add_zero`. The corpus is solvable by search - a
-zero from the model is a property of the model, not of the task.
+Wins by rung without `--mathlib-all`: `rfl` 8, `omega` 7, `simp` 4, `decide`
+3, `grind` 2, `ring`, `positivity`, `norm_num` 1 each - `grind` is in this
+core Lean and closes the two propositional items there. With Mathlib
+imported everywhere `tauto` takes those two instead, and the goal has to be
+renamed `rebar_check` because Mathlib already declares `add_zero` (without
+the rename every rung fails on the name clash). The corpus is solvable by
+search - a zero from the model is a property of the model, not of the task.
+The one statement search does not close is the derivative, which needs the
+specific lemma (`hasDerivAt_pow`) rather than any generic rung.
 
 **B - an open book of proofs (`openbook.py`).** The same `ByteIndex`, the
 same gate, prefilled from a corpus of proven Lean, with a tight prompt that
