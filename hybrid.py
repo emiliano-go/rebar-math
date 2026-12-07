@@ -153,7 +153,7 @@ def render(items, rows, summary, path):
            "a rung template; where that fails, the gold lemma's name is tried "
            "as an upper bound on what the templates can express. Corpus: %d "
            "statements whose proof is a single lemma application, every gold "
-           "verified before the run.\\n"
+           "verified before the run."
            % (latexout.esc(summary["project"]), summary["top_k"],
               len(items))]
     table = []
@@ -181,7 +181,7 @@ def render(items, rows, summary, path):
                "premises closed %d; with the gold lemma's name handed over, "
                "the templates close %d. %d oracle calls, %.0f s. Retrieval put "
                "the gold lemma in the top %d for %d of the %d items that "
-               "reached stage 2; it missed the name on %s.\\n"
+               "reached stage 2; it missed the name on %s."
                % (summary["ladder_closed"], summary["items"],
                   summary["ladder_closed"] + summary["retrieved_closed"],
                   summary["ladder_closed"] + summary["retrieved_closed"]
@@ -194,7 +194,6 @@ def render(items, rows, summary, path):
     for item in items:
         r = rows[item["id"]]
         out.append("\\section*{%s}" % latexout.esc(item["id"]))
-        out.append("\\begin{statement}%s\\end{statement}" % item["latex"])
         out.append(latexout.listing(
             "%s%s := %s" % (item.get("prelude", ""), item["statement"],
                             item["gold"]), "gold proof"))
@@ -202,13 +201,13 @@ def render(items, rows, summary, path):
             out.append(latexout.listing(r["stage2"]["proof"],
                                         "retrieved substitution"))
         if r.get("retrieved"):
-            out.append("\\noindent Retrieved: %s.\\n"
+            out.append("\\noindent Retrieved: %s."
                        % ", ".join("\\texttt{%s}" % latexout.esc(n)
                                    for n in r["retrieved"]))
         for label, cell in (r["cells"] or {}).items():
             if not cell["tried"]:
                 continue
-            out.append("\\noindent %s cell: %s.\\n"
+            out.append("\\noindent %s cell: %s."
                        % (latexout.esc(label),
                           "closed" if cell["solved"] else "open"))
     out.append("\n\\end{document}\n")

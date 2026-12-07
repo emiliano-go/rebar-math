@@ -113,10 +113,13 @@ def main():
     # the retrieval layer: tokens must see shape, not just identifiers, and
     # the eval set must be scored rather than asserted
     import premise
-    gate("premise tokens carry operators and drop binders",
-         "^" in premise.tokens("0 <= x ^ 2") and "x" not in premise.tokens(
-             "0 <= x ^ 2"),
+    gate("premise tokens carry operators and keep binders",
+         "^" in premise.tokens("0 <= x ^ 2")
+         and "x" in premise.tokens("0 <= x ^ 2"),
          str(sorted(premise.tokens("0 <= x ^ 2"))))
+    gate("premise drops numerals",
+         not any(t.isdigit() for t in premise.tokens("0 <= x ^ 2 + 7")),
+         str(sorted(premise.tokens("0 <= x ^ 2 + 7"))))
     gate("premise normalises unicode types",
          "Real" in premise.tokens("ℝ")
          and "sqrt" in premise.tokens("√(x ^ 2)"))

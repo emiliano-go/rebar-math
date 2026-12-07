@@ -28,6 +28,9 @@ streaming copy index carried across steps.
 | `latexout.py` | The output layer: every run renders to a standalone `report.tex` (no markdown); `pdflatex` produces the PDF |
 | `tactics.py` | Option C: the symbolic ladder - generic tactics in a fixed order, one oracle call per rung, no model; renders its own LaTeX report |
 | `openbook.py` | Option B: a proof corpus prefilled into the same `ByteIndex` the gate copies from, plus the reachability probe and the page-walk check |
+| `premise.py` | The semantic half of B, kept: an idf-weighted statement index over Mathlib's 176k declarations, returning lemma *names*; measures its own recall@k |
+| `mathlemma.py` | The lemma-application tier: eight statements a single named lemma away, every gold verified with the oracle before use |
+| `hybrid.py` | Ladder first, then each retrieved name substituted into a rung template; the gold name is tried as the templates' ceiling |
 | `test_math.py` | Branch guards: oracle accepts a real proof and refuses a placeholder, every corpus gold compiles, prompt shapes, the LaTeX layer survives unicode |
 
 The prompt shapes are the experiment. The bare condition gives the
@@ -137,6 +140,59 @@ So B reproduces a page that is in the book, and nothing else. Its ceiling is
 the book's coverage, which for a real Mathlib corpus at specific keys is
 zero. `runs/math{F..M}/report.tex` carry the attempts; `tactics_mathlib/`
 and `tactics/` carry both ladders.
+
+## The hybrid: ladder, then a retrieved premise in a template (07/12/26)
+
+C and B combined, with one codegen instinct kept: never compose text, substitute
+into a template. `premise.py` indexes **176,459 theorem and lemma declarations**
+from Mathlib's 8,755 source files (namespace-qualified, statement text only -
+the lemma's own name is not a feature) in 4.6 s and scores a goal against them by
+idf-weighted token overlap. Three tokenizer decisions were made by measurement,
+not taste: numerals are dropped (a rare literal outranks the family lemma),
+unicode type sigils are normalised (`ℝ` meets `Real`, `√` meets `sqrt`), and
+single-letter binders are **kept** - dropping them looked right and measured
+worse on a controlled rebuild (recall@5 2/8 -> 0/8, @10 3/8 -> 1/8).
+
+Retrieval quality on its own, against known gold lemma names:
+
+| scoring | recall@1 | @3 | @5 | @10 |
+|---|---|---|---|---|
+| cosine | 0/8 | 0/8 | 2/8 | 3/8 |
+| coverage-normalised | 0/8 | 0/8 | 0/8 | 0/8 |
+
+The misses are structural rather than accidental: for "the derivative of sine",
+the composition rule `HasDerivAt.sin` shares the goal's entire vocabulary and
+outranks the lemma that applies, `Real.hasDerivAt_sin`.
+
+`mathlemma.py` is the tier this is measured on: eight statements whose proof is
+a single named lemma away, every gold verified before use (two golds were wrong
+on first writing and the oracle caught them). `hybrid.py` runs the ladder, then
+substitutes each retrieved name into `exact L`, `exact L _`, `exact L _ _`,
+`simpa using L _`, `simp [L]`, `rw [L]`; where retrieval fails it re-runs with
+the gold name, which bounds what the templates can express.
+
+| configuration | items | closed | how |
+|---|---|---|---|
+| ladder alone | 8 | 2 | `decide` (Prime 2), `positivity` (x^2 >= 0) |
+| + retrieved premise, top 3 | 8 | +0 | retrieval offered no usable name |
+| + retrieved premise, top 5, corrected tokenizer | 5 | +1 | `exact hasDerivAt_id' _` |
+| + gold name (template ceiling) | 8 | +5 | every one closed with `exact L _` |
+| still open | 8 | 1 | `lem_pow` needs a three-step proof, not one application |
+
+So the plumbing is sound and premise retrieval is the binding constraint - the
+literature's "key bottleneck" claim, measured locally. Note the `lem_id` cell:
+the gold `hasDerivAt_id` was absent from the top five, but `hasDerivAt_id'` was
+there and proves the same goal, so recall@k of the *gold* name understates what
+retrieval is worth. Cost: a ladder sweep is 13 oracle calls (~33 s) on an item no
+rung closes; a template close is one or two (~5 s).
+
+Which codegen tricks transferred: **verify-or-drop** (two tier golds failed and
+were fixed before any measurement), **template plus rename** (the rung and the
+lemma name - the workhorse, five closes), and the **ledger** (every compile
+recorded, every stage labelled, a retrieved close flagged when the gold name was
+never offered). Which did not: **copy-and-rename of source** - a proof is not a
+file with renamable identifiers, and the tactic template already is the rename,
+so the suffix table has nothing to add once the name is known.
 
 ## The inherited codegen harness
 

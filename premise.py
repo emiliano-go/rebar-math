@@ -43,13 +43,18 @@ TOK_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'.]*|<=|>=|≠|≤|≥|∧|∨|¬|→|
 NORM = {"ℝ": " Real ", "ℕ": " Nat ", "ℤ": " Int ", "ℚ": " Rat ",
         "𝕜": " k ", "𝔸": " A ", "√": " sqrt "}
 
-# Tokens that carry no premise signal: Lean keywords, and the single-letter
-# binders that every signature has. Types are left in - idf discounts them
-# on its own, and "Real.sqrt" is a signal that "Real" alone is not.
+# Tokens that carry no premise signal: Lean keywords and the punctuation
+# words. Single-letter binders are NOT in this list - whether they help is a
+# measured question (see KEEP_SINGLE).
 STOP = set("""theorem lemma def fun forall with where have let show from by at
 haveEq Prop Type Sort sorry exact apply intro rw simp noncomputable
-instance structure class
-x y z n m k i j a b c d e f g h l p q r s t u v w""".split())
+instance structure class""".split())
+
+# Measured: keeping single-letter binders raises recall@10 from 1/8 to 3/8 on
+# the eval set below. The intuition said the opposite - a lemma spells its
+# binders differently from the goal - but two statements about the same topic
+# often share nothing else.
+KEEP_SINGLE = True
 
 
 def strip_comments(text):
@@ -98,14 +103,11 @@ def tokens(s):
         s = s.replace(sigil, word)
     # Numerals are dropped: a rare literal like 6 gives a lemma the highest
     # idf in the index and buries the family lemma that actually applies.
-    # Single-letter identifiers are dropped too: binders are spelled
-    # differently in the lemma than in the goal ("fun y => y^2" against
-    # "fun x => x^n"), so they are noise, not signal.
     keep = []
     for t in TOK_RE.findall(s):
         if t in STOP or t.isdigit():
             continue
-        if t.isalpha() and len(t) == 1:
+        if t.isalpha() and len(t) == 1 and not KEEP_SINGLE:
             continue
         keep.append(t)
     return set(keep)
