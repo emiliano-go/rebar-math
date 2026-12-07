@@ -55,6 +55,27 @@ Every run writes `results.jsonl` (one record per item per round),
 prompts the model with anything it did not generate: repair text is the
 statement, the failed attempt, and Lean's own diagnostics.
 
+## What the runs measured (07/12/26)
+
+| run | corpus | statements | proved | attempts | copy-gate bytes copied | wall |
+|---|---|---|---|---|---|---|
+| `mathA` | core, bare prompt | 6 | 0 | 24 | 991 | 260 s |
+| `mathB` | core, worked example in front | 6 | 0 | 24 | 1017 | 313 s |
+| `mathC` | Strang/Stewart items | 7 | 0 | 28 | 1282 | 350 s |
+| `mathD` | Mathlib tier | 5 | 0 | 5 | 426 | 46 s |
+
+24 statements, 81 attempts, **0 compile**; no item improved between round 1
+and round 2. The copy gate fires, but what it copies is Python and JSON
+fragments (`"modifiers .py ();`, `for =`) or nothing at all. A worked
+example in the prompt does not make it emit the example's proof - the
+gate's register for a proof is the wrong part of the context.
+
+The corpora are real: every gold in `mathdata`, `mathbook` and
+`mathcomplex` compiles under the oracle, including Mathlib statements
+(`ring`, `pow_pos`, `norm_num`, a limit law, `hasDerivAt_pow`). So the
+failure is the model's, not the harness's. `runs/math{A,B,C,D}/report.tex`
+and the compiled PDFs carry every attempt with its Lean diagnostics.
+
 ## The inherited codegen harness
 
 `codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus

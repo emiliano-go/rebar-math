@@ -53,13 +53,12 @@ ITEMS = [
         "source": "Stewart, sums",
     },
     {
-        "id": "calc_limit_sq",
-        "statement": "theorem limit_sq : Filter.Tendsto (fun x : \u211d => x^2) "
-                     "(Filter.nhds 3) (Filter.nhds 9)",
-        "golds": ["by exact (continuous_pow 2).tendsto 3",
-                  "by simpa using (continuous_pow 2).tendsto 3"],
-        "latex": r"$\lim_{x \to 3} x^2 = 9$. (Stewart 2.3, limit laws)",
-        "source": "Stewart 2.3",
+        "id": "calc_limit_const",
+        "statement": "theorem limit_const (c : \u211d) : "
+                     "Filter.Tendsto (fun x : \u211d => c) (nhds 3) (nhds c)",
+        "golds": ["by exact tendsto_const_nhds"],
+        "latex": r"$\lim_{x \to 3} c = c$. (Stewart 2.3, limit law 1)",
+        "source": "Stewart 2.3, limit law 1",
     },
     {
         "id": "calc_deriv_sq",

@@ -57,15 +57,26 @@ def compile_lean(src, timeout=120, project=None):
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(src)
     if project is None:
-        cmd, cwd = [bin_, path], None
+        cmd, cwd, extra_env = [bin_, path], None, {}
     else:
-        lake = os.path.expanduser("~/.elan/bin/lake")
-        cmd, cwd = [lake, "env", "lean", path], project
+        # prefer a cached LEAN_PATH: calling lean directly is both faster and
+        # immune to lake's intermittent dependency-resolution failures when
+        # two processes share the workspace
+        cache = os.path.join(project, ".leanpath")
+        if os.path.exists(cache):
+            with open(cache, encoding="utf-8") as fh:
+                extra_env = {"LEAN_PATH": fh.read().strip()}
+            cmd, cwd = [bin_, path], project
+        else:
+            lake = os.path.expanduser("~/.elan/bin/lake")
+            cmd, cwd, extra_env = [lake, "env", "lean", path], project, {}
     t0 = time.time()
+    run_env = lean_env()
+    run_env.update(extra_env)
     try:
         for attempt in range(2):
             r = subprocess.run(cmd, capture_output=True, text=True,
-                               timeout=timeout, env=lean_env(), cwd=cwd)
+                               timeout=timeout, env=run_env, cwd=cwd)
             text = r.stdout + r.stderr
             errors, warnings = parse_diagnostics(text, path)
             if r.returncode == 0 or errors:
