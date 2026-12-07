@@ -43,6 +43,11 @@ import mathlemma  # noqa: E402
 import premise  # noqa: E402
 import tactics  # noqa: E402
 
+# The retrieval half is pluggable so the two scorers are measured by the
+# same pipeline: ``premise`` (token overlap) or ``premise_emb`` (encoder
+# cosine). main() swaps it, --premises picks it.
+PREMISE = premise
+
 # Ordered cheapest first: an exact application costs one elaboration, a
 # rewrite costs the rewriter's walk over the goal.
 STAGE2_RUNGS = [
@@ -85,7 +90,7 @@ def run_item(item, data, args):
     if st1["solved"]:
         return row
 
-    names = [r["name"] for r in premise.retrieve(data, item["statement"],
+    names = [r["name"] for r in PREMISE.retrieve(data, item["statement"],
                                                  top=args.top)]
     row["retrieved"] = names
     row["recall"] = item.get("lemma") in names
@@ -134,6 +139,7 @@ def summarize(rows, args):
                                for c in r["cells"].values()), 1),
         "recall_hits": sum(1 for r in recalls if r["recall"]),
         "recall_n": len(recalls),
+        "premises": args.premises,
         "retrieval_missed_but_oracle_closed": [
             r["id"] for r in rows.values()
             if r["flag"] == "retrieval missed the gold lemma"],
@@ -223,16 +229,24 @@ def main():
     ap.add_argument("--project", default="/home/eclipse/mathlib4")
     ap.add_argument("--out", default="runs/hybrid")
     ap.add_argument("--timeout", type=int, default=120)
+    ap.add_argument("--premises", choices=["lexical", "embed"],
+                    default="lexical")
     ap.add_argument("--latex", action="store_true")
     args = ap.parse_args()
+
+    global PREMISE
+    if args.premises == "embed":
+        import premise_emb
+        PREMISE = premise_emb
 
     items = mathlemma.items(latex=True)
     if args.items:
         want = set(args.items.split(","))
         items = [i for i in items if i["id"] in want]
-    data = premise.load()
+    data = PREMISE.load()
     if data is None:
-        print("no premise index; run premise.py --build", file=sys.stderr)
+        print("no premise index (%s); build it first" % args.premises,
+              file=sys.stderr)
         return 2
 
     os.makedirs(args.out, exist_ok=True)

@@ -29,6 +29,7 @@ streaming copy index carried across steps.
 | `tactics.py` | Option C: the symbolic ladder - generic tactics in a fixed order, one oracle call per rung, no model; renders its own LaTeX report |
 | `openbook.py` | Option B: a proof corpus prefilled into the same `ByteIndex` the gate copies from, plus the reachability probe and the page-walk check |
 | `premise.py` | The semantic half of B, kept: an idf-weighted statement index over Mathlib's 176k declarations, returning lemma *names*; measures its own recall@k |
+| `premise_emb.py` | Premise selection with a dense scorer: the same index embedded by a small encoder (transformer or static backend), cosine retrieval, header-stripped queries; measures recall@k and supports reciprocal-rank fusion |
 | `mathlemma.py` | The lemma-application tier: eight statements a single named lemma away, every gold verified with the oracle before use |
 | `hybrid.py` | Ladder first, then each retrieved name substituted into a rung template; the gold name is tried as the templates' ceiling |
 | `test_math.py` | Branch guards: oracle accepts a real proof and refuses a placeholder, every corpus gold compiles, prompt shapes, the LaTeX layer survives unicode |
@@ -193,6 +194,62 @@ recorded, every stage labelled, a retrieved close flagged when the gold name was
 never offered). Which did not: **copy-and-rename of source** - a proof is not a
 file with renamable identifiers, and the tactic template already is the rename,
 so the suffix table has nothing to add once the name is known.
+
+## The encoder: premise selection with a dense scorer (07/12/26)
+
+The hybrid's ceiling was retrieval, so the scorer was replaced and nothing else:
+`premise_emb.py` keeps the same 176,459-declaration index and the same
+`load/retrieve` interface, and embeds each signature instead of counting tokens.
+Two backends, both cached locally - `all-MiniLM-L6-v2` (22.7 M parameters, 384
+dimensions) and `potion-retrieval-32M` (a 32 M static retrieval model, 512
+dimensions, via `model2vec`). The name is still not a feature: only the
+statement text is embedded, so the recall numbers stay comparable.
+
+Throughput measured under the machine's real load (average 36 on 16 cores, so
+absolutely not a clean benchmark): MiniLM 88 short texts/s at 8 threads (65 at
+4 and at 16 - more threads oversubscribe), i.e. about 33 minutes for the whole
+index, which was stopped at 16,384 (9 %); the static model encodes the same
+176,459 signatures in **1.3 s**. So the encoder question is also a cost
+decision, and the static retriever is the one measured end to end.
+
+Recall@k of the gold lemma against the 176k-name pool, same eight statements,
+same scoring code:
+
+| retriever | @1 | @3 | @5 | @10 |
+|---|---|---|---|---|
+| idf token overlap (`premise.py`) | 0/8 | 0/8 | 2/8 | 3/8 |
+| static encoder, whole signature | **2/8** | **3/8** | **3/8** | **3/8** |
+| static encoder, conclusion only | 0/8 | 0/8 | 0/8 | 1/8 |
+| RRF fusion of encoder and tokens | 1/8 | 2/8 | 2/8 | 3/8 |
+
+What the encoder fixes is exactly what vocabulary lost: `Real.hasDerivAt_sin`
+and `Real.hasDerivAt_exp` are rank 1-2, because "the derivative of sine" and
+`HasDerivAt sin (cos x) x` share meaning, not spelling (`Complex.hasDerivAt_sin`
+- a different type - is what token overlap kept choosing). What it does not fix
+is family confusion: `hasDerivAt_pow` and `Nat.prime_two` still lose to
+near-duplicate relatives, and a static average cannot tell a generic instance
+from its special case. The ablations were affordable because the static index
+costs 1.3 s: my hypothesis that the conclusion alone would match better measured
+**0/8 at top 5**, so the binder context stays. One bookkeeping bug was worth
+finding: the item statement carries `theorem lem_sin`, and those two words
+pushed the right lemma out of the top six; stripping the declaration header (as
+the lexical scorer already did with its stop words) restored rank 1 for all four
+derivative and sqrt items.
+
+The closed count, on the five items whose proof is one lemma away:
+
+| stage-2 names | closed by retrieval |
+|---|---|
+| lexical top-3 | 0/5 |
+| lexical top-5 | 1/5 (a variant, `hasDerivAt_id'`) |
+| encoder top-5 | **4/5** |
+
+`runs/hybrid_emb`: five items, five solved, four closed by a retrieved name
+(`by exact Real.hasDerivAt_sin _`, and the same shape for cos, exp, sqrt), one
+by the oracle (`lem_id`), 123 compiles, 263 s, gold-name recall 4/5. That is the
+claim the measurement was built to test: with a semantic retriever the pipeline's
+closed count is a function of the **encoder**, not of the template inventory -
+the templates were unchanged and closed four of five once the names arrived.
 
 ## The inherited codegen harness
 

@@ -126,6 +126,34 @@ def main():
     gate("premise eval set is populated",
          len(premise.EVAL) >= 8, str(len(premise.EVAL)))
 
+    # the embedding scorer: the same interface over dense vectors. These are
+    # mechanical gates - the recall number is a measurement, not a property,
+    # and the real index is built by premise_emb.py --build. Paths and a
+    # capped declaration count are set before import so the module constants
+    # pick them up and the suite never touches the 176k-declaration index.
+    os.environ["REBAR_EMB_MAX"] = "256"
+    os.environ["REBAR_PREMISE_EMB"] = "/tmp/test_emb.npy"
+    os.environ["REBAR_PREMISE_EMB_NAMES"] = "/tmp/test_emb_names.json"
+    os.environ["REBAR_PREMISE_EMB_PROGRESS"] = "/tmp/test_emb.progress.json"
+    for junk in ("/tmp/test_emb.npy", "/tmp/test_emb_names.json",
+                 "/tmp/test_emb.progress.json"):
+        if os.path.exists(junk):
+            os.unlink(junk)
+    import premise_emb
+    built = premise_emb.build()
+    gate("embedding index has the encoder's width",
+         built["dim"] == 384, str(built["dim"]))
+    gate("embedding index covers the capped declarations",
+         len(built["names"]) == 256, str(len(built["names"])))
+    data_e = premise_emb.load()
+    twice = [premise_emb.retrieve(data_e, "Nat.Prime 2", top=3)
+             for _ in range(2)]
+    gate("embedding retrieve is deterministic and non-empty",
+         twice[0] == twice[1] and len(twice[0]) == 3, str(twice[0][:2]))
+    again = premise_emb.build()
+    gate("embedding build resumes instead of redoing",
+         again["resumed_from"] == 256, str(again["resumed_from"]))
+
     # the template half of the hybrid: a name substituted into a rung
     import hybrid
     import mathlemma
