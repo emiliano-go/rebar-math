@@ -110,6 +110,27 @@ def main():
          "\\documentclass" in tex and "\\end{document}" in tex)
     gate("latex report names the item", latexout.esc(item["id"]) in tex)
 
+    # the retrieval layer: tokens must see shape, not just identifiers, and
+    # the eval set must be scored rather than asserted
+    import premise
+    gate("premise tokens carry operators and drop binders",
+         "^" in premise.tokens("0 <= x ^ 2") and "x" not in premise.tokens(
+             "0 <= x ^ 2"),
+         str(sorted(premise.tokens("0 <= x ^ 2"))))
+    gate("premise normalises unicode types",
+         "Real" in premise.tokens("ℝ")
+         and "sqrt" in premise.tokens("√(x ^ 2)"))
+    gate("premise eval set is populated",
+         len(premise.EVAL) >= 8, str(len(premise.EVAL)))
+
+    # the template half of the hybrid: a name substituted into a rung
+    import hybrid
+    import mathlemma
+    lem = [i for i in mathlemma.items() if i["id"] == "lem_id"][0]
+    sub = hybrid.stage2(lem, ["hasDerivAt_id"], "/home/eclipse/mathlib4", 120)
+    gate("hybrid template closes with the gold name", sub["solved"],
+         "%s / %s" % (sub["rung"], sub["tried"]))
+
     print("TEST-MATH-DONE fails=%d" % len(FAILS))
     return 1 if FAILS else 0
 
