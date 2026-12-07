@@ -26,6 +26,8 @@ streaming copy index carried across steps.
 | `leancheck.py` | The oracle: compile one source with `lean` (core) or `lake env lean` (Mathlib project), return structured diagnostics. `sorry`/`admit` never pass |
 | `mathrepair.py` | The recursive loop: rounds x candidates x bytes, statement-conditioned generation, Lean diagnostics fed back into the next prompt, JSONL log plus a LaTeX report |
 | `latexout.py` | The output layer: every run renders to a standalone `report.tex` (no markdown); `pdflatex` produces the PDF |
+| `tactics.py` | Option C: the symbolic ladder - generic tactics in a fixed order, one oracle call per rung, no model; renders its own LaTeX report |
+| `openbook.py` | Option B: a proof corpus prefilled into the same `ByteIndex` the gate copies from, plus the reachability probe and the page-walk check |
 | `test_math.py` | Branch guards: oracle accepts a real proof and refuses a placeholder, every corpus gold compiles, prompt shapes, the LaTeX layer survives unicode |
 
 The prompt shapes are the experiment. The bare condition gives the
@@ -75,6 +77,63 @@ The corpora are real: every gold in `mathdata`, `mathbook` and
 (`ring`, `pow_pos`, `norm_num`, a limit law, `hasDerivAt_pow`). So the
 failure is the model's, not the harness's. `runs/math{A,B,C,D}/report.tex`
 and the compiled PDFs carry every attempt with its Lean diagnostics.
+
+## Options B and C (07/12/26)
+
+Two answers to "then feed it something better", measured on the same 16 core
+statements unless noted.
+
+**C - a symbolic tactic ladder (`tactics.py`).** A fixed, ordered ladder of
+generic tactics, one oracle call per rung, first close wins, no model at all.
+
+| ladder | statements | closed | per item | miss |
+|---|---|---|---|---|
+| corpus preludes as authored (11 rungs) | 28 | 25 (89.3%) | 2.9 s | 2 propositional, 1 derivative |
+| Mathlib imported everywhere (13 rungs, goal renamed) | 28 | **27 (96.4%)** | 9.0 s | the derivative |
+
+Wins by rung at 27/28: `rfl` 8, `omega` 7, `simp` 4, `decide` 3, `tauto` 2,
+`ring`, `positivity`, `norm_num` 1 each. The two propositional misses exist
+because those items' own preludes are core-only, where `tauto`/`aesop` do not
+exist; importing Mathlib closes both, and the goal has to be renamed because
+Mathlib already declares `add_zero`. The corpus is solvable by search - a
+zero from the model is a property of the model, not of the task.
+
+**B - an open book of proofs (`openbook.py`).** The same `ByteIndex`, the
+same gate, prefilled from a corpus of proven Lean, with a tight prompt that
+ends on `:=` so the boundary can meet a page.
+
+| keys | gate | stop at decl | book | passed |
+|---|---|---|---|---|
+| 8 | trained (g = 0.43) | no | golds | 0/16 (635 copy hits) |
+| 8 | pinned 0.9 | no | golds | 0/16 |
+| 8 | pinned 0.9 | no | none | 0/16 |
+| 16 | trained | no | golds | 0/16 |
+| 16 | pinned 0.9 | no | golds | 0/16 |
+| 16 | trained | yes | golds | 0/16 |
+| none | trained | no | none | 0/16 |
+| 16 | pinned 0.9 | **yes** | golds | **13/16** |
+
+Four layers, each measured separately:
+
+* reachability - statement tails that meet a page: gold book 28/28, a 3.3 MB
+  Mathlib book **3/28 at 8-gram keys and 0/28 at 16**;
+* fidelity - clean walks of a page the book certainly holds: **10/28 with
+  8-gram keys, 25/28 with 16**, which is exactly the ambiguity `pack_keys`
+  documents (`key_order=16` is its fix);
+* calibration - at the boundary the book answers the right byte (hit=1,
+  `' '`, `base_p = 0.003`, base top `0.84`) and the trained gate returns
+  `g = 0.432`. The mix gives the retrieved byte `g` and scales the rest by
+  `1-g`, so the copy wins only when `g > 0.456` - it misses by 0.024;
+* structure - even with a right byte, right keys and a pinned gate the copy
+  walks past the proof into the next theorem (`:= rfl` followed by
+  `theorem components_sum : ...`), and the file dies on the truncated
+  declaration. Cutting at the next declaration keyword is what makes the
+  13/16 cell compile.
+
+So B reproduces a page that is in the book, and nothing else. Its ceiling is
+the book's coverage, which for a real Mathlib corpus at specific keys is
+zero. `runs/math{F..M}/report.tex` carry the attempts; `tactics_mathlib/`
+and `tactics/` carry both ladders.
 
 ## The inherited codegen harness
 

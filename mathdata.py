@@ -107,23 +107,34 @@ def by_id():
     return {item["id"]: item for item in ITEMS}
 
 
-def prompt_for(item):
+def prompt_for(item, tight=False):
     """The generation prompt: definitions, then the statement ending where
-    the proof goes."""
+    the proof goes.
+
+    ``tight`` drops the newline after ``:=`` so the prompt ends exactly where
+    a proof in the book begins. Open-book retrieval needs that boundary to
+    line up: an 8-gram spanning ``:=\\n`` is a key no proof page contains.
+    """
+    tail = " :=" if tight else " :=\n"
     return ("-- Lean 4, core only, no Mathlib.\n"
-            "%s%s :=\n" % (item.get("prelude", ""), item["statement"]))
+            "%s%s%s" % (item.get("prelude", ""), item["statement"], tail))
 
 
-def repair_prompt(item, attempt, errors):
-    """The next-round prompt: statement, the failed attempt, Lean's words."""
+def repair_prompt(item, attempt, errors, tight=False):
+    """The next-round prompt: statement, the failed attempt, Lean's words.
+
+    ``tight`` matches ``prompt_for`` so a repaired prompt ends on the same
+    boundary an open-book index has to meet.
+    """
     err = "\n".join("-- " + e for e in errors[:6])
+    tail = " :=" if tight else " :=\n"
     return ("-- Lean 4, core only, no Mathlib. A previous attempt did not"
             " compile.\n"
             "-- Statement: %s\n"
             "-- Previous attempt: %s\n"
             "-- Lean said:\n%s\n"
-            "%s%s :=\n" % (item["statement"], attempt.strip(), err,
-                           item.get("prelude", ""), item["statement"]))
+            "%s%s%s" % (item["statement"], attempt.strip(), err,
+                        item.get("prelude", ""), item["statement"], tail))
 
 
 def example_block(example):

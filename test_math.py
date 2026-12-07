@@ -55,6 +55,43 @@ def main():
     p = mathdata.example_block(mathdata.ITEMS[1])
     gate("example block carries a gold proof", "rfl" in p or ":=" in p)
 
+    # option B prompt: a tight prompt must end exactly on the proof boundary
+    tight = mathdata.prompt_for(item, tight=True)
+    gate("tight prompt ends at ':=' with no newline",
+         tight.endswith(" :=") and not tight.endswith("\n"), repr(tight[-6:]))
+    tight = mathdata.repair_prompt(item, "rfl", ["boom"], tight=True)
+    gate("tight repair prompt keeps the boundary",
+         tight.endswith(" :="), repr(tight[-6:]))
+
+    # option C: the ladder is a ladder, and it closes a trivial statement
+    import tactics
+    gate("tactics ladder starts at rfl and is non-trivial",
+         tactics.LADDER[0][0] == "rfl" and len(tactics.LADDER) >= 5,
+         "%d rungs" % len(tactics.LADDER))
+    got = tactics.solve(item, None, timeout=60)
+    gate("tactics closes 1+0=1 at the first rung",
+         got["solved"] and got["rung"] == "rfl", str(got["rung"]))
+
+    # option B: a book must serve a page it certainly holds. The keys are the
+    # point: 8-gram keys collide across pages (measured 10/28 clean walks),
+    # 16-gram keys are the specificity the core documents (25/28).
+    import openbook as ob
+    model, _ck = ob.load_model("/data/ornith-byte/rebar8_v7.pt", dev="cpu")
+    model.key_order = 16
+    bidx, info = ob.build_index(model, ob.gold_blob())
+    page = "%s%s := %s" % (item.get("prelude", ""), item["statement"],
+                           item["gold"])
+    text = page[:-len(item["gold"]) - 1]
+    walked = True
+    for ch in page[-len(item["gold"]) - 1:]:
+        pr = ob.probe(model, bidx, text)
+        if not pr["hit"] or pr["byte"] != ord(ch):
+            walked = False
+            break
+        text += ch
+    gate("openbook serves a page it holds", walked, repr(page[-10:]))
+    gate("openbook index is populated", info["stored"] > 1000, str(info))
+
     res = {"passed": False, "passed_round": None,
            "rounds": [{"round": 1, "ok": False,
                        "attempts": [{"k": 0, "topk": 0, "hits": 3,

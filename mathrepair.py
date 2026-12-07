@@ -22,6 +22,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 import time
 
@@ -36,6 +37,40 @@ import leancheck  # noqa: E402
 import mathbook  # noqa: E402
 import mathcomplex  # noqa: E402
 import mathdata  # noqa: E402
+
+
+class ConstantGate(torch.nn.Module):
+    """A copy gate pinned to one weight.
+
+    The trained gate is calibrated on code; pinning it answers a different
+    question than re-measuring it: *if* the gate opened fully on a hit, would
+    a book of proofs be enough? Anything the mix does with a pinned value is
+    the mechanism's ceiling under that calibration, not the trained model's
+    behaviour.
+    """
+
+    def __init__(self, value):
+        super().__init__()
+        self.value = float(value)
+
+    def forward(self, lp, nb_emb, hit):
+        return torch.full((lp.shape[0], 1), self.value, dtype=lp.dtype,
+                          device=lp.device)
+
+
+DECL_RE = re.compile(r"(?m)^\s*(theorem|lemma|def|example|section|namespace|"
+                     r"import|open|abbrev|instance)\b")
+
+
+def cut_at_decl(text):
+    """Stop the attempt at the next declaration.
+
+    An open book does not stop reading when the proof ends: the next page is
+    the next theorem, and the copy walks straight into it. The declaration
+    keyword is the structural boundary the copy has no way to see.
+    """
+    m = DECL_RE.search(text)
+    return text[:m.start()] if m else text
 
 
 def clean_bytes(gen):
@@ -60,10 +95,10 @@ def first_paragraph(text):
     return text.lstrip("\n").split("\n\n")[0].rstrip()
 
 
-def build_prompt(item, attempt=None, errors=None):
+def build_prompt(item, attempt=None, errors=None, tight=False):
     if attempt is None:
-        return mathdata.prompt_for(item)
-    return mathdata.repair_prompt(item, attempt, errors or [])
+        return mathdata.prompt_for(item, tight=tight)
+    return mathdata.repair_prompt(item, attempt, errors or [], tight=tight)
 
 
 def pick_example(item, items):
@@ -74,16 +109,20 @@ def pick_example(item, items):
     return pool[0] if pool else None
 
 
-def sample(model, prompt, nbytes, dev, topk, temperature, seed):
+def sample(model, prompt, nbytes, dev, topk, temperature, seed, index=None):
     """One continuation. The prompt is UTF-8 bytes: Lean's diagnostics carry
     Unicode (→, ∧, λ), and ``ord()`` would put those above the 260-symbol
-    vocabulary and crash the embedding."""
+    vocabulary and crash the embedding.
+
+    ``index`` is the open-book table (option B): a prefilled ``ByteIndex``
+    the gate may copy from, instead of the prompt-only one ``decode`` builds.
+    """
     ids = torch.tensor(list(prompt.encode("utf-8")), dtype=torch.long,
                        device=dev)
     if seed is not None:
         torch.manual_seed(seed)
     gen, hits = decode(model, ids, nbytes, topk=topk,
-                       temperature=temperature)
+                       temperature=temperature, index=index)
     return first_paragraph(clean_bytes(gen)), hits
 
 
@@ -92,13 +131,17 @@ def run_item(model, item, args, dev, example=None):
     attempt, errors = None, None
     example_prefix = mathdata.example_block(example)
     for r in range(1, args.rounds + 1):
-        prompt = example_prefix + build_prompt(item, attempt, errors)
+        prompt = example_prefix + build_prompt(item, attempt, errors,
+                                               getattr(args, "tight", False))
         attempts = []
         for k in range(args.candidates):
             topk = 0 if (r == 1 and k == 0) else args.topk
             text, hits = sample(model, prompt, args.bytes, dev, topk,
                                 args.temperature,
-                                seed=args.seed + 1000 * r + k)
+                                seed=args.seed + 1000 * r + k,
+                                index=getattr(args, "index", None))
+            if getattr(args, "stop_at_decl", False):
+                text = cut_at_decl(text)
             src = mathdata.candidate_source(item, text)
             res = leancheck.compile_lean(src, project=args.project)
             attempts.append({"k": k, "topk": topk, "hits": hits,
@@ -142,6 +185,10 @@ def summarize(results, args):
                            default=0),
         "ckpt": args.ckpt,
         "oneshot": bool(getattr(args, "oneshot", False)),
+        "openbook": getattr(args, "openbook", "") or None,
+        "book": getattr(args, "book", None),
+        "tight": bool(getattr(args, "tight", False)),
+        "force_g": getattr(args, "force_g", None),
         "corpus": args.corpus,
         "project": args.project or "core Lean",
         "rounds": args.rounds,
@@ -170,8 +217,26 @@ def main():
     ap.add_argument("--out", default="runs/math1")
     ap.add_argument("--oneshot", action="store_true",
                     help="put a worked example in front of each task")
+    ap.add_argument("--openbook", default="",
+                    help="option B: prefill the copy index from a proof corpus "
+                         "(golds, mathlib, or a directory of .lean files)")
+    ap.add_argument("--tight", action="store_true",
+                    help="end the prompt at ':=' with no newline, so an "
+                         "open-book index can meet the page boundary")
+    ap.add_argument("--force-g", type=float, default=None,
+                    help="pin the copy gate to one weight instead of the "
+                         "trained one (the mechanism's ceiling)")
+    ap.add_argument("--key-order", type=int, choices=[8, 16], default=None,
+                    help="retrieval key length; 16 is the specific keys that "
+                         "resolve the 8-gram ambiguity")
+    ap.add_argument("--stop-at-decl", action="store_true",
+                    help="cut the attempt at the next declaration keyword: an "
+                         "open book keeps reading into the next theorem")
     ap.add_argument("--latex", action="store_true")
     args = ap.parse_args()
+
+    args.index = None
+    args.book = None
 
     if args.corpus == "book":
         items = mathbook.LEAN_ITEMS
@@ -185,6 +250,27 @@ def main():
 
     model, _ck = load_model(args.ckpt, dev=args.dev)
     dev = next(model.parameters()).device
+
+    if args.force_g is not None:
+        model.copy_gate = ConstantGate(args.force_g)
+        print("FORCE-G %.2f" % args.force_g, flush=True)
+    if args.key_order:
+        model.key_order = int(args.key_order)
+        print("KEY-ORDER %d" % model.key_order, flush=True)
+
+    if args.openbook:
+        import openbook as ob
+        if args.openbook == "golds":
+            blob = ob.gold_blob()
+            args.book = {"files": 1, "bytes": len(blob), "cap_mb": None}
+        elif args.openbook == "mathlib":
+            blob, args.book = ob.lean_blob(["/home/eclipse/mathlib4/Mathlib"])
+        else:
+            blob, args.book = ob.lean_blob([args.openbook])
+        args.index, built = ob.build_index(model, blob)
+        args.book = dict(args.book or {}, **built)
+        print("OPENBOOK %s %s" % (args.openbook, json.dumps(args.book)),
+              flush=True)
     os.makedirs(args.out, exist_ok=True)
 
     t0 = time.time()
