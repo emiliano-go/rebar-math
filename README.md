@@ -1,92 +1,73 @@
-# REBAR-code — the codegen branch
+# REBAR-math — the math branch
 
-Codebase-conditioned generation over the REBAR byte model: teaching the
-3.1M-param byte-level LM to emit grounded FastAPI endpoints conditioned
-on a real repository, and measuring every wall it hits.
+Proof generation over the REBAR byte model, checked by Lean 4: the
+question is whether a copy-and-rename byte machine can do mathematics -
+state a theorem, attempt a proof, read the compiler's complaint, and try
+again - the way the codegen branch does it for code.
 
-The model itself and the personal-tool organ live in **`../rebar/`**
-(the standard branch). Scripts import the core through **`core.py`**, the
-single seam: it resolves `../rebar` and `../rebar/research` (where
-`textshards` lives) plus `~/Documents/GitHub/eclipse/src` (for
-`byte_agent`) and re-exports the model, the copy machinery, and the
-`textshards` loaders, so a core change lands in one place. The
-architecture of record is `docs/ARCHITECTURE.md`.
+The model and the personal-tool organ live in **`../rebar/`** (the
+standard branch). Scripts import the core through **`core.py`**, the single
+seam; the architecture of record is `docs/ARCHITECTURE.md`. This branch is
+forked from `../rebar-code/` and keeps its codegen harness (corpus
+builders, probe batteries, SFT, eval) as the inherited instrument set.
 
-The core is **v7**: `Rebar7` folds the copy gate into the model
-(`../rebar/v7.py`) and one checkpoint (`/data/ornith-byte/rebar8_v7.pt`)
-carries base + gate in a single state dict. The copy machinery is
-**copyfix2** — streaming sub-chunk retrieval, so a repeat whose source
-sits in the same 64-byte tile now hits. The gate module and the mixing
-math are byte-identical to the old `copyfix.py`; the timing change moves
-hit-dependent numbers, so re-measure rather than inherit the old
-wrapper's results.
+The core is **v7**: `Rebar7` folds the copy gate into the model, and one
+checkpoint (`/data/ornith-byte/rebar8_v7.pt`) carries base + gate. The
+default decoder is `core.decode` - greedy/top-k byte continuation with the
+streaming copy index carried across steps.
 
-`widen_test.py` and `mem_tokens.py` deliberately stay on the gate-less
-`Rebar6`: their batteries must not carry copy parameters.
+## The math layer
 
-## File roles
-
-| File | Role |
+| Piece | What it is |
 |---|---|
-| `core.py` | The single seam onto the v7 core: `load_model` (v7 checkpoint = base + gate, v6 checkpoint = clean base), `load_gate`, the copyfix2 machinery, the `textshards` loaders |
-| `test_core.py` | Core smoke test: v7 loads base + trained gate from one checkpoint, v6 leaves the gate at identity, sub-chunk timing hits a within-tile repeat the tile-timing wrapper cannot |
-| `test_sync.py` | Drift guard: the decoder copy matches the base body byte-for-byte, and every seam export resolves |
-| `rebarloop_fast.py` | The new decoder, copied from the standard branch: static-shape graphed byte loop (`FastLoop`) with ring KV, masked 64-slot bank, and the copy gate live — 9.5e-06 from the eager reference, ~10.6 ms/step at ctx 96 |
-| `decode7.py` | Simple no-cache v7 decoder CLI: greedy/top-k generation through `core.decode` with the streaming copy index carried across steps |
-| `codegen_corpus.py` / `codegen_corpus2.py` / `codegen_corpus3.py` | Corpus builders v1-v3 (v3 is venv-inclusive: the FastAPI app plus its installed dependencies) |
-| `build_probes3.py`, `codegen_probes2.py` | Probe battery builders/definitions |
-| `codegen_samples_to_jsonl.py` | Renders generated samples to JSONL |
-| `codegen_sft.py` | SFT fine-tune entry point (from `rebar8_v6_clean.pt`, full v6 arm + trained gates) |
-| `codegen_eval.py` | Evaluation harness (conditioned generation, hit measurement) |
-| `codegen_gates.py` | Endpoint acceptance gates (AST-level: valid endpoint, grounded in the corpus) |
-| `codegen_diag.py` / `codegen_diag2.py` | Diagnostics (copy-gate behavior, retrieval quality, decode instrumentation) |
-| `obindex.py` | Open-book retrieval index (`ByteIndexV2`: hash-keyed context anchors, multi-candidate context-scored retrieval) |
-| `slot_editor.py` | Deterministic-intent slot editing (slice_lines + the slot editor app) |
-| `widen_test.py` | Attention-widening experiment (reach training) |
-| `mem_tokens.py` | ARMT-style per-block recurrent tile memory — the current line of attack |
-| `test_copyfix2.py` | Copy-fix regression test |
-| `debug_retrieve.py`, `debug_slot.py` | Retrieval and slot debugging helpers |
+| `mathdata.py` | Core corpus: 16 theorems in core Lean (Nat / Int / Bool / Prop / List), each with a gold proof the oracle re-checks on demand |
+| `mathbook.py` | Book corpus: exercises transcribed from Strang, *Linear Algebra*, 5th ed. (Problem Sets 1.1, 2.1) and Stewart, *Calculus*, 7th ed., with the Lean encoding of the integer-arithmetic ones and the book wording kept for the rest |
+| `mathcomplex.py` | Complex tier: the same books' calculus and real-algebra statements over the reals, checked with **Mathlib** (`project=/home/eclipse/mathlib4`); a statement is offered to the loop only after one of its candidate gold proofs compiles |
+| `leancheck.py` | The oracle: compile one source with `lean` (core) or `lake env lean` (Mathlib project), return structured diagnostics. `sorry`/`admit` never pass |
+| `mathrepair.py` | The recursive loop: rounds x candidates x bytes, statement-conditioned generation, Lean diagnostics fed back into the next prompt, JSONL log plus a LaTeX report |
+| `latexout.py` | The output layer: every run renders to a standalone `report.tex` (no markdown); `pdflatex` produces the PDF |
+| `test_math.py` | Branch guards: oracle accepts a real proof and refuses a placeholder, every corpus gold compiles, prompt shapes, the LaTeX layer survives unicode |
 
-## What this branch established
+The prompt shapes are the experiment. The bare condition gives the
+statement and stops where the proof goes. `--oneshot` puts a related worked
+example in front of the task: the branch's hypothesis is that the copy gate
+can carry a proof over from a similar shape even though the model has never
+seen Lean.
 
-- **Attention reach is the binding constraint.** An in-context
-  template raises hits to 61–97%, but the trained model only reaches
-  ~128–192 bytes of conditioning; the clean slot it must fill is
-  ~35 bytes. Widening training (`widen_test.py`) went flat.
-- **Open-book retrieval works mechanically** (`obindex.py`):
-  context-scored multi-candidate retrieval and corpus balance lift
-  what is *available* to condition on — the wall is the model's
-  reach, not the index.
-- **Deterministic-intent slots produce a valid grounded endpoint**
-  (`slot_editor.py`): if the intent is fixed, the byte model fills
-  the slot correctly.
-- **`mem_tokens.py`** (HEAD): per-block recurrent tile memory
-  (ARMT-style) as the attempt to break the reach wall. Measured run:
-  `/data/ornith-byte/rebar8_mem16.pt`.
+## Running it
 
-The numbers above were measured on the old tile-timing wrapper. Under the
-v7 / copyfix2 core the retrieval machinery differs (within-tile repeats at
-distance ≥ 16 bytes now hit), so they are the historical baseline to
-re-measure, not current outputs.
-
-## Running
-
-```bash
-# corpora, probes, and checkpoints live outside the repo
-ls /data/ornith-byte/          # rebar8_v6_clean.pt, rebar8_copygate.pt,
-                               # rebar8_mem16.pt, plain/, targets/, runs/
+```
+python mathdata.py                 # verify the 16 core gold proofs
+python mathbook.py                 # verify the book gold proofs
+python test_math.py                # the whole guard suite
+python mathrepair.py --rounds 3 --candidates 2 --bytes 120 \
+       --out runs/mathA --latex    # the bare condition
+python mathrepair.py --oneshot ... # with a worked example in front
+python mathrepair.py --corpus book --rounds 2 --candidates 2 --bytes 96 \
+       --out runs/mathC --latex
+python mathrepair.py --corpus complex --project /home/eclipse/mathlib4 \
+       --rounds 1 --candidates 1 --bytes 96 --out runs/mathD --latex
+pdflatex runs/mathA/report.tex     # the PDF the branch delivers
 ```
 
-Scripts are run directly (`python3 <script>.py>`); each sets its own
-`sys.path` to `../rebar` and `eclipse/src`. GPU expected (RTX 3070
-class). The SFT/eval line starts from the base checkpoint
-`/data/ornith-byte/rebar8_v6_clean.pt`; copy-gate diagnostics use
-`/data/ornith-byte/rebar8_copygate.pt`.
+Every run writes `results.jsonl` (one record per item per round),
+`summary.json`, `report.tex`, and a per-item line on stdout. The loop never
+prompts the model with anything it did not generate: repair text is the
+statement, the failed attempt, and Lean's own diagnostics.
 
-## History
+## The inherited codegen harness
 
-The seven original commits (corpus v1 through `mem_tokens`) are
-preserved; the README and the path updates to the consolidated `../rebar`
-location are the eighth. The migration onto the v7 core through
-`core.py` (one checkpoint carrying base + gate, copyfix2 timing) is the
-ninth.
+`codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus
+builders v1-v3), `build_probes3.py`, `codegen_probes2.py`,
+`codegen_samples_to_jsonl.py`, `codegen_sft.py`, `codegen_eval.py`,
+`codegen_gates.py`, `codegen_diag.py`, `codegen_diag2.py`, `obindex.py`,
+`slot_editor.py`, `widen_test.py`, `mem_tokens.py` - all from
+`../rebar-code/`, unchanged, and still verified by `test_core.py`,
+`test_copyfix2.py` and `test_sync.py`.
+
+## Environment
+
+Lean 4.36 (core) through elan, Mathlib in `/home/eclipse/mathlib4`
+(toolchain `v4.37.0-rc2`), TeX Live for the PDFs. The host's
+`/usr/bin/elan` is the ELAN annotation app, not Lean's toolchain manager;
+`leancheck` resolves `~/.elan/bin/lean` by path.

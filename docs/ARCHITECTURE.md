@@ -1,88 +1,111 @@
-# REBAR-code architecture
+# REBAR-math architecture
 
-Codebase-conditioned generation over the REBAR byte model: a 3.1M-param
-byte LM emits grounded FastAPI endpoints conditioned on a real
-repository. This document states the architecture of the branch — the
-seam, the core it stands on, the decoders, the data path, and the
-measurement instruments.
+Proof generation over the REBAR byte model: a 3.1M-param byte LM attempts
+Lean 4 proofs, the compiler judges them, and the diagnostics go back into
+the next prompt. This document states the architecture of the branch - the
+seam, the core it stands on, the oracle, the corpora, the loop, the LaTeX
+output, and the verification gates.
 
 ## 1. Dependency on the base
 
-The standard branch lives in `../rebar` and owns the model, the loop,
-the copy machinery, and the product organ. Nothing here forks it.
+The standard branch lives in `../rebar` and owns the model, the loop, the
+copy machinery, and the product organ. Nothing here forks it.
 
 **One seam.** `core.py` resolves `../rebar`, `../rebar/research`
 (`textshards`) and `~/Documents/GitHub/eclipse/src` (`byte_agent`), and
-re-exports what the branch uses: `Rebar5/6/7`, `RebarLoop`, the
-copyfix2 machinery, the shard loaders, the checkpoint constants, and
-the two loaders plus `decode`. Every script imports through it; a core
-change lands in one place.
+re-exports what the branch uses: `Rebar5/6/7`, `RebarLoop`, the copyfix2
+machinery, the shard loaders, the checkpoint constants, and the two loaders
+plus `decode`. Every script imports through it; a core change lands in one
+place.
 
-**One copied file.** `rebarloop_fast.py` is a copy of the base decoder
-whose loop body is required to stay byte-identical — only its import
-block differs (it goes through the seam). `test_sync.py` enforces this
-from the `dev = "cuda"` marker onward, and checks every seam export
-still resolves, so drift between the repos fails loudly instead of
-silently.
+**One copied file.** `rebarloop_fast.py` is a copy of the base decoder whose
+loop body is required to stay byte-identical - only its import block differs.
+`test_sync.py` enforces this from the `dev = "cuda"` marker onward and checks
+every seam export still resolves.
+
+Forked from `../rebar-code/`; the codegen harness there is inherited
+unchanged (section 6).
 
 ## 2. The core
 
-- `Rebar7` (`../rebar/v7.py`) is `Rebar6` with the copy gate folded in
-  as an `nn.Module`; `forward()` keeps the plain-logits contract and
-  `forward_mixed()` does streaming retrieval, gating, and exact
-  log-space mixing in-model. `load_trained_gate()` maps a standalone
-  gate checkpoint onto `copy_gate.*`.
+- `Rebar7` (`../rebar/v7.py`) is `Rebar6` with the copy gate folded in;
+  `forward()` keeps the plain-logits contract, `forward_mixed()` does
+  streaming retrieval, gating, and exact log-space mixing in-model.
 - The copy machinery is **copyfix2**: `ByteIndex`, `CopyGate`,
   `stream_hits` with sub-chunk store/retrieve timing, and the mixing
-  helpers. `CopyGate`, `mixed_log_probs` and `ByteIndex` are
-  byte-identical to the retired `research/copyfix.py` tile-timing
-  wrapper; the timing is the only behavioural delta, so hit-dependent
-  numbers must be re-measured, not inherited.
-- Checkpoints under `/data/ornith-byte/`: `rebar8_v7.pt` (base + gate in
-  one state dict), `rebar8_v6_clean.pt` (clean base), and the gate
-  checkpoints `rebar8_copygate2.pt` (streaming timing, the default) and
-  `rebar8_copygate.pt` (tile timing).
+  helpers.
+- Checkpoints under `/data/ornith-byte/`: `rebar8_v7.pt` (base + gate in one
+  state dict) is the branch's default, `rebar8_v6_clean.pt` the clean base.
 
-**Seam policy.** `load_model` always builds `Rebar7`: a v7 checkpoint
-comes back with its trained gate, a v6 checkpoint leaves
-`copy_gate` at its zero-init identity — the clean base.
-`widen_test.py` and `mem_tokens.py` deliberately stay on the gate-less
-`Rebar6`, because their batteries must not carry copy parameters.
+**Seam policy.** `load_model` always builds `Rebar7`: a v7 checkpoint comes
+back with its trained gate, a v6 checkpoint leaves `copy_gate` at identity.
 
-## 3. Decoders
+## 3. The oracle
 
-| path | role |
-|---|---|
-| `rebarloop_fast.py` | The graphed byte loop: static-shape ring KV, masked 64-slot bank, copy gate live per step; `load_model` there dispatches the architecture from the checkpoint itself (v5/v6/v7), which older SFT checkpoints need |
-| `decode7.py` | The simple no-cache decoder: greedy/top-k over `core.decode`, a streaming `ByteIndex` carried across steps |
+`leancheck.compile_lean(src, project=None)` writes the source to a temp file
+and runs it:
 
-`codegen_eval.greedy_sample` and `codegen_diag2.greedy_sample_v2` are
-**not** decoders: they are per-mode instruments (cold / trainidx /
-streamidx, and the v2 open-book path) that gate externally to isolate
-each retrieval mode. They keep their hand-rolled loops on purpose.
+| mode | command | used for |
+|---|---|---|
+| core | `~/.elan/bin/lean <file>` | `mathdata` (Nat / Int / Bool / Prop / List) and `mathbook` |
+| project | `<elan>/lake env lean <file>` in `/home/eclipse/mathlib4` | `mathcomplex` (reals, limits, derivatives) |
 
-## 4. Data and retrieval
+It returns `{"ok", "available", "errors", "warnings", "exit", "seconds"}`.
+Only `error:` diagnostics fail a candidate - except that `sorry` and `admit`
+never pass, because Lean merely warns about those and a placeholder would
+otherwise read as a proof. The toolchain is resolved by path, not PATH: the
+host's `/usr/bin/elan` is the ELAN annotation app, a different program.
 
-- `codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` build
-  the corpora (`PlainWriter` shards, the v3 one venv-inclusive);
-  `codegen_sft.py` fine-tunes from `rebar8_v6_clean.pt`.
-- `obindex.py` is the branch-owned retrieval index (`ByteIndexV2`:
-  hash-keyed anchors, multi-candidate, context-scored), independent of
-  the base's `ByteIndex`.
+## 4. Corpora
 
-## 5. Measurement
+| module | tier | verification |
+|---|---|---|
+| `mathdata.py` | 16 core-Lean theorems (Nat arithmetic, Int, Bool, Prop logic, List) | every gold recompiled by `check_golds` |
+| `mathbook.py` | Strang *Linear Algebra* 5th ed. (Problem Sets 1.1, 2.1) and Stewart *Calculus* 7th ed., transcribed; the integer-arithmetic exercises encoded in Lean, the calculus wording kept in `LATEX_ITEMS` | golds recompiled; provenance on every item |
+| `mathcomplex.py` | the same books' real-number statements (`import Mathlib`), 6 items | `check_golds` accepts the first candidate gold that compiles and writes `runs/mathcomplex.json`; only verified statements reach the loop |
 
-`codegen_eval.py` is the harness (conditioned generation and hit
-measurement, per-mode); `codegen_gates.py` gates acceptance at the AST
-level; `codegen_diag.py`, `codegen_diag2.py`, `build_probes3.py`,
-`codegen_probes2.py`, `codegen_samples_to_jsonl.py` are the probe and
-diagnostic batteries. `slot_editor.py` is the deterministic-intent slot
-editor.
+Items carry `id`, `statement` (a full Lean signature), `gold`, `latex`
+(the typeset statement), `prelude` (imports/definitions), and `source`
+(the exercise cited). Items are contexts the model is conditioned on - the
+same role the FastAPI repository plays in the codegen branch.
 
-## 6. Verification
+## 5. The loop and the output
+
+`mathrepair.py` runs rounds x candidates per item:
+
+1. build the prompt - `mathdata.prompt_for` (statement, ending where the
+   proof goes) or `mathdata.repair_prompt` (statement + failed attempt +
+   Lean's own diagnostics, first six lines);
+2. sample `bytes` bytes from the v7 model (`topk=0` greedy first, then
+   `--topk` sampling at `--temperature`);
+3. wrap the continuation into Lean (`mathdata.candidate_source`), so an
+   empty continuation stays a parse error instead of inheriting a proof;
+4. ask the oracle; a pass ends the item, a failure feeds the next round.
+
+`--oneshot` prefixes a related item's worked proof: the copy-source
+condition, testing whether the copy gate carries a proof shape over.
+
+Output is LaTeX, not markdown: `latexout.render_report` writes a standalone
+`report.tex` with the statement, the gold, every attempt, the diagnostics,
+per-item verdicts and a summary table; `pdflatex` makes the PDF. Model
+attempts go through `ascii_safe` for the verbatim listings, since the
+corpus carries mathematical unicode. Each run also writes `results.jsonl`
+and `summary.json`.
+
+## 6. The inherited codegen harness
+
+`codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py`,
+`build_probes3.py`, `codegen_probes2.py`, `codegen_samples_to_jsonl.py`,
+`codegen_sft.py`, `codegen_eval.py`, `codegen_gates.py`, `codegen_diag.py`,
+`codegen_diag2.py`, `obindex.py`, `slot_editor.py`, `widen_test.py`,
+`mem_tokens.py` - unchanged from `../rebar-code/`.
+
+## 7. Verification
 
 | check | what it proves |
 |---|---|
-| `test_core.py` | the seam loads both checkpoint generations; the gate is trained in v7 and identity in v6; sub-chunk timing hits the within-tile repeat the tile wrapper cannot; gate output and exact mixing are sane |
-| `test_sync.py` | the decoder copy matches the base body, and every seam export resolves |
-| `test_copyfix2.py` | the branch-owned retrieval index passes its correctness battery |
+| `test_math.py` | the oracle accepts a real proof and refuses a placeholder; every core and book gold compiles; prompt shapes (prelude, `:=` ending, empty attempt stays empty); the LaTeX report is ASCII-clean and a complete document |
+| `mathdata.py` / `mathbook.py` / `mathcomplex.py` | each corpus recompiles its own golds, runnable standalone |
+| `test_core.py` | the seam loads both checkpoint generations and the gate behaves |
+| `test_sync.py` | the decoder copy matches the base body, every seam export resolves |
+| `test_copyfix2.py` | the branch-owned retrieval index passes its battery |
