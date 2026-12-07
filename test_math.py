@@ -162,6 +162,34 @@ def main():
     gate("hybrid template closes with the gold name", sub["solved"],
          "%s / %s" % (sub["rung"], sub["tried"]))
 
+    # the bench denominator: every pair carries a gold lemma and a proof
+    # that was compiled, and a retriever must not offer tactic-internal
+    # declarations as premises.
+    import mathbench
+    import retrieval_bench
+    bench = mathbench.all_items()
+    gate("bench has 47 pairs with gold lemma and proof",
+         len(bench) == 47
+         and all(i.get("lemma") and i.get("gold") for i in bench),
+         str(len(bench)))
+    gate("bench verification covers every pair",
+         len(mathbench.items()) == len(bench), str(len(mathbench.items())))
+    lo, hi = retrieval_bench.wilson(5, 10)
+    gate("wilson interval brackets the point estimate",
+         lo < 50.0 < hi, "%s-%s" % (lo, hi))
+
+    def _fake(q, top=10):
+        return [{"name": "Mathlib.Tactic.SolveByElim.foo"},
+                {"name": "Nat.mul_one"}, {"name": "x.y"}]
+
+    res = retrieval_bench.measure(
+        "fake", _fake,
+        [{"id": "t", "topic": "t", "lemma": "Nat.mul_one", "query": "q"}],
+        top=2)
+    gate("bench drops tactic declarations before ranking",
+         res["hits"][1] == 1 and res["rows"][0]["top1"] == "Nat.mul_one",
+         str(res["rows"][0]))
+
     print("TEST-MATH-DONE fails=%d" % len(FAILS))
     return 1 if FAILS else 0
 

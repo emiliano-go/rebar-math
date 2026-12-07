@@ -213,7 +213,9 @@ index, which was stopped at 16,384 (9 %); the static model encodes the same
 decision, and the static retriever is the one measured end to end.
 
 Recall@k of the gold lemma against the 176k-name pool, same eight statements,
-same scoring code:
+same scoring code - **these eight were too few, and the 47-pair bench below
+supersedes the numbers: the encoder's @5 is 6/47, not 3/8, and the lexical
+scorer's is 3/47.**
 
 | retriever | @1 | @3 | @5 | @10 |
 |---|---|---|---|---|
@@ -250,6 +252,50 @@ by the oracle (`lem_id`), 123 compiles, 263 s, gold-name recall 4/5. That is the
 claim the measurement was built to test: with a semantic retriever the pipeline's
 closed count is a function of the **encoder**, not of the template inventory -
 the templates were unchanged and closed four of five once the names arrived.
+
+## The honest denominator: 47 verified pairs (07/12/26)
+
+The 8-statement eval was too small, and widening it corrected the read.
+`mathbench.py` is 47 goals - Nat, Int, List, Set, Function, real analysis,
+Finset - each one lemma away from closure, each gold proof compiled against
+Mathlib before it counts (47/47 verified; the first pass dropped 7, and the
+proofs were fixed until they compiled, not until they looked right). Theorem
+names are neutral (`b07`, not `b_nat_mul_comm`) so a name cannot leak the
+answer into the query.
+
+| retriever | @1 | @3 | @5 | @10 | @5 95% CI |
+|---|---|---|---|---|---|
+| lexical, gold name | 1/47 | 3/47 | 3/47 | 4/47 | 2-17% |
+| lexical, same lemma any namespace | 2/47 | 5/47 | 5/47 | 6/47 | 5-23% |
+| static encoder, gold name | 3/47 | 6/47 | 6/47 | 8/47 | 6-25% |
+| static encoder, same lemma any namespace | 4/47 | 8/47 | **9/47** | 10/47 | 10-33% |
+
+The encoder is worth roughly twice the lexical scorer, and @5 is 13% (gold) or
+19% (family) - not the 38% the 8-statement set suggested. Both are weak exactly
+where the goal is a generic algebra identity (encoder: nat 0/15, int 0/4,
+list 0/8) and strongest on real analysis (5/12), which is the family the
+5-item tier was built from. The earlier "4/5 closed" result is real and is not
+representative.
+
+Two causes, both structural:
+
+- **the pool is polluted.** For `n * 1 = n` the encoder returned
+  `Rat.natCast_div_self` and `Cardinal.continuum_add_nat`; for
+  `a + b + c = a + (b + c)` it put `Mathlib.Tactic.Algebra.add_assoc_rev`
+  above `Nat.add_assoc`. Dropping `Mathlib.Tactic.`/`.Meta.`/`.Lean.`/`.Util.`
+  from the candidate list (as the numbers above do) is worth 1-3 items.
+- **a generic lemma answers a concrete goal.** `mul_one` proves `n * 1 = n` as
+  well as `Nat.mul_one`, and `hasDerivAt_id'` closed `lem_id` when
+  `hasDerivAt_id` was outside the top ten. The gold-name column under-counts
+  what the loop can use; the family column is a proxy for that, and only a
+  compile confirms it - which is why the hybrid's real metric stays the closed
+  count, not the rank.
+
+The implication for the loop: at @10 of 10/47 the hybrid needs a handful of
+candidate names per item and the compile ledger to keep only what closes -
+about one item in five, against the templates' 4/5 on the derivative tier. So
+the next measurement should score per family rather than pooled: a retriever
+that is 40% on analysis and 0% on `Nat` should be deployed where it is 40%.
 
 ## The inherited codegen harness
 
