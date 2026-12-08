@@ -68,7 +68,7 @@ MIN_STEPS = 3
 #: declarations that each re-elaborate the same statement: the price of a
 #: declaration grows with the square of its step count. Ten boundaries bound it,
 #: and they are the states a search would actually stand on.
-MAX_PROBES = 10
+MAX_PROBES = 4
 MAX_CTX_LINES = 60
 
 

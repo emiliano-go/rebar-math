@@ -943,3 +943,83 @@ The plan had the state corpus as phase C, after the search was measured. The
 bench defect makes it the prerequisite: a declaration has to be *replayed in the
 context it elaborates in* before any rate on it means anything. So C is next, and
 B's rate waits for it.
+
+## Structure: the state corpus, and what 106 pairs can say (08/12/26)
+
+Phase B's blocker was that a declaration cut out of its file no longer elaborates,
+so most of the "residue" was not a problem at all. Read forwards, the same defect
+is the corpus: replay a declaration's own proof inside its own context and Lean
+hands back the goals the next step has to solve.
+
+### What the builder does
+
+`corpus/proofsteps.py` rebuilds the `section`/`variable`/`open` frames around a
+declaration, replays its proof one step at a time, and asks the compiler for the
+goal state at every boundary. One compile returns every boundary of a
+declaration, because each boundary is its own probe inside the same file and the
+import is what costs. That price grows with the square of the step count, so
+probes are capped at four, and one-step proofs — which have no boundary at all —
+are filtered before the compile rather than after it.
+
+The context is a guess until it compiles, so it is checked: a declaration whose
+first replay errors is dropped and counted. Four shards, one per quarter of the
+files by bucket, spend the wall clock on compiles instead of waiting on them.
+
+| | value |
+| declarations kept | 48 |
+| pairs | 106 (103 train / 3 val) |
+| steps per declaration | 2.21 |
+| goals per state | 1.01 |
+| state length | 204 characters, mean |
+| declarations dropped | 23 |
+
+The drops are honest yield, not correctness: 10 because the log call cannot be
+appended after that step (`tactic has not been implemented`), 7 because an
+instance the file defined nearby is stuck, and 6 for a type mismatch or a missing
+field. The first is a harness defect with a known direction — probe only
+boundaries whose next step is a single tactic — and the other two are the context
+defect this corpus was built to remove, still refusing to be guessed at.
+
+### Training
+
+| | value |
+| windows | 121 train, 2 val |
+| held-out step CE before | 5.734 |
+| held-out step CE after 300 steps | 6.616 |
+| train loss at step 300 | 0.0007 |
+
+The loss is masked to the step bytes, so the state is context and not a target.
+
+This is memorisation, not learning. 121 windows at batch 16 for 300 steps is
+about forty epochs, the train loss reaches zero, and the held-out number climbs
+by 0.88 nats. **103 training documents cannot answer whether a step model ranks
+better**, and the run below says exactly that.
+
+### The re-run of Phase B, all three arms
+
+Same stratum, same settings, same ladder file; only the ranker differs.
+
+| arm | closed | of those, a real derivation | also closed by the ladder | new | compiles/decl |
+| control, no ranker | 4/43 | 0 | 4 | 0 | 1.40 |
+| zero-shot ranker | 4/43 | 1 | 4 | 0 | 1.33 |
+| step-corpus ranker | **2/43** | 0 | 2 | 0 | 1.30 |
+
+The trained ranker closes **fewer** than the control, and the two it closes are
+items the ladder already closed at the same cost, so `newly=0` for the third
+time. That is the expected shape of a model that memorised 103 documents: it
+orders candidates by what it has seen rather than by what the goal needs, and on
+states it has not seen it is worse than the untrained one.
+
+### What this says, and what it does not
+
+The corpus pipeline works and is gated (proofsteps 20/20, steprun 11/11,
+train_steps 10/10, 9/9 suites), and it produces states that are the real goals
+Lean was holding. It does not yet produce enough of them to train on, and the
+measurement of a trained ranker is therefore a measurement of the corpus size.
+
+The scale needed is set by the parameter count that has to be beaten, not by
+taste: the branch's core is 3M parameters, and a corpus that fills its context
+window without repeating it is thousands of declarations, not 48. The builder's
+cost per declaration is the thing to attack first — the batched-probe design pays
+the import once per declaration and then re-elaborates the statement once per
+boundary, which is the square that makes thousands unreachable today.

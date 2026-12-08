@@ -47,7 +47,11 @@ def step_mask(ids):
     line, so a step region runs from after the marker to the next newline. The
     marker itself is excluded: at inference it is given.
     """
-    raw = bytes(np.asarray(ids, dtype=np.uint8).reshape(-1).tolist())
+    # A window carries structure tokens (BOS, EOT) alongside bytes, so the ids
+    # have to be flattened to bytes before they can be compared with a marker.
+    # A structure token is mapped to 0, which no marker contains.
+    arr = np.asarray(ids, dtype=np.int64).reshape(-1)
+    raw = bytes(np.where(arr < 256, arr, 0).tolist())
     mask = np.zeros(len(raw), dtype=bool)
     at = raw.find(MARKER)
     while at >= 0:
