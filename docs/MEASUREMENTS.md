@@ -575,3 +575,75 @@ reach it inside 200,000 heartbeats. Both need a different lever - a two-ply
 macro, and a goal printed in the library's own spelling - not a better
 retriever.
 
+## The corpus pass: Lean in, Lean out (08/12/26)
+
+Every zero above was measured on a model that had never read Lean. The codegen
+branch found that gap was worth more than any architectural change - 5.4005 to
+0.6873 nats/byte once the weights saw code - so this pass asks the same
+question with Lean as the corpus and the compiler as the judge.
+
+**Corpus.** The toolchain ships its own sources (`Init`, `Std`, the `Lean`
+compiler). [`corpus/leancorpus.py`](../corpus/leancorpus.py) writes them to
+shards: 28.2 MB across 2591 files, held out by a stable hash of the path so 204
+files are never trained on, cut at 1000 bytes so document boundaries stay
+frequent. Core Lean, no Mathlib. The toolchain is picked by the compiler's own
+`--version`, because the 4.37 sources open every file with `module`, which the
+installed 4.36 rejects.
+
+**Training.** [`training/train.py`](../training/train.py): one pass, 1800 steps
+at 32 x 512 = 29.5 MB, 5e-4 warmup-and-cosine, 12.4 minutes at 0.41 s/step.
+
+| | held-out Lean CE | bits/byte | parses | statements that parse | attempts with a Lean word |
+|---|---|---|---|---|---|
+| committed `rebar8_v7.pt` | 7.7890 | 11.23 | 3/48 | 3/16 | 0/48 |
+| after one pass | 1.0814 | 1.56 | 13/48 | 11/16 | 20/48 |
+
+7.7890 is worse than the uniform 5.545: the committed model does not merely
+not know Lean, it actively mispredicts it. That is part of what every earlier
+zero was measuring.
+
+**What it writes.** [`prover/leanwrite.py`](../prover/leanwrite.py) grades an
+attempt by where the compiler stops: a diagnostic from the parser's vocabulary
+is `syntax`, everything the parser accepts and the elaborator refuses is
+`elaboration` (3 candidates per statement, 160 bytes, first paragraph).
+
+| class | before | after |
+|---|---|---|
+| empty | 16 | 5 |
+| syntax | 29 | 30 |
+| elaboration | 3 | 13 |
+
+The contents changed more than the counts. Before, `elaboration` was junk that
+happened to parse (`semiring.toBaseIO).intCast`); after, it is Lean: `match x
+with | .size => return s`, `letI : Ord α :=`, `if h : i < n then some (←
+get).toNat else none`. Continuing a held-out `Std.Data.DHashMap` file after
+`@[simp] theorem runK_lift ... := rfl`, greedy then sampled:
+
+```lean
+@[simp]
+theorem replaceExpr [TransCmp cmp] {f : α → β → γ} {k : α} :
+    (t.filterMap f).fold (fun x h => f (f x (f x (f x
+```
+
+```lean
+@[simp, grind =] theorem replaceMap_eq_singleton [TransCmp cmp] {k : α} :
+    ∀ (a (total : Raw.WF) (t : Impl α β) :=
+  ExtDT
+```
+
+The attributes, the class binder, the implicit arguments, the colon and the
+body all sit where `Std` puts them, and the name is invented.
+
+**What it still cannot do.** Six core statements, three rounds, two candidates
+each, the same six that closed nothing before: **0 of 6, 36 attempts, 0
+improved by repair**, 862 copy-gate hits. No proof compiles.
+
+Reading: giving the model Lean does what giving it code did, one stage earlier.
+Code moved it from noise to continuing files; Lean moves it from whitespace to
+Lean declarations. Neither moves it to the task, because the task needs the goal
+read and the corpus supplies only the dialect - and this corpus's dialect is the
+compiler's own source, hash maps and `TransCmp`, not proofs. The next lever is
+the register of the corpus (proofs, not compiler internals) and conditioning on
+the goal, not more steps: 1.08 nats/byte says the language is learned, and the
+zero survives it.
+

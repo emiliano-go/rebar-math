@@ -43,9 +43,12 @@ skipped and why (`REBAR_SKIPPED`). The architecture of record is
 
 ## What it does not do
 
-- **The byte model writes no Lean.** 81 attempts across four corpus
-  conditions, none compiled. The attempts are blank, or Python and JSON
-  fragments: `def`, `names`, `else`, `for =`.
+- **The byte model writes no Lean that compiles.** 81 attempts across four
+  corpus conditions on the committed checkpoint, none compiled; the attempts
+  are blank, or Python and JSON fragments: `def`, `names`, `else`, `for =`.
+  One pass over the toolchain's own Lean sources fixes the surface and not the
+  task: 13 of 48 attempts then parse as Lean, 20 carry a tactic or a
+  declaration, and the same six statements still close 0.
 - **Repair rounds improve nothing.** 0 of 24 items improved between round one
   and round two on the core corpus, and 0 of 14 on the hard bench. A repair
   needs the diagnostics to contain something worth copying, and the model
@@ -67,8 +70,10 @@ skipped and why (`REBAR_SKIPPED`). The architecture of record is
 - **No Mathlib, no reals.** The complex tier needs a Mathlib checkout. Core
   Lean cannot state a limit, so a host without that project cannot run those
   five statements at all.
-- **Nothing here trains.** Every number is the checkpoint committed at
-  `models/rebar8_v7.pt`.
+- **The default numbers are the committed checkpoint.** `models/rebar8_v7.pt`
+  is what every corpus number above was measured on. `training/train.py`
+  trains it, and the one-pass Lean measurement is the only number taken from a
+  trained checkpoint.
 
 ## Quick start
 

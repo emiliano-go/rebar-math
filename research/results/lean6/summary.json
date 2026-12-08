@@ -1,0 +1,21 @@
+{
+  "items": 6,
+  "passed": 0,
+  "passed_round1": 0,
+  "improved_by_repair": 0,
+  "total_attempts": 36,
+  "copy_gate_hits": 862,
+  "rounds_used": 3,
+  "ckpt": "/data/ornith-byte/runs/lean_base.pt",
+  "oneshot": false,
+  "openbook": null,
+  "book": null,
+  "tight": false,
+  "force_g": null,
+  "corpus": "math",
+  "project": "core Lean",
+  "rounds": 3,
+  "candidates": 2,
+  "bytes": 160,
+  "seconds": 670.7
+}
