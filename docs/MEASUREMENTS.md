@@ -1331,5 +1331,23 @@ shuffle rate at one and to 46.3% at three, where the base model with the same
 correction reaches 34.4%. At 160 pairs the interval on 21.2% is about 15-28%, and
 shuffle's 9.4% sits outside it.
 
-One fold is one estimate, not three: the remaining two are the same command with
-the same recipe, and the number to quote is the pooled one when they land.
+One fold is one estimate, not three. Fold 1 of three: 174 pairs held out, 412 on
+the training side, held-out CE 7.767 -> 3.082.
+
+| arm | fold 0 (160) | fold 1 (174) | pooled (334) |
+| --- | --- | --- | --- |
+| shuffle (no information) | 9.4% / 31.9% | 9.2% / 31.6% | 9.3% / 31.7% |
+| zero-shot | 11.3% / 25.0% | 13.8% / 33.9% | 12.6% / 29.6% |
+| zero-shot, prior cancelled | 11.3% / 34.4% | 17.2% / 33.9% | 14.4% / 34.1% |
+| trained, raw score | 6.9% / 11.9% | 5.2% / 9.2% | 6.0% / 10.5% |
+| **trained, prior cancelled** | **21.2% / 46.3%** | **14.4% / 42.5%** | **17.7% / 44.3%** |
+
+Pooled weights each fold's printed rate by its pair count, and the folds are the
+record rather than this line. At 334 pairs the interval on 44.3% is 39-50% and
+shuffle's 31.7% sits well outside it; at one, 17.7% carries 14-22% against 9.3%.
+Two folds agree that the trained ranker with the prior cancelled clears chance,
+and they disagree on how far: fold 1 is a third weaker at one, which is what a
+fold whose training side is four hundred pairs should look like.
+
+Fold 2 never ran - it was killed with the session that started it, which is the
+honest state of it - so the third of the corpus is unmeasured.
