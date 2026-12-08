@@ -49,6 +49,16 @@ skipped and why (`REBAR_SKIPPED`). The architecture of record is
   One pass over the toolchain's own Lean sources fixes the surface and not the
   task: 13 of 48 attempts then parse as Lean, 20 carry a tactic or a
   declaration, and the same six statements still close 0.
+- **The model writes pseudocode, and the pseudocode ranks nothing yet.** Take
+  the syntax away and the failure goes with it: asked for one word from ten
+  rungs - `SIMP`, `GRIND`, `RFL`, ... - the model emitted a legal word 320 of
+  320 times and the translator made the Lean, so no attempt could be a syntax
+  error ([`prover/rungpick.py`](prover/rungpick.py)). It then learned two of
+  the ten, so its 92% hit rate is `simp`'s coverage rather than judgement, and
+  on the 27 declarations the first rung misses it closes 1 of 8 at a higher
+  cost than a fixed order. The corpus is why: bare `simp` closes 92% of
+  held-out Mathlib declarations, so there is nearly nothing to rank
+  ([`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md)).
 - **Repair rounds improve nothing.** 0 of 24 items improved between round one
   and round two on the core corpus, and 0 of 14 on the hard bench. A repair
   needs the diagnostics to contain something worth copying, and the model

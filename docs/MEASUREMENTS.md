@@ -647,3 +647,72 @@ the register of the corpus (proofs, not compiler internals) and conditioning on
 the goal, not more steps: 1.08 nats/byte says the language is learned, and the
 zero survives it.
 
+## The pseudocode pipeline: one word, translated (08/12/26)
+
+Every model result in this document fails at the same place: the model writes
+Lean and Lean rejects the syntax. `prover/leanwrite.py` measured it - before a
+corpus pass, 0 of 48 attempts contained a Lean word at all.
+
+The literature answers that by not asking for syntax. DSP (arXiv 2210.12283)
+asks for an informal sketch and hands search to a prover; ReProver
+(arXiv 2306.15626) retrieves premise *names* and substitutes them into
+templates, and names premise selection, not generation, as the bottleneck;
+NanoProof (arXiv 2610.11605) reports the useful unit of generation as a short
+tactic. Chain of States (arXiv 2512.10317) goes further and asks for
+intermediate proof *states* rather than tactics, because informal steps skip
+what Lean needs spelled out.
+
+This pass builds the smallest version: the model emits one word from a closed
+vocabulary of ten rungs, and a translator emits the tactic.
+
+**Corpus** (`corpus/rungpairs.py`): Mathlib's own proofs, 8755 files, cut to
+each declaration's signature up to `:=` plus the head tactic of its proof,
+canonicalised into the ten rungs. 23,920 declarations fell out; capped at 8000
+per rung, because 91% of Mathlib's one-word proofs are `simp` and a corpus that
+mirrors it teaches the model the word the ladder already tries first. Held out
+by a stable hash of the path, so trained and measured declarations never share
+a file. 11,774 declarations, 1.33 MB.
+
+**Training** (`training/train.py`): 600 steps at 32x512, 5e-4 cosine, 9.8 MB
+seen. Held-out CE **7.9898 -> 1.0551**.
+
+**Translation** (`prover/rungpick.py`): the word becomes `by <tactic>`; the
+declaration is renamed so it cannot collide with the Mathlib name, attributes
+are stripped so a renamed copy cannot change what the next declaration's `simp`
+sees, namespaces are restored, and the whole set compiles in one call with
+per-declaration attribution by line number.
+
+320 held-out declarations: 200 whose own proof is `simp`, 120 whose proof is
+something else.
+
+| | closed | Lean calls to close |
+|---|---|---|
+| fixed ladder, most frequent first (`simp`, `grind`, `rfl`, `aesop`, ...) | 301/320 | **1.04** |
+| the model's one word, translated | 294/320 | 1.06 |
+| the model, on the 27 the ladder needed more than one call for | 1 of 8 | 3.12 (ladder 2.38) |
+
+The mechanical half is clean: **320 of 320 words were in the vocabulary**, so
+not one attempt was a syntax error - the model cannot write syntax. That is the
+entire failure class of every section above, deleted by construction.
+
+The ranking half is not. The model learned two words, `SIMP` (77%) and `GRIND`
+(23%), so its 92% hit rate is inherited from `simp`'s coverage rather than from
+judgement, and on the residue - the only place a ranker can earn - it closes 1
+of 8 and spends more calls than the fixed order.
+
+What the corpus says matters more than what the model scored: **bare `simp`
+closes 92% of held-out Mathlib declarations that were themselves proved by a
+single word** (three of them recompiled in their own files to rule out batching
+effects, 3/3). The search problem posed here is nearly degenerate - a fixed
+order already costs 1.04 calls - so there is almost nothing for a ranker to
+rank. That is a property of tactics without premises, not of this model.
+
+Which is the retrieval literature's point exactly. The tactics left after
+`simp` need *arguments* - a lemma name - and a name is not in the closed
+vocabulary. The branch's own numbers say the same thing from the other side:
+`hybrid.py` closes the lemma-application residue only when retrieval supplies
+the right name, and `premise.py` is where the recall is lost. At this size the
+measurable bottleneck is premise selection, and it is a ranking problem, which
+is the one job this model has not yet been asked to do.
+
+

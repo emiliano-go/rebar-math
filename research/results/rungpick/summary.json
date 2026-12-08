@@ -1,0 +1,53 @@
+{
+  "ckpt": "/data/ornith-byte/runs/rungpick.pt",
+  "n": 320,
+  "closeable": 301,
+  "residue": 27,
+  "compile_seconds": {
+    "SIMP": 21.6,
+    "GRIND": 6.2,
+    "RFL": 4.0,
+    "AESOP": 4.8,
+    "DECIDE": 3.7,
+    "NORMNUM": 3.6,
+    "LINARITH": 3.8,
+    "RING": 4.6,
+    "POSITIVITY": 3.6,
+    "OMEGA": 3.6
+  },
+  "tokens_in_vocab": 320,
+  "copy_hits": 0,
+  "model_one_call": 294,
+  "strata": [
+    {
+      "name": "all",
+      "n": 320,
+      "solvable": 301,
+      "model_hit": 294,
+      "ladder_mean": 1.0365448504983388,
+      "model_mean": 1.0564784053156147,
+      "agree_with_label": 196
+    },
+    {
+      "name": "residue",
+      "n": 27,
+      "solvable": 8,
+      "model_hit": 1,
+      "ladder_mean": 2.375,
+      "model_mean": 3.125,
+      "agree_with_label": 20
+    }
+  ],
+  "ladder_order": [
+    "SIMP",
+    "GRIND",
+    "RFL",
+    "AESOP",
+    "DECIDE",
+    "NORMNUM",
+    "LINARITH",
+    "RING",
+    "POSITIVITY",
+    "OMEGA"
+  ]
+}
