@@ -100,8 +100,17 @@ report as unverified rather than as model failures.
 ## From a harness
 
 `prover/server.py` serves the same machinery over MCP on stdio, which is how a
-dsh session uses it: `math_status`, `math_check`, `math_ladder`, `math_prove`.
-`prover/serve` starts it with the checkout's own interpreter.
+dsh session uses it: `math_ask`, `math_status`, `math_check`, `math_ladder`,
+`math_prove`. `prover/serve` starts it with the checkout's own interpreter.
+
+`math_ask` takes a question in words, reads it as a Lean statement, and checks
+the statement it read. Use it when the request is informal:
+
+    math_ask: is n times 1 still n?
+
+It answers with the reading it chose, so a wrong reading is visible as a
+statement rather than hidden in a verdict. It refuses a sentence it cannot
+read and names the words it did not know.
 
 ## Remove it
 

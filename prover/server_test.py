@@ -162,11 +162,16 @@ def main():
                             "arguments": {"source": "theorem t : 1 = 1 := rfl"}}),
             ("tools/call", {"name": "math_ladder",
                             "arguments": {"statement": "theorem t (n : Nat) : n + 0 = n"}}),
+            ("tools/call", {"name": "math_ask",
+                            "arguments": {"question": "is n times 1 still n?"}}),
+            ("tools/call", {"name": "math_ask",
+                            "arguments": {"question": "what is the colour of the sky"}}),
         ])
         tools = answers[1]["result"]["tools"]
         names = sorted(one["name"] for one in tools)
-        gate("four tools are served",
-             names == ["math_check", "math_ladder", "math_prove", "math_status"],
+        gate("five tools are served",
+             names == ["math_ask", "math_check", "math_ladder", "math_prove",
+                       "math_status"],
              ",".join(names))
         gate("every tool describes itself",
              all(len(one.get("description", "")) > 40 for one in tools))
@@ -183,6 +188,25 @@ def main():
         gate("a closed goal shows the theorem", "```lean" in text, text[:60])
         gate("the ladder's fields survive",
              ladder.get("structuredContent", {}).get("solved") is True)
+
+        spoken = answers[4]["result"]
+        voice = spoken["content"][0]["text"]
+        gate("a spoken question quotes its reading",
+             "I read that as" in voice and "$n \\cdot 1 = n$" in voice,
+             voice[:70])
+        gate("a spoken question comes back checked",
+             spoken.get("structuredContent", {}).get("solved") is True
+             and "Closed by" in voice)
+        gate("the reading travels as data",
+             spoken.get("structuredContent", {}).get("chosen", {})
+             .get("statement") == "theorem claim (n : Nat) : n * 1 = n")
+
+        refused = answers[5]["result"]
+        denial = refused["content"][0]["text"]
+        gate("a refusal names the unread word",
+             "`colour`" in denial and "`sky`" in denial, denial[:80])
+        gate("a refusal is not a silent pass",
+             refused.get("structuredContent", {}).get("solved") is None)
 
     total = TOTAL[0]
     print("SERVER-DONE %d/%d" % (total - len(FAILS), total))

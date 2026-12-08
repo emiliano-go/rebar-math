@@ -97,10 +97,34 @@ tools instead of as CLI flags:
 
 | Tool | What it is |
 |---|---|
+| `math_ask` | read a question in words as the statement it is about, then check it |
 | `math_status` | what is installed, with the path of each piece |
 | `math_check` | compile Lean source through the oracle |
 | `math_ladder` | the tactic ladder: search, and no model |
 | `math_prove` | the repair loop: generate, Lean judges, the errors go back in |
+
+`math_ask` is the conversational door. A person asks "is n times 1 still n?",
+and `prover/phrase.py` reads the sentence against a fixed catalogue of
+encodings: arithmetic over the naturals and the integers, lists,
+propositions, and the calculus shapes whose answer is a rule rather than a
+search. The reply quotes the statement it chose, so a wrong reading arrives
+as a statement to argue with instead of a verdict to trust:
+
+    You asked: is n times 1 still n?
+
+    I read that as $n \cdot 1 = n$ over $\mathbb{N}$:
+
+    ```lean
+    theorem claim (n : Nat) : n * 1 = n
+    ```
+
+    Closed by `simp` on try 3 of 3, in 0.4 s, against Mathlib.
+
+The catalogue refuses what it does not know and names the words, because an
+unread word belongs to a different theorem and dropping it silently is the one
+failure that makes a wrong answer look like a proof. A calculus reading carries
+the proof the catalogue knows is standard, so "the derivative of x squared at
+3" is compiled rather than asserted.
 
 A reply is a summary in sentences: which rung closed the goal or which round
 failed, the Lean that came back, and the diagnostics when it failed, with the

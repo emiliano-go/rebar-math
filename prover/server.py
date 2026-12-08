@@ -3,6 +3,7 @@
 A harness acts on tools, so this process gives a session the math model's
 verbs instead of asking a person to remember CLI flags:
 
+    math_ask       read a question as the statement it is about, then check it
     math_status    what is installed, and where
     math_check     compile Lean source and return the diagnostics
     math_ladder    try the generic tactic ladder, which is search and no model
@@ -11,6 +12,12 @@ verbs instead of asking a person to remember CLI flags:
 The truth this server is built to keep visible: the ladder solves the
 statements it was measured on, and the byte model does not solve anything the
 ladder misses. Both are offered, labelled, so a result is read for what it is.
+
+A question arrives in words, and a formal statement does not. ``phrase`` reads
+the words against a fixed catalogue and the reply quotes the statement it
+chose, so a caller can argue with an encoding it can see. The catalogue refuses
+what it cannot read: an unknown word is named rather than dropped, because a
+dropped word is a different theorem.
 
 A reply is a short Markdown summary, because the reader is a model that is
 talking to a person: the text says what happened, on which rung or in which
@@ -53,6 +60,29 @@ def log(message):
 def tool_specs():
     """The tool list, with schemas a client renders as arguments."""
     return [
+        {
+            "name": "math_ask",
+            "description": (
+                "Answer a question phrased the way a person asked it. Pass "
+                "their words: this reads the sentence against a fixed "
+                "catalogue of encodings, quotes the Lean statement it chose, "
+                "then checks that statement. Use it for an informal request; "
+                "use math_ladder when you already have a Lean statement."),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "type": "string",
+                        "description": (
+                            "The words the person used, as close to verbatim "
+                            "as you can keep them."),
+                    },
+                    "project": {"type": "string", "default": "auto"},
+                    "timeout": {"type": "number", "default": 120},
+                },
+                "required": ["question"],
+            },
+        },
         {
             "name": "math_status",
             "description": (
@@ -244,6 +274,49 @@ def do_prove(args):
                 project=project or "core Lean")
 
 
+def do_ask(args):
+    """Read the question, then check the statement the catalogue chose.
+
+    The ladder is search and it is tried first. A calculus statement has no
+    rung, so the catalogue's own proof is compiled as well: that is a fixed
+    proof, not a generated one, and a reply says which of the two landed.
+    """
+    import leancheck
+    import mathdata
+    import phrase
+    import tactics
+    question = args["question"]
+    readings, unknown = phrase.read(question)
+    payload = {"question": question, "readings": readings, "unknown": unknown,
+               "solved": None, "via": None}
+    if not readings:
+        return payload
+    chosen = readings[0]
+    project = resolve_project(args.get("project", "auto"))
+    item = item_for(chosen["statement"], chosen.get("prelude", ""))
+    timeout = float(args.get("timeout", 120))
+    outcome = tactics.solve(item, project, timeout)
+    payload.update({"chosen": chosen, "project": project or "core Lean",
+                    "rung": outcome.get("rung"), "tried": outcome.get("tried"),
+                    "rungs": outcome.get("rungs") or [],
+                    "seconds": outcome.get("seconds"),
+                    "solved": bool(outcome.get("solved"))})
+    winner = (payload["rungs"] or [None])[-1]
+    if payload["solved"] and winner is not None:
+        payload["source"] = mathdata.candidate_source(item,
+                                                      "by " + winner["tactic"])
+        payload["via"] = "ladder"
+        return payload
+    for hint in chosen.get("hints") or []:
+        source = mathdata.candidate_source(item, hint)
+        if leancheck.compile_lean(source, project=project,
+                                  timeout=timeout)["ok"]:
+            payload.update({"solved": True, "via": "catalogue",
+                            "rung": "the catalogue's proof", "source": source})
+            return payload
+    return payload
+
+
 # --- replies ---------------------------------------------------------------
 #
 # The text block is what a session shows and what a model reasons about, so it
@@ -385,11 +458,84 @@ def text_prove(payload):
     return "\n".join(lines)
 
 
+def text_ask(payload):
+    """The reading that was chosen, and what Lean made of it."""
+    question = payload.get("question") or ""
+    readings = payload.get("readings") or []
+    if not readings:
+        return text_unread(payload)
+    chosen = readings[0]
+    lines = ["You asked: %s" % question, ""]
+    if chosen.get("type") == "verbatim":
+        lines.append("That is already a Lean statement:")
+    elif chosen.get("latex"):
+        lines.append("I read that as %s over $%s$:"
+                     % (chosen["latex"], chosen.get("over") or ""))
+    else:
+        lines.append("I read that as:")
+    lines.append("")
+    lines.append(fence("lean", (chosen.get("prelude") or "")
+                       + chosen["statement"]))
+    if payload.get("via") == "ladder":
+        lines.append("")
+        lines.append("Closed by `%s` on try %d of %d, in %s s, against %s."
+                     % (payload.get("rung"), payload.get("tried") or 0,
+                        len(payload.get("rungs") or []),
+                        payload.get("seconds"),
+                        project_label(payload.get("project"))))
+    elif payload.get("via") == "catalogue":
+        lines.append("")
+        lines.append("The ladder has no rung for this one; the catalogue's "
+                     "proof closes it against %s."
+                     % project_label(payload.get("project")))
+    else:
+        lines.append("")
+        lines.append("Lean did not close it: the ladder tried %d rungs and the "
+                     "catalogue has no proof for this reading."
+                     % len(payload.get("rungs") or []))
+    if payload.get("source"):
+        lines.append("")
+        lines.append(fence("lean", payload["source"]))
+    if chosen.get("why"):
+        lines.append("")
+        lines.append("Where the value comes from: %s." % chosen["why"])
+    if chosen.get("note"):
+        lines.append("")
+        lines.append("One caveat: %s." % chosen["note"])
+    others = readings[1:]
+    if others:
+        lines.append("")
+        lines.append("Another reading of the same sentence:")
+        for other in others:
+            lines.append("")
+            lines.append(fence("lean", (other.get("prelude") or "")
+                               + other["statement"]))
+    return "\n".join(lines)
+
+
+def text_unread(payload):
+    """The refusal, with the word that caused it, so the next turn can fix it."""
+    question = payload.get("question") or ""
+    unknown = payload.get("unknown") or []
+    if unknown:
+        named = ", ".join("`%s`" % word for word in unknown)
+        verb = "is not a symbol" if len(unknown) == 1 else "are not symbols"
+        return ("I cannot read %s as a statement: %s %s this catalogue "
+                "knows.\n\nA statement names its objects and their relation, "
+                "for example `theorem claim (n : Nat) : n + 0 = n`."
+                % (json.dumps(question), named, verb))
+    return ("I cannot find a claim in %s: nothing there relates two sides.\n\n"
+            "Say the relation, for example `n times 1 is n` or "
+            "`theorem claim (n : Nat) : n + 0 = n`." % json.dumps(question))
+
+
 RENDERERS = {"math_status": text_status, "math_check": text_check,
+             "math_ask": text_ask,
              "math_ladder": text_ladder, "math_prove": text_prove}
 
 
 HANDLERS = {"math_status": do_status, "math_check": do_check,
+            "math_ask": do_ask,
             "math_ladder": do_ladder, "math_prove": do_prove}
 
 
