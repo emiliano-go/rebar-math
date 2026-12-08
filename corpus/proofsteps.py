@@ -341,21 +341,42 @@ def build(root, out, limit=MAX_DECLS, files=0, project=None, timeout=180,
                                  max(1, len(rows)), 2))
 
 
+def split_files(rows, val_pct=VAL_PCT):
+    """The files whose pairs are held out.
+
+    Held out by file rather than by document, because two steps of one
+    declaration share the state between them. But a hash threshold over
+    filenames is the wrong stopping rule when the pairs per file are uneven: on
+    this corpus it sent eight files to val carrying eight pairs, and the
+    held-out number was measured on ten windows of text. The files are still
+    chosen whole and still in a stable order; only the stop changed, so that the
+    held-out share is the share of pairs rather than of filenames.
+    """
+    per_file = {}
+    for row in rows:
+        per_file[row["file"]] = per_file.get(row["file"], 0) + 1
+    total = sum(per_file.values())
+    want = max(1, int(round(total * val_pct / 100.0)))
+    held, held_pairs = set(), 0
+    for name in sorted(per_file, key=bucket):
+        if held_pairs >= want:
+            break
+        held.add(name)
+        held_pairs += per_file[name]
+    return held
+
+
 def write_corpus(out, rows, val_pct=VAL_PCT):
     """Write the pairs, the split, and the two training directories."""
     os.makedirs(out, exist_ok=True)
-    # Held out by a stable hash of the file, the same convention the rung corpus
-    # uses. Two steps of one declaration share the state between them, so
-    # splitting by document would put a step in training and its own next step
-    # in the held-out half.
-    train_rows = [r for r in rows if bucket(r["file"]) >= val_pct]
-    val_rows = [r for r in rows if bucket(r["file"]) < val_pct]
+    held = split_files(rows, val_pct)
+    train_rows = [r for r in rows if r["file"] not in held]
+    val_rows = [r for r in rows if r["file"] in held]
     with open(os.path.join(out, "pairs.jsonl"), "w", encoding="utf-8") as fh:
         for i, row in enumerate(rows):
             row = dict(row)
             row["i_pair"] = i
-            row["split"] = ("val" if bucket(row["file"]) < val_pct
-                            else "train")
+            row["split"] = "val" if row["file"] in held else "train"
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     from core import PlainWriter
     sizes = {}

@@ -1146,3 +1146,62 @@ them on six rows, and on this sample the choice it makes is worse than the list'
 order. That is a one-row difference on six rows and means little on its own — what it
 does say is that the corpus can now be built at a size where the question is
 answerable, which it could not be last round.
+
+## Structure: the ranker does choose, once its style prior is cancelled (08/12/26)
+
+### The held-out split was eight pairs
+
+The split holds out whole files, which is right - two steps of one declaration
+share a state - but the stop rule was a hash threshold over filenames, and on
+this corpus it sent eight files carrying eight pairs to val. The val number from
+round 3, 2.449 held-out CE, was measured on ten windows of text.
+
+The stop changed and nothing else: files are still whole and still ordered by a
+stable hash, but the threshold is now the share of *pairs*, not of filenames.
+
+| | round 3 | now |
+| | 8 val pairs | 49 val pairs (537 train) |
+| held-out step CE | 2.449 on 10 windows | **2.323** on 49 pairs / 64 windows |
+
+Base CE on this task is 7.495, so the model does learn step prediction: 5.17
+nats of it.
+
+### Writing a step and choosing one are different questions
+
+The search does not ask the model to write a candidate - the candidates are
+generated from retrieved names and the ladder - it asks it to *order* them. That
+is measurable off the corpus with no Lean in the loop: take a state, put the step
+Mathlib took at it beside nine steps taken at other states, and ask whether the
+true one comes first. `prover/stepchoice.py`, 19 gates, chance 1 in 10.
+
+| arm | hit@1 | hit@3 (mean of 4 draws) |
+| shuffle (no information) | 4-14% | **27.6%** |
+| zero-shot, prior cancelled | 10-14% | **34.0%** |
+| step-corpus, raw score | 2.0% | **8.2%** |
+| step-corpus, prior cancelled | 14-22% | **43.4%** (38.8-46.9) |
+
+The raw trained score is *below chance*: it puts the true step first 2% of the
+time where guessing gets 10%. The per-pair dump says why. Its winners are 38
+distinct steps out of 49, so it reads the state, but what it reads is style: the
+picked steps are `rw [...]`, `intro x y`, `finprod_curry` - short, idiomatic, and
+from other declarations - while the true steps are `have ... by induction`,
+multi-line `obtain`, `refine <...>`. A byte model scores how much a step looks
+like Mathlib, and a structured step never wins that contest.
+
+Cancelling the prior - subtracting each candidate's score with no state in the
+prompt - removes exactly that term. The trained ranker then lands above chance at
+three on every draw, and above the zero-shot arm's mean.
+
+### What this does and does not establish
+
+It establishes that the state-conditioned score carries ranking information, and
+that the pre-correction number was an artifact of style. It does not establish a
+rate: 49 pairs, four draws, 43.4% against 34.0% with ranges that overlap
+(38.8-46.9 against 24.5-40.8). Two standard errors separate the means and nothing
+separates the distributions.
+
+So the corpus shows *signal of the kind D is gated on, at a size that cannot
+carry a decision*. The next measurement that matters is not a bigger number here
+but a harder one: whether a shortlist ordered this way closes goals the ladder
+cannot, which needs a bench whose statements elaborate - and replaying a
+declaration establishes exactly that, because its own proof ran in it.
