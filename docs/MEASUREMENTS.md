@@ -817,3 +817,62 @@ shape, however well it is chosen, and no list of names makes it one. Structure
 is what is missing - which is what HTPS's search over proof steps
 (arXiv 2205.11491) and Chain of States' intermediate states (arXiv 2512.10317)
 are for, in that order of precedent.
+
+## Structure: the compiler supplies the next problems (08/12/26)
+
+Three arms closed three doors - the tactic word, the premise, the ranking of
+premises - and all three shared a cause: the unit of generation was a whole
+proof, expressed as one tactic. A single tactic cannot be an induction, so the
+harness was not declining structure, it could not express it.
+
+`prover/steprun.py` makes the missing object readable. A tactic macro logs the
+goal state after a step:
+
+    elab "STEPLOG" tag:str "[" t:tacticSeq "]" : tactic => do
+      evalTactic t
+      let gs <- getGoals
+      if gs.isEmpty then logInfo m!"CLOSEDLOG {tag}"
+      else for g in gs do logInfo m!"STATELOG {tag} {ppGoal g} ENDSTATELOG"
+
+Applied to the odd-numbers declaration, `induction n` returns both cases with
+their hypotheses, delimited and parseable. A frontier of candidates shares one
+compile, so an expansion costs one import rather than one per step.
+
+`prover/stepsearch.py` is breadth-first over states with the ladder demoted to
+leaf policy: every node tries the rungs first, and only what they leave open is
+expanded. **The gate closes it at depth 4, 5 compiles, 243 cases, 11.9 s:**
+
+    induction n
+    constructor
+    rename_i h0 h1
+    rw [Finset.sum_range_succ, h1]; ring
+
+which compiles as a real proof (`ok: True`), and with the library name withheld
+the same search closes nothing. That is the honest attribution: decomposition,
+plus names for what Lean names itself, plus one retrieved lemma - none of the
+three is sufficient alone.
+
+Four defects the run exposed, each a measurement lesson rather than a typo:
+
+1. **Attribution, later, is worse than none.** An error raised by one case was
+   handed to the first case that had no error, so the step that worked was
+   dropped for failing and a step that failed read clean. Stray diagnostics are
+   now reported and blamed on nobody.
+2. **`error(code):` is a second error shape.** Unknown identifiers print as
+   `error(lean.unknownIdentifier):`, which the first regex did not match - a
+   failed step read as a step that merely left goals open.
+3. **A branch template cannot hand back its goals.** `induction n with | zero =>
+   ... | succ k ih => ...` reports each open branch as *unsolved goals*, an
+   error, and the tactic state comes back empty. Plain `induction n` is the form
+   that yields a state, but it names the induction hypothesis `a✝`, and `a✝`
+   cannot be written in a tactic ("expected token"). `rename_i` is what gives it
+   a name, which makes it a step in its own right.
+4. **A step that only rewrites the goal earns no child.** Without that rule the
+   frontier filled with near-duplicates of one goal in different spellings -
+   `2 * k + 1` against `1 + x * 2` - and the node budget went to prettier
+   printing instead of progress.
+
+Scope of the claim, stated plainly: one declaration, depth at most 4, library
+names supplied by hand, no model involved. What it establishes is the mechanism
+and its cost, not a rate. The measured baselines it has to be compared against
+are the ladder's 301/320 at 1.04 calls and the residue's 1-of-8.
