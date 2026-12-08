@@ -37,6 +37,8 @@ from decimal import Decimal, getcontext, ROUND_HALF_UP
 
 getcontext().prec = 28
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 #: Column headers people use, by the role the catalogue needs them in. The
 #: first name is the one an answer prints.
 ROLES = {
@@ -157,6 +159,12 @@ FILLER = {
 RELATIVE = ("last", "next", "this", "yesterday", "today", "tomorrow",
             "ytd", "quarter", "weekly", "recent", "previous", "current")
 
+#: A table named in the words. The word for a table has to be there, or "the
+#: roi of the sales" would name a file called sales.
+SOURCE_RE = (r"\b(?:in|from|on|using|of|within)\s+(?:the\s+|our\s+|my\s+)?"
+             r"([a-z0-9_\-]+?)\s+(?:table|file|csv|report|sheet)\b")
+CSV_RE = r"\b([a-z0-9_\-]+\.csv)\b"
+
 #: Month and day, before the year is known: a date cannot exist without one,
 #: and which year the words mean depends on the table.
 NO_WINDOW = {"first": None, "last": None, "year": None}
@@ -177,6 +185,23 @@ def tokens(text):
     return [t for t in re.split(r"\s+", text) if t]
 
 
+def read_source(rest):
+    """A table named in the words, so several tables can be told apart.
+
+    Only a name followed by the word for a table counts, so ``the roi of the
+    sales`` still names an operation and ``the roi in the sales table`` names a
+    file. The two are easy to confuse and they mean different things.
+    """
+    for pattern in (SOURCE_RE, CSV_RE):
+        found = re.search(pattern, rest)
+        if found:
+            name = found.group(1)
+            if name.endswith(".csv"):
+                name = name[:-4]
+            return name, rest[:found.start()] + " " + rest[found.end():]
+    return None, rest
+
+
 def read(question):
     """The operation the words name, or a refusal naming what stopped it.
 
@@ -192,6 +217,8 @@ def read(question):
     query = {"asked": raw, "metric": None, "group": None, "cost_base": None,
              "first": None, "last": None, "year": None, "label": None,
              "start": None, "end": None}
+
+    query["source"], rest = read_source(rest)
 
     for pattern, name in COST_BASE_WORDS:
         found = re.search(pattern, rest)
@@ -332,6 +359,17 @@ def read_window(rest):
     return window, body, None
 
 
+def roles_of(header):
+    """The column each role comes from, by the header's own words."""
+    named = {}
+    for role, aliases in ROLES.items():
+        for alias in aliases:
+            if alias in header:
+                named[role] = alias
+                break
+    return named
+
+
 def load(path):
     """A table, with its columns read into the roles the catalogue needs."""
     with open(path, newline="", encoding="utf-8") as handle:
@@ -339,17 +377,14 @@ def load(path):
     if not raw:
         raise ValueError("%s has a header and no rows" % path)
     header = [h.strip().lower() for h in raw[0].keys()]
-    named = {}
-    for role, aliases in ROLES.items():
-        for alias in aliases:
-            if alias in header:
-                named[role] = alias
-                break
-    missing = [role for role in ("date", "gains", "expenses")
-               if role not in named]
-    if missing:
-        raise ValueError("the table has no %s column; its header is %s"
-                         % (", ".join(missing), ", ".join(header)))
+    named = roles_of(header)
+    # Only the date is required here. Which money columns an answer needs
+    # depends on the operation, and resolve() asks for exactly those: a table
+    # with spend and no expenses answers a roas and must not be refused at the
+    # door by a check that assumed every question is an roi.
+    if "date" not in named:
+        raise ValueError("the table has no date column; its header is %s"
+                         % ", ".join(header))
 
     groups = [role for role in GROUPS if role in named]
     rows = []
@@ -365,7 +400,8 @@ def load(path):
                          for role in groups}
         rows.append(row)
     return {"rows": rows, "header": header, "named": named, "groups": groups,
-            "has_spend": "spend" in named}
+            "has_spend": "spend" in named,
+            "name": os.path.splitext(os.path.basename(path))[0], "path": path}
 
 
 def resolve(query, table):
@@ -486,6 +522,7 @@ def answer(table, query):
             "held": len(held), "formula": metric["formula"].format(
                 cost_base=base), "says": metric["says"],
             "ratio": metric["ratio"], "unit": UNITS.get(query["metric"], ""),
+            "source": table.get("name"), "source_rows": len(table["rows"]),
             "first": min((row["date"] for row in table["rows"]), default=None),
             "last": max((row["date"] for row in table["rows"]), default=None)}
 
@@ -530,10 +567,24 @@ def text(payload):
         named = ""
         if words:
             named = ": " + ", ".join("`%s`" % w for w in words)
-        return ("I cannot turn %s into an operation on the table%s.\n\n%s"
-                % (quote(asked), named, note))
+        listing = ""
+        candidates = payload.get("candidates") or []
+        if candidates:
+            listing = "\n\n" + "\n".join(
+                "- `%s`, %s row(s), %s to %s"
+                % (c["name"], "{:,}".format(c["rows"]), c["first"], c["last"])
+                for c in candidates)
+        return ("I cannot turn %s into an operation on the table%s.\n\n%s%s"
+                % (quote(asked), named, note, listing))
 
     lines = ["You asked: %s" % payload["asked"], ""]
+    if payload.get("source"):
+        lines.append("From `%s`, %s row(s), %s to %s."
+                     % (payload["source"],
+                        "{:,}".format(payload.get("source_rows") or 0),
+                        payload["first"].isoformat(),
+                        payload["last"].isoformat()))
+        lines.append("")
     lines.append("I read that as %s over %s, %s."
                  % (payload["metric"], payload["group"] or "the whole table",
                     payload["label"]))
@@ -575,10 +626,41 @@ def text(payload):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="a money question over a csv")
-    ap.add_argument("--table", required=True)
-    ap.add_argument("--ask", required=True)
+    ap = argparse.ArgumentParser(
+        description="a money question over one csv or a directory of them")
+    where = ap.add_mutually_exclusive_group(required=True)
+    where.add_argument("--table")
+    where.add_argument("--dir")
+    ap.add_argument("--ask")
+    ap.add_argument("--list", action="store_true",
+                    help="show the tables in --dir and what each can answer")
     a = ap.parse_args(argv)
+    if a.dir:
+        import sources
+        entries = sources.scan(a.dir)
+        if a.list:
+            print(sources.text(entries))
+            return 0 if entries else 1
+        if not a.ask:
+            ap.error("--dir needs --ask or --list")
+        query, refusal = read(a.ask)
+        if query is None:
+            print(text(refusal or {}))
+            return 1
+        entry, refusal = sources.choose(entries, query)
+        if entry is None:
+            print(text(refusal or {}))
+            return 1
+        table = load(entry["path"])
+        query["asked"] = a.ask
+        fixed, why = resolve(query, table)
+        if why:
+            print(text({"asked": a.ask, "why": why}))
+            return 1
+        print(text(answer(table, fixed)))
+        return 0
+    if not a.ask:
+        ap.error("--table needs --ask")
     table = load(a.table)
     query, refusal = read(a.ask)
     if query is None:

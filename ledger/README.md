@@ -60,12 +60,65 @@ table with `revenue` and `cost` is the same table as one with `gains` and
 4. Money is exact decimal, so 0.10 plus 0.20 is 0.30, and a total is the same
    number twice.
 
+## More than one table
+
+```sh
+python3 ledger/scenario.py --out /tmp/tables --rows 200000
+python3 ledger/ask.py --dir /tmp/tables --list
+python3 ledger/ask.py --dir /tmp/tables --ask "what is the roi per client for november"
+```
+
+With several tables a question has a source as well as an operation, and
+`sources.py` matches the query against every header before a row of money is
+read. The index keeps the header, the row count and the span; the numbers are
+parsed only for the table that wins.
+
+| The words | The match |
+|---|---|
+| "roi per client" | a table with gains, expenses and a client column |
+| "roas per campaign" | a table with gains, spend and a campaign column |
+| "roi on ad spend" | the same table, because the cost base decides it too |
+| "in the sales table" | obeyed, and then checked against the operation |
+
+Two tables that both answer is not a tie to break by preference. The same words
+over two files are two different numbers, so the reply names both and stops:
+
+```
+I cannot turn "what is the revenue per campaign for november" into an
+operation on the table.
+
+more than one table can answer that, so the same words would give different
+numbers; name the table with "in the <name> table", or pick one:
+
+- `marketing`, 100,000 row(s), 2026-01-01 to 2026-12-30
+- `sales`, 200,000 row(s), 2026-01-01 to 2026-12-30
+```
+
+That refusal is the request: it names the files that could answer and what each
+holds, which is what a person needs either to choose or to reword. A question
+nothing can answer gets the reverse list, one line per table with the column it
+was missing, because that list is what makes the next question answerable.
+
+## Scale
+
+| rows in the chosen table | scan of four tables | answer | peak memory |
+|---|---|---|---|
+| 200,000 | 0.21 s | 1.0 s | 234 MB |
+| 1,000,000 | 0.90 s | 5.5 s | 1.1 GB |
+
+The scan is cheap because it reads headers and dates only. The answer holds the
+chosen table in memory, and that is why memory grows with it: past a few
+million rows the load has to stream, which is the next change and not a claim
+made here.
+
 ## Suites
 
 ```sh
 python3 ledger/ask_test.py
+python3 ledger/sources_test.py
 ```
 
-Twenty-one gates, no toolchain and no model. The numbers are cross-checked
-against an independent `awk` pass in the branch README, which is the only way
-an arithmetic suite can disagree with itself.
+Twenty-three gates on the arithmetic and eighteen on the match, no toolchain
+and no model. The numbers are cross-checked against an independent `awk` pass
+in the branch README, which is the only way an arithmetic suite can disagree
+with itself.

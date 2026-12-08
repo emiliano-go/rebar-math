@@ -199,6 +199,19 @@ def main():
     gate("every operation states its formula and its columns",
          broken == [], broken)
 
+    query, _ = ask.read("what is the roi per client in november in the "
+                        "marketing table")
+    gate("a table named in the words is read as a source",
+         query is not None and query["source"] == "marketing",
+         query["source"] if query else "refused")
+
+    query, _ = ask.read("what is the roi of the sales for november")
+    gate("a noun after of is data, not a table to open",
+         query is not None and query["source"] is None
+         and query["metric"] == "roi",
+         "source %s, metric %s" % (query["source"], query["metric"])
+         if query else "refused")
+
     total = TOTAL[0]
     print("ASK-DONE %d/%d" % (total - len(FAILS), total))
     return 1 if FAILS else 0

@@ -203,8 +203,25 @@ Four rules hold it, the first three the same shape as the prover's: a word the
 catalogue cannot place is refused and named (`forecast` is not an operation); a
 ratio is the ratio of the sums, never the mean of the ratios; a window is
 inclusive at both ends and is echoed back; and money is exact decimal, so 0.10
-plus 0.20 is 0.30. Twenty-one gates, no toolchain, no model
-([`ledger/ask_test.py`](ledger/ask_test.py)).
+plus 0.20 is 0.30.
+
+With several tables the question has a source as well as an operation, and
+[`ledger/sources.py`](ledger/sources.py) matches it against every header before
+a row of money is read. Two tables that both answer is refused rather than
+resolved - the same words over two files are two different numbers - so the
+reply names both with their sizes and stops. That refusal is the request.
+
+| rows in the chosen table | scan of four tables | answer | peak memory |
+|---|---|---|---|
+| 200,000 | 0.21 s | 1.0 s | 234 MB |
+| 1,000,000 | 0.90 s | 5.5 s | 1.1 GB |
+
+Twenty-three gates on the arithmetic and eighteen on the match, no toolchain
+and no model ([`ledger/ask_test.py`](ledger/ask_test.py),
+[`ledger/sources_test.py`](ledger/sources_test.py)), with every figure
+recomputed by an independent `awk` pass over the same files. The answer holds
+the chosen table in memory, so past a few million rows the load has to stream;
+that is the next change rather than a claim.
 
 ## How it is built
 
