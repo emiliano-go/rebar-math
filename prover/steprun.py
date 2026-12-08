@@ -92,7 +92,12 @@ OPEN_GOALS = "unsolved goals"
 INACCESSIBLE = "\u271d"
 HYP_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'.%s]*" % re.escape(INACCESSIBLE))
 
-DEFAULT_PRELUDE = "import Mathlib\n"
+#: The prelude every probe is compiled under. ``autoImplicit false`` is not
+#: decoration: with it on, a statement whose context is incomplete still
+#: elaborates, with Lean binding the free names itself, so the compiler answers
+#: about a theorem nobody wrote. Off, it fails to elaborate and the row is
+#: counted instead of silently replaced.
+DEFAULT_PRELUDE = "import Mathlib\nset_option autoImplicit false\n"
 
 
 def bare_statement(statement):

@@ -75,7 +75,7 @@ def rows(root, files=None, limit=0, min_steps=2, max_steps=0):
                 return
 
 
-def replay(row, project=None, timeout=180):
+def replay(row, project=None, timeout=180, prelude=None):
     """The last step applied to the prefix, which must close the goal.
 
     This is the admission test. The proof this row came from ended with this
@@ -86,22 +86,23 @@ def replay(row, project=None, timeout=180):
     res = steprun.run_steps(
         [{"tag": "p", "statement": row["statement"], "path": row["prefix"],
           "step": row["last"], "ns": row["ns"], "ctx": row["ctx"]}],
-        project=project, timeout=timeout)
+        project=project, timeout=timeout,
+        prelude=prelude or steprun.DEFAULT_PRELUDE)
     case = res["cases"][0]
     return {"closed": bool(case["closed"]), "error": case["error"],
             "seconds": res["seconds"], "raw": res.get("raw_head", "")}
 
 
 def attempt(row, project=None, timeout=180, depth=2, rank=None,
-            max_nodes=stepsearch.MAX_NODES):
+            max_nodes=stepsearch.MAX_NODES, prelude=None):
     """The search from the prefix, which is not told what the last step was."""
     return stepsearch.search(
         row["statement"], prefix=row["prefix"], ns=row["ns"], ctx=row["ctx"],
         max_depth=depth, timeout=timeout, project=project, rank=rank,
-        max_nodes=max_nodes)
+        max_nodes=max_nodes, prelude=prelude or steprun.DEFAULT_PRELUDE)
 
 
-def offered(row, project=None, timeout=180):
+def offered(row, project=None, timeout=180, prelude=None):
     """Whether the true last step is among the candidates at the goal.
 
     A search that never sees the step cannot close the goal, and reporting that
@@ -113,7 +114,8 @@ def offered(row, project=None, timeout=180):
     res = steprun.run_steps(
         [{"tag": "r", "statement": row["statement"], "path": list(row["prefix"]),
           "step": "skip", "ns": row["ns"], "ctx": row["ctx"]}],
-        project=project, timeout=timeout)
+        project=project, timeout=timeout,
+        prelude=prelude or steprun.DEFAULT_PRELUDE)
     case = res["cases"][0]
     goals = case["goals"]
     if not goals:
@@ -157,15 +159,18 @@ def main():
     ap.add_argument("--project", default=None)
     ap.add_argument("--rank", default="none", choices=["none", "raw", "pmi"])
     ap.add_argument("--ckpt", default=None)
+    ap.add_argument("--implicit", action="store_true",
+                    help="let Lean bind the free names, as it did before")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     project = a.project or leancheck.default_project()
+    prelude = "import Mathlib\n" if a.implicit else steprun.DEFAULT_PRELUDE
     rank = ranker(a.rank, a.ckpt)
     t0 = time.time()
     got = []
     for row in rows(a.root, a.files, a.limit, max_steps=a.max_steps):
         line = "%-34s steps=%d " % (row["name"][:34], row["steps"])
-        rep = replay(row, project=project, timeout=a.timeout)
+        rep = replay(row, project=project, timeout=a.timeout, prelude=prelude)
         out = dict(row, replay=rep)
         out["rung"] = row["last"] in stepsearch.fast_ladder()
         line += "replay=%-5s " % ("ok" if rep["closed"] else "LOST")
@@ -174,10 +179,11 @@ def main():
             out["search"] = None
             out["offered"] = None
         else:
-            off = offered(row, project=project, timeout=a.timeout)
+            off = offered(row, project=project, timeout=a.timeout,
+                          prelude=prelude)
             out["offered"] = off
             res = attempt(row, project=project, timeout=a.timeout,
-                          depth=a.depth, rank=rank)
+                          depth=a.depth, rank=rank, prelude=prelude)
             out["search"] = {k: res.get(k) for k in
                              ("solved", "depth", "compiles", "seconds",
                               "reason", "steps", "cases")}

@@ -55,6 +55,64 @@ VAL_PCT = 8
 CONTEXT_RE = re.compile(
     r"^(?:variable|universe|open|include|omit|set_option|local\s+instance|"
     r"local\s+notation|attribute|noncomputable\s+section|scoped\s+notation)\b")
+#: An ``instance`` is the one context command that is routinely a block.
+INSTANCE_RE = re.compile(
+    r"^(?:@\[[^\n]*?\]\s*)?(?:private\s+|protected\s+|noncomputable\s+|"
+    r"scoped\s+)*instance\b")
+#: The same command with its name split out, so the name can be replaced.
+INSTANCE_DECL_RE = re.compile(
+    r"^(\s*(?:@\[[^\n]*?\]\s*)?(?:private\s+|protected\s+|noncomputable\s+|"
+    r"scoped\s+)*instance)(?:\s+[\w.']+)?(\s*):(.*)$")
+
+
+def deeper(lines, i):
+    """Whether the next non-blank line sits deeper than line ``i``.
+
+    Layout, not text, decides where a Lean command ends, so the first line of a
+    block is recognisable only by the line under it.
+    """
+    indent = len(lines[i]) - len(lines[i].lstrip())
+    for line in lines[i + 1:]:
+        if not line.strip():
+            continue
+        return (len(line) - len(line.lstrip())) > indent
+    return False
+
+
+def rename_instances(ctx):
+    """Context instances under names of their own.
+
+    An ``instance`` command declares a name, and the file it came from is
+    imported by the prelude, so lifting it verbatim fails with "has already been
+    declared" - the opposite of the missing-instance failure the lift was for.
+    A name carries no meaning for typeclass search, which is why replacing it is
+    safe and why the alternative, not lifting instances at all, costs rows.
+    """
+    out = []
+    for i, line in enumerate(ctx):
+        m = INSTANCE_DECL_RE.match(line)
+        if m:
+            line = "%s probeInst%d :%s" % (m.group(1), i, m.group(3))
+        out.append(line)
+    return out
+
+def complete(s, continues=False):
+    """Whether a context line stands alone.
+
+    An ``instance`` is the one context command that is routinely a block, and
+    lifting the first line of a block is a syntax error on every declaration
+    below it - the following line is read as the instance's own term, so the
+    failure reads as a broken ``variable`` rather than as a copying mistake.
+    A command continues on any line indented deeper than it, which is the layout
+    rule Lean itself uses, so the caller passes that in.
+    """
+    if not INSTANCE_RE.match(s):
+        return True
+    if continues or s.rstrip().endswith("where"):
+        return False
+    return (s.count("(") == s.count(")") and s.count("[") == s.count("]")
+            and s.count("{") == s.count("}"))
+
 SECTION_RE = re.compile(r"^section(?:\s+([\w.]+))?\s*$")
 NAMESPACE_RE = re.compile(r"^namespace\s+([\w.]+)\s*$")
 END_RE = re.compile(r"^end(?:\s+([\w.]+))?\s*$")
@@ -81,14 +139,14 @@ def frames(lines):
     """
     stack = [{"ns": None, "ctx": []}]
     out = []
-    for line in lines:
+    for i, line in enumerate(lines):
         s = line.strip()
         if SECTION_RE.match(s) or NAMESPACE_RE.match(s):
             m = NAMESPACE_RE.match(s)
             stack.append({"ns": m.group(1) if m else None, "ctx": []})
         elif END_RE.match(s) and len(stack) > 1:
             stack.pop()
-        elif CONTEXT_RE.match(s):
+        elif CONTEXT_RE.match(s) and complete(s, deeper(lines, i)):
             stack[-1]["ctx"].append(s)
         names = [f["ns"] for f in stack if f["ns"]]
         ctx = [c for f in stack for c in f["ctx"]]
@@ -173,7 +231,7 @@ def declarations(path):
         if len(ctx) > MAX_CTX_LINES:
             continue
         yield {"name": m.group(1), "sig": sig, "ns": list(names),
-               "ctx": list(ctx), "steps": steps}
+               "ctx": rename_instances(list(ctx)), "steps": steps}
 
 
 def probe_source(decl, prelude=None):

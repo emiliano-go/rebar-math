@@ -135,6 +135,27 @@ end Foo
     gate("a multi-line state is flattened into one prompt line",
          "n + 0 = n" in doc.split("\n")[0], repr(doc))
 
+    # The context a declaration is lifted with decides what its statement means.
+    block = ["instance : Foo where", "  field := x"]
+    gate("a block instance is not lifted",
+         proofsteps.complete(block[0].strip(),
+                            proofsteps.deeper(block, 0)) is False)
+    gate("a command that continues on the next line is not lifted",
+         proofsteps.complete("instance : Foo :=", True) is False)
+    gate("a single-line instance is lifted",
+         proofsteps.complete("@[simp] instance : Foo := bar", False) is True)
+    gate("a declaration is not mistaken for a block",
+         proofsteps.deeper(["variable (n : Nat)", "theorem t : True"], 0)
+         is False)
+    gate("an instance is renamed so it cannot collide",
+         proofsteps.rename_instances(["instance foo : Bar := x"])[0]
+         == "instance probeInst0 : Bar := x")
+    gate("an anonymous instance is renamed too",
+         proofsteps.rename_instances(["instance : Bar := x"])[0]
+         == "instance probeInst0 : Bar := x")
+    gate("the prelude stops Lean inventing the names",
+         "autoImplicit false" in proofsteps.steprun.DEFAULT_PRELUDE)
+
     print("\nPROOFSTEPS-TEST-DONE %d/%d" % (TOTAL[0], TOTAL[0]))
     return 0
 

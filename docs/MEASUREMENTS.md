@@ -1263,3 +1263,73 @@ Two things this does not say. Fifteen rows cannot separate four closures from
 five, which is the same power limit the choice metric had at 49 pairs. And the
 ranker was trained on this corpus, so its closures are not out-of-sample - the
 row's own file is in the training split about as often as not.
+
+## The prelude, the lift, and a cross-fit (08/12/26)
+
+Three things: the statement guard the bench was missing, an admission lift that
+measurement refused, and the choice metric re-estimated over every pair instead
+of the eighth that happened to land in validation.
+
+### Strictness costs nothing on this sample, and closes the hole
+
+`steprun.DEFAULT_PRELUDE` did not set `autoImplicit false`, so a row whose
+context was incomplete could still elaborate, with Lean binding the free names
+itself - the defect round 3 found in the residue bench, still open in the bench
+that replaced it. It is set now, and on the same twenty declarations with the
+same step cap nothing moves:
+
+| prelude | admitted | closed | closed by Mathlib's step |
+| --- | --- | --- | --- |
+| `autoImplicit` on | 15 of 20 | 4 | 2 |
+| `autoImplicit` off | 15 of 20 | 4 | 2 |
+
+So those fifteen rows were genuine, and the hole was latent rather than active
+here. What the change buys is the next sample: a statement that needs context it
+was not given now fails admission and is counted, instead of being replaced by a
+theorem nobody wrote.
+
+### The admission lift that measurement refused
+
+Five rows are lost because their context contains a top-level `instance`, and
+lifting those looked like free yield. It was not:
+
+- A lifted instance re-declares a name the imported file already has:
+  `` `LinearMap.mul''` has already been declared ``.
+- A multi-line instance's first line puts the following `variable` into term
+  position: `unexpected token 'variable'; expected term`.
+
+Both are counted rather than hidden, which is why the lift is not in the builder.
+What survived is the guard that refuses to lift the first line of a block: a
+command continues on a line indented deeper than its own, which is Lean's layout
+rule, so the collector asks the file instead of guessing from the text.
+
+### The cross-fit
+
+The 43.4% of round 4 rested on forty-nine pairs. With 586 pairs in the corpus and
+only eight percent held out, most of it could not be used to measure anything - a
+model scores its own training pairs by memorising them. Cutting the corpus into
+folds by file, and scoring each fold with a model trained on the others, spends
+all of it: every pair is scored exactly once, always by a model that has not seen
+its file.
+
+Fold 0 of three, with the whole corpus: 160 pairs held out, 426 on the training
+side, held-out CE 7.6881 -> 3.3545 under the same recipe as the single-split run.
+
+| arm | hit@1 | hit@3 |
+| --- | --- | --- |
+| shuffle (no information) | 9.4% | 31.9% |
+| zero-shot | 11.3% | 25.0% |
+| zero-shot, prior cancelled | 11.3% | 34.4% |
+| trained, raw score | 6.9% | 11.9% |
+| **trained, prior cancelled** | **21.2%** | **46.3%** |
+
+The raw score is still *below* chance, which is round 4's finding reproduced at
+three times the sample: a byte model scores how much a step looks like Mathlib,
+and the structured step the goal wanted loses that contest. Cancelling the
+prior the state did not contribute lifts the trained ranker to 2.3 times the
+shuffle rate at one and to 46.3% at three, where the base model with the same
+correction reaches 34.4%. At 160 pairs the interval on 21.2% is about 15-28%, and
+shuffle's 9.4% sits outside it.
+
+One fold is one estimate, not three: the remaining two are the same command with
+the same recipe, and the number to quote is the pooled one when they land.
