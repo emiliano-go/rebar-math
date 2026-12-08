@@ -746,3 +746,74 @@ Two checks on that reading:
   A premise experiment has to keep each declaration inside its file; that is a
   constraint on the harness, not on the idea.
 
+## Premise ranking: the name is not the lever either (08/12/26)
+
+The residue said half of what is left needs a lemma *name*. ReProver calls
+premise selection the bottleneck, so the next step was to measure it on our own
+corpus instead of quoting the claim. Two stages, one corpus, and the second
+stage is the one that decides:
+
+- [`corpus/premisepairs.py`](../corpus/premisepairs.py) - 33,434 declarations
+  whose proof hands names to ``simp``, each with its goal, its names, its
+  ``variable`` block and its namespace. 2,572 held out by file hash. 94% need
+  the ``variable`` block: replayed without it the free names implicit-bind and
+  Lean proves a different theorem.
+- [`prover/premiserank.py`](../prover/premiserank.py) - coverage, the gold
+  name's rank in the full retrieval order, and closure with the names swapped.
+
+**Stage 1: can retrieval find the name at all?**
+
+| | count | of |
+| --- | --- | --- |
+| declarations with a library name (not a hypothesis) | 117 | 120 |
+| gold name present in the index | 85 | 117 |
+| gold name ranked (score > 0) | 81 | 85 |
+| median rank of the gold name | **121** | |
+| recall@5 / @10 of ranked | **25%** / 31% | 81 |
+
+So the name exists, and token-overlap retrieval buries it around rank 121. The
+candidate set is reachable - 54% inside the top 200 - but the top-5 that a
+``simp [...]`` call can afford is not where it sits. That is a reranking gap,
+and it is the number ReProver's method is aimed at.
+
+**Stage 2: if the name arrived, would it close the goal?**
+
+This is the stage that decides whether the gap is worth closing. Three arms,
+same replay environment, same 120 held-out declarations, differing only in the
+name list inside the proof's own tactic:
+
+| arm | closes | of | on the 32 where bare ``simp`` fails |
+| --- | --- | --- | --- |
+| proof as written (gold names) | 94 | 120 | **7** |
+| proof with retrieved names swapped in | 92 | 120 | **5** |
+| bare ``simp``, no names | 88 | 120 | 0 |
+
+Retrieval is two declarations behind perfect names on the residue, so the
+ranking gap found in stage 1 costs almost nothing at this size. The finding is
+the ceiling, not the gap: **perfect names close 7 of the 32 goals that bare
+``simp`` cannot - one in five.** Handing over the lemma Mathlib's own proof
+used does not close four goals in five.
+
+Two caveats this measurement earns and does not survive:
+
+- **The replay environment is not Mathlib's.** The source proof itself fails to
+  compile for 26 of the 120, because a file's local ``@[simp]`` lemmas and
+  opens are not reconstructed. The arms are comparable to each other inside one
+  environment; the absolute rates are not claims about Mathlib.
+- **This corpus is the wrong residue to search for names in.** By construction
+  its declarations are ones where a name was supplied, and 73% of them are
+  closed by bare ``simp`` anyway - the names were needed in the file, not in
+  the replay. The eight declarations the rung measurement could not close are a
+  different set, and four of them are ``by grind``.
+
+**What it rules out.** Premise ranking, as the next lever. It is measurable,
+it works as well as gold names here, and gold names close a fifth of the
+residue. The wall for this residue is not which lemma to hand over.
+
+**What it points at.** The odd-numbers case measured earlier in the session:
+provable in four lines, closed by nothing in the branch, and the four lines are
+``induction`` + ``rw`` + ``ring``. A single tactic cannot be a proof of that
+shape, however well it is chosen, and no list of names makes it one. Structure
+is what is missing - which is what HTPS's search over proof steps
+(arXiv 2205.11491) and Chain of States' intermediate states (arXiv 2512.10317)
+are for, in that order of precedent.
