@@ -190,6 +190,15 @@ def main(argv=None):
     if args.venv:
         python = install_venv()
         print("interpreter: %s" % python, flush=True)
+        # Hand over to the interpreter just built, so the report describes the
+        # environment the tools will run in rather than the one that started
+        # this check and cannot see the torch it just installed. Compared as
+        # paths, not as real ones: a venv's bin/python symlinks to the same
+        # system binary, so resolving both would hide the difference.
+        if os.path.abspath(python) != os.path.abspath(sys.executable):
+            rest = [a for a in (argv if argv is not None else sys.argv[1:])
+                    if a != "--venv"]
+            os.execv(python, [python, os.path.abspath(__file__)] + rest)
 
     steps = [check_model(), check_lean(), check_torch(), check_mathlib(),
              check_corpora()]
