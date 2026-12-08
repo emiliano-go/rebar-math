@@ -437,6 +437,36 @@ real analysis 9/12 (6 ladder + 3 retrieved); every other family closes at the
 ladder. On the 14 script goals retrieval closes **none of the eight** the ladder
 cannot reach - those need a proof written, and no single application writes one.
 
+### Depth, or expressiveness? (07/12/26)
+
+Two experiments split the blame for those eight.
+
+Deeper retrieval changes nothing: `bench_close.py --bench mathhard --top 10`
+returns the same 6/14 (ladder 6, retrieved 0, marginal 0), so depth is not the
+mechanism.
+
+An oracle retriever does move it - it splits the eight three ways. Handing each
+open goal its **gold** lemma as the only candidate, through the same six forms:
+
+| verdict | goals | who is at fault |
+|---|---|---|
+| closes, and retrieval missed the name | h11 | retrieval |
+| no underscore form closes it | h10 | the inventory's expressiveness |
+| no form closes it even with the gold name | h01, h02, h03, h04, h09, h13 | nothing but a script |
+
+The middle row is worth naming precisely, because it looks like a name problem
+and is not. `pow_le_pow_left₀` takes the two local hypotheses as arguments:
+`exact pow_le_pow_left₀ _ _ _` fails with "don't know how to synthesize
+placeholder for argument `hab`" - the holes are not inferable from the goal -
+and every shorter arity fails on "typeclass instance problem is stuck". Only
+`exact pow_le_pow_left₀ hx h 3` compiles. A form that closes it must mention
+*local hypotheses by name*, which the six forms cannot do, and a form that
+guessed at them would be fitting the item rather than generalising.
+
+So the retrieval architecture's honest ceiling here is one extra close (h11,
+6/14 to 7/14), and that is a recall fix rather than a design change. The other
+seven need proof terms built out of the local context: the model's job.
+
 ## The inherited codegen harness
 
 `codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus

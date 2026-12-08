@@ -94,7 +94,7 @@ ITEMS = [
     dict(id="h10", topic="ineq",
          statement="theorem h10 (x y : ℝ) (h : x ≤ y) (hx : 0 ≤ x) : "
                    "x ^ 3 ≤ y ^ 3",
-         lemma="pow_le_pow_left",
+         lemma="pow_le_pow_left₀",
          golds=["by exact pow_le_pow_left₀ hx h 3",
                 "by exact pow_le_pow_left₀ hx h"]),
     dict(id="h11", topic="limit",
