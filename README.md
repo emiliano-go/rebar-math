@@ -545,6 +545,53 @@ proof. Listings are now Unicode-faithful and typeset through lstlisting's
 metrics on this host and xelatex has no format file), and a gate fails if a
 corpus character is missing from the table — it caught `∘`.
 
+### The library already searched (07/12/26)
+
+The pipeline selects a premise by embedding similarity and then applies it
+through six textual forms. Lean ships searchers that select premises by
+unification against the goal instead — `exact?`, `apply?`, `gcongr`, `bound` —
+and the branch never called one. Measured one tactic at a time, one compile
+each, on the eight hard goals the pipeline leaves open:
+
+| goal | its gold proof | what closes it | time |
+|---|---|---|---|
+| h03 chain rule | 6 plies, `have`/`simpa` | `apply?` | 8 s |
+| h04 `d/dx (3x³+2x)` | 8 plies, `have`/`simpa` | `apply?` | 8 s |
+| h09 `0 ≤ x²+2x+1` | 1 ply with a hint term | `nlinarith [sq_nonneg (x + 1)]` | 2 s |
+| h10 `x³ ≤ y³` | 1 ply | `gcongr`, `bound` (also `exact?` 7 s) | 2 s |
+| h13 `Σ i = n(n-1)/2` | 7 plies, induction | `apply?` | 12 s |
+| h11 `1/(n+1) → 0` | 1 ply | nothing — `exact?`/`apply?` exhaust 200k heartbeats | — |
+| h01, h02 limits | 5 plies | nothing tried — `continuity`, `fun_prop`, `apply?` all fail | — |
+
+Four of the eight fall to a single call. Nothing about h03, h04 or h13 needed a
+script written: the library already holds the composed lemma — the chain-rule
+instance, the derivative of a monomial, the closed form of the sum — and
+`apply?` enumerates candidate conclusions with discrimination trees until one
+unifies. Their gold proofs are 6, 8 and 7 plies of `have`/`simpa`/`induction`,
+which is what *writing* that lemma costs, not what applying it costs.
+
+That retracts the previous subsection's conclusion. "The other six need a proof
+term composed from local hypotheses — the model's job" is measured wrong for
+four of them: the embedding retriever ranked the lemma at 615 or past 5000
+where `apply?` walks the environment and finds it.
+
+Two measurement notes, because the first version of this probe lied. Running
+twenty-five tactics in one file and attributing diagnostics by line reported
+`exact?` and `apply?` closing all eight goals. A failed search can leave the
+goal unsolved, and that diagnostic does not reliably land inside the attempt's
+line range, so successes were invented. Every number above comes from a
+one-tactic file; in that form `exact?` on h01, h02, h09 and h11 does not close —
+it exhausts 200,000 heartbeats.
+
+What remains is small. h01 and h02 are `Tendsto` goals, where both `continuity`
+and `fun_prop` fail because `continuity` delegates to `aesop` and no ℝ-limit
+rules are registered for it; their gold is two plies — `have h : Continuous f :=
+by continuity` then `simpa using h.tendsto a`. h11 needs its lemma by name and
+`exact?` times out before reaching it. So the measured route to 13/14 is a
+search rung placed *last* (2–12 s, paid only by goals the cheap rungs fail),
+hint enumeration for `nlinarith`, and one continuity-to-`Tendsto` macro. None of
+it needs the model.
+
 ## The inherited codegen harness
 
 `codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus
