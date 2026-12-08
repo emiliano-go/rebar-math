@@ -876,3 +876,70 @@ Scope of the claim, stated plainly: one declaration, depth at most 4, library
 names supplied by hand, no model involved. What it establishes is the mechanism
 and its cost, not a rate. The measured baselines it has to be compared against
 are the ladder's 301/320 at 1.04 calls and the residue's 1-of-8.
+
+## Structure, measured: the bench was the problem (08/12/26)
+
+The search got its ranker and its bench. The ranker is the byte model scoring
+step *text*; the bench is the artifact the rung measurement left, so both arms
+run on the declarations the baseline was measured on.
+
+Both arms, and the honest reading of both, follows.
+
+| stratum | given to the search | closed | also closed by the ladder | new | compiles/decl | wall |
+|---|---|---|---|---|---|---|
+| residue, artifact strata (27 rows) | 5 | 4 | 4 | **0** | 1.30 | 177 s |
+| residue, corrected strata (43 rows) | 10 | 4 | 4 | **0** | 1.40 | 204 s |
+| residue, corrected, model ranking | 10 | 4 | 4 | **0** | 1.33 | 396 s |
+| easy sample (first 20 rows) | 8 | 5 | 4 | **0** | 1.70 | 154 s |
+
+The search closes what the ladder already closed, at the same cost, and nothing
+it did not. The ranker changes neither number and doubles the wall time.
+
+What the ranker does change is the *proof* once: on `natAbs_sub_pos_iff` the
+control closes with `rw [Int.natAbs_sub_pos_iff]` - quoting the lemma the
+declaration is named after - and the model closes the same goal at the same cost
+with `constructor <;> omega`, which is a derivation rather than a citation. One
+item, and it is the only visible effect of the ranker anywhere in the run.
+
+Zero-shot is the right word for it: asked about the state of the odd-numbers
+problem, the model scores its winning step `rw [Finset.sum_range_succ, h1]; ring`
+last of six, below `grind` and `simp`. It has nothing to say about steps, and the
+measurement says so instead of assuming it.
+
+### The bench cannot carry the comparison
+
+Three findings, in order of how much they cost:
+
+1. **Recorded closures for declarations that do not elaborate.** `center_prod`,
+   `mulSupport_iSup`, `sup_eq_mul_oneLePart_div` and `Ico_add_one_right_eq_Icc`
+   are recorded as closed at cost 2-3, and none of them elaborates when compiled
+   on its own: `failed to synthesize instance of type class`. The corpus cuts a
+   declaration out of its file, and a declaration that leaned on a `variable` or
+   a section instance comes back unable to stand alone.
+2. **Two attribution schemes, neither of them trustworthy.** A one-compile census
+   of all 320 reports 33 statements that do not elaborate; the per-item probe
+   rejects 33 of the 43 residue rows and 12 of the first 20 bench rows, and the
+   two sets of names are *disjoint*. Attribution by span, by nearest preceding
+   declaration, and one-declaration-per-file do not agree, so no denominator can
+   be taken from them.
+3. **The old residue was mostly not problems.** Of its 27 declarations, 22 do not
+   elaborate at all. The measured `1 of 8` on that stratum was measured against
+   five declarations that could be given to a model.
+
+Consequence, stated plainly: **the 301/320 at 1.04 calls and the residue's 1-of-8
+above are superseded.** They are not wrong about the ladder's tactics, they are
+measured on a population that mixes real problems with statements that were never
+problems. No claim about the structure arm on Mathlib's hard tail can be made
+from this bench, and none is made here.
+
+What survives is the mechanism (the odd-numbers gate, verified as a proof), its
+cost (1.3-1.7 compiles per declaration, a few seconds each), and the comparative
+result that is stable across both strata and both arms: no closure the ladder
+could not make, and no saving on the ones it could.
+
+### What this moves
+
+The plan had the state corpus as phase C, after the search was measured. The
+bench defect makes it the prerequisite: a declaration has to be *replayed in the
+context it elaborates in* before any rate on it means anything. So C is next, and
+B's rate waits for it.
