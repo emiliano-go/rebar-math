@@ -1,0 +1,459 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{ok}{RGB}{0,110,40}
+\definecolor{bad}{RGB}{150,20,20}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+        columns=fullflexible,keepspaces=true}
+\newenvironment{statement}{\begin{quote}\itshape}{\end{quote}}
+\newcommand{\ok}{\textcolor{ok}{\textbf{passed}}}
+\newcommand{\nok}{\textcolor{bad}{\textbf{failed}}}
+\title{REBAR-math: recursive proof repair with a Lean oracle}
+\author{the rebar-math branch}
+\begin{document}
+\maketitle
+\noindent Model: \texttt{/data/ornith-byte/rebar8\_v7.pt}. Oracle: core Lean. Loop: 2 round(s), 2 candidate(s) per round, 96 bytes per candidate. Corpus: book, 7 statements, every gold proof verified by oracle before the run.
+\section*{Summary}
+\begin{tabular}{llrr}
+\hline
+item & verdict & attempts & round \\
+\hline
+strang\_2\_1\_p1 & \nok & 4 & 0 \\
+strang\_2\_1\_p2 & \nok & 4 & 0 \\
+strang\_2\_1\_columns & \nok & 4 & 0 \\
+strang\_2\_1\_dot & \nok & 4 & 0 \\
+strang\_1\_1\_p6 & \nok & 4 & 0 \\
+strang\_2\_1\_p5 & \nok & 4 & 0 \\
+strang\_5\_det & \nok & 4 & 0 \\
+\hline
+\end{tabular}
+\section*{strang\_2\_1\_p1}\begin{statement}Strang 2.1.1: the system $x=2$, $y=3$, $z=4$ satisfies $x+0y+0z=2$, $0x+y+0z=3$, $0x+0y+z=4$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem identity_system (x y z : Int) (hx : x = 2) (hy : y = 3) (hz : z = 4) : x + 0*y + 0*z = 2 and 0*x + y + 0*z = 3 and 0*x + 0*y + z = 4 := by subst hx; subst hy; subst hz; decide
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ const
+._
+classt
+(log
+_type
+,
+ __
+re
+)
+ ->
+ Not
+ =
+ specing
+_method
+(
+str
+:
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '.'; expected command
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                   
+ def
+ to
+ cache
+[
+1
+6
+,
+ int
+ (
+0
+,
+ dirc
+],
+ the
+.
+3
+)
+ 
+ None
+ +
+ =
+ for
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token 'def'; expected term
+unexpected token ','; expected ']'
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+           
+ wo
+ compile.pored
+ int
+ field
+ class
+ the
+ with
+ aratenvied
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token 'with'; expected command
+\end{lstlisting}}
+\section*{strang\_2\_1\_p2}\begin{statement}Strang 2.1.2: multiplied by $2,3,4$ the equations $x=2$, $y=3$, $z=4$ become $2x=4$, $3y=9$, $4z=16$; the solution is unchanged.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem scaled_system (x y z : Int) (hx : x = 2) (hy : y = 3) (hz : z = 4) : 2*x = 4 and 3*y = 9 and 4*z = 16 := by subst hx; subst hy; subst hz; decide
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ self
+.types
+("%
+(
+style
+(self
+)
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '.'; expected command
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                                   
+ env
+():
+ Tolsing
+ =
+ none
+)
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '('; expected command
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                                                        ed
+ *
+c
+undata
+_rugist
+();
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected identifier; expected command
+\end{lstlisting}}
+\section*{strang\_2\_1\_columns}\begin{statement}Strang 2.1.1 (column picture): $2$ times column 1 plus $3$ times column 2 plus $4$ times column 3 of $I$ is $b = (2,3,4)$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem column_picture : 2*(1:Int) + 3*0 + 4*0 = 2 and 2*0 + 3*1 + 4*0 = 3 and 2*0 + 3*0 + 4*1 = 4 := by decide
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ returns
+ themessage
+ *
+ command
+ boto
+ if
+ the
+ that
+ indexpaced
+ the
+ pas
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token 'if'; expected command
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                   
+ def
+ types
+,
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token 'def'; expected term
+unexpected token ','; expected ':=', 'where' or '|'
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+           
+ whenden
+ **
+type
+ **
+ wargen
+ this
+ the
+ pall
+ cospan
+ be
+ clies
+ of
+ byte
+:
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '*'; expected term
+\end{lstlisting}}
+\section*{strang\_2\_1\_dot}\begin{statement}Strang 2.1.9 (dot products): $\begin{pmatrix}1&2\end{pmatrix}\cdot\begin{pmatrix}3\\4\end{pmatrix} = 11$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+def dot2 (a b c d : Int) : Int := a*c + b*d
+theorem dot_product : dot2 1 2 3 4 = 11 := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                  
+ returns
+ */
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '/'; expected term
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\section*{strang\_1\_1\_p6}\begin{statement}Strang 1.1.6: for $v=(1,-2,1)$ and $w=(0,1,-1)$ the components add to $0$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem components_sum : (1 : Int) + (-2) + 1 = 0 and (0 : Int) + 1 + (-1) = 0 := by decide
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ ""
+ for
+ if
+ target
+ =
+ 
+1
+.
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '.'; expected 'then'
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                   
+ def
+ typenamed
+_typen
+ =
+ 
+1
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token 'def'; expected term
+unexpected token '='; expected ':=', 'where' or '|'
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+           
+ ""
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+Type mismatch
+\end{lstlisting}}
+\section*{strang\_2\_1\_p5}\begin{statement}Strang 2.1.5: the first two equations $x+y+z=2$ and $x+2y+z=3$ imply the third $2x+3y+2z=5$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem line_solution (x y z : Int) (h1 : x + y + z = 2) (h2 : x + 2*y + z = 3) : 2*x + 3*y + 2*z = 5 := by omega
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                                 
+ text
+:
+ if
+ callback
+ =
+ [
+different
+("
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token ':'; expected command
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                                           
+ int
+ condifine
+_type
+:
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected identifier; expected command
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                                       
+ return
+ to
+ putton
+:
+ from
+-farser
+:
+ deviabled
+;
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+invalid `do` notation, expected type is not a monad application
+unexpected identifier; expected command
+\end{lstlisting}}
+\section*{strang\_5\_det}\begin{statement}Strang ch. 5 (determinant): $\det\begin{pmatrix}1&2\\3&4\end{pmatrix} = -2$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+def det2 (a b c d : Int) : Int := a*d - b*c
+theorem determinant : det2 1 2 3 4 = -2 := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ will
+ connection
+ a
+ const
+.
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '.'; expected command
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                   
+ for
+ =
+ the
+ state
+ is
+ not
+ self
+._
+oble
+(self
+,
+ default
+_type
+)
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '='; expected term
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                                       
+ windex
+ =
+ 
+ 
+ f
+ elashis
+:default
+ inder
+,
+ types
+ =
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token ':'; expected command
+\end{lstlisting}}
+
+\end{document}

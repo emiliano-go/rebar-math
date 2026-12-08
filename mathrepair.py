@@ -37,6 +37,7 @@ import leancheck  # noqa: E402
 import mathbook  # noqa: E402
 import mathcomplex  # noqa: E402
 import mathdata  # noqa: E402
+import mathhard  # noqa: E402
 
 
 class ConstantGate(torch.nn.Module):
@@ -210,8 +211,9 @@ def main():
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--items", default="")
     ap.add_argument("--corpus", default="math",
-                    choices=["math", "book", "complex"],
-                    help="the core corpus, the book one, or the Mathlib tier")
+                    choices=["math", "book", "complex", "hard"],
+                    help="the core corpus, the book one, the Mathlib tier, or "
+                         "the bench of goals that need a script")
     ap.add_argument("--project", default=None,
                     help="a lake project (e.g. /tmp/mathlib4) for imports")
     ap.add_argument("--out", default="runs/math1")
@@ -242,6 +244,8 @@ def main():
         items = mathbook.LEAN_ITEMS
     elif args.corpus == "complex":
         items = mathcomplex.items()
+    elif args.corpus == "hard":
+        items = mathhard.items()
     else:
         items = mathdata.ITEMS
     if args.items:

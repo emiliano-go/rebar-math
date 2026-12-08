@@ -1,0 +1,11 @@
+{
+  "verified": [
+    "calc_sq_expand",
+    "calc_sq_pos",
+    "calc_sum_range",
+    "calc_limit_const",
+    "calc_deriv_sq"
+  ],
+  "total": 5,
+  "project": "/home/eclipse/mathlib4"
+}

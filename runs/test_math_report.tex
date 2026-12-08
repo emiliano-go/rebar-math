@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{ok}{RGB}{0,110,40}
+\definecolor{bad}{RGB}{150,20,20}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+        columns=fullflexible,keepspaces=true,literate={{∃}{{$\exists$}}1 {∀}{{$\forall$}}1 {ℝ}{{$\mathbb{R}$}}1 {ℕ}{{$\mathbb{N}$}}1 {ℤ}{{$\mathbb{Z}$}}1 {ℚ}{{$\mathbb{Q}$}}1 {𝕜}{{$\Bbbk$}}1 {𝓝}{{$\mathcal{N}$}}1 {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1 {≤}{{$\le$}}1 {≥}{{$\ge$}}1 {≠}{{$\ne$}}1 {→}{{$\to$}}1 {↦}{{$\mapsto$}}1 {↔}{{$\leftrightarrow$}}1 {∧}{{$\wedge$}}1 {∨}{{$\vee$}}1 {¬}{{$\neg$}}1 {∈}{{$\in$}}1 {⊆}{{$\subseteq$}}1 {⊂}{{$\subset$}}1 {∪}{{$\cup$}}1 {∩}{{$\cap$}}1 {∅}{{$\emptyset$}}1 {∑}{{$\sum$}}1 {∫}{{$\int$}}1 {√}{{$\sqrt{}$}}1 {·}{{$\cdot$}}1 {π}{{$\pi$}}1 {α}{{$\alpha$}}1 {β}{{$\beta$}}1 {λ}{{$\lambda$}}1 {∂}{{$\partial$}}1 {∞}{{$\infty$}}1 {≈}{{$\approx$}}1 {≃}{{$\simeq$}}1 {∣}{{$\mid$}}1 {≡}{{$\equiv$}}1 {∘}{{$\circ$}}1 {₀}{{$_0$}}1 {₁}{{$_1$}}1 {²}{{$^2$}}1 {³}{{$^3$}}1 {⁻}{{$^-$}}1}}
+\newenvironment{statement}{\begin{quote}}{\end{quote}}
+\newcommand{\ok}{\textcolor{ok}{\textbf{passed}}}
+\newcommand{\nok}{\textcolor{bad}{\textbf{failed}}}
+\title{REBAR-math: recursive proof repair with a Lean oracle}
+\author{the rebar-math branch}
+\begin{document}
+\maketitle
+\noindent Model: \texttt{rebar8\_v7.pt}. Oracle: core Lean. Loop: 1 round(s), 1 candidate(s) per round, 8 bytes per candidate. Corpus: math, 1 statements, every gold proof verified by oracle before the run.
+\section*{Summary}
+\begin{tabular}{llrr}
+\hline
+item & verdict & attempts & round \\
+\hline
+nat\_add\_zero & \nok & 1 & 0 \\
+\hline
+\end{tabular}
+\section*{nat\_add\_zero}\begin{statement}For every $n \in \mathbb{N}$: $n + 0 = n$.\end{statement}\paragraph*{statement and its verified proof}
+{\small\begin{lstlisting}
+theorem add_zero (n : Nat) : n + 0 = n := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+bad ℝ
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unknown identifier
+\end{lstlisting}}
+
+\end{document}

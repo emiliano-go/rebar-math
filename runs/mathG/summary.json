@@ -1,0 +1,28 @@
+{
+  "items": 16,
+  "passed": 0,
+  "passed_round1": 0,
+  "improved_by_repair": 0,
+  "total_attempts": 16,
+  "copy_gate_hits": 710,
+  "rounds_used": 1,
+  "ckpt": "/data/ornith-byte/rebar8_v7.pt",
+  "oneshot": false,
+  "openbook": "golds",
+  "book": {
+    "files": 1,
+    "bytes": 2405,
+    "cap_mb": null,
+    "stored": 2397,
+    "slots": 1048576,
+    "seconds": 0.1
+  },
+  "tight": true,
+  "force_g": 0.9,
+  "corpus": "math",
+  "project": "core Lean",
+  "rounds": 1,
+  "candidates": 1,
+  "bytes": 48,
+  "seconds": 39.0
+}

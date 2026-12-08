@@ -1,0 +1,21 @@
+{
+  "items": 14,
+  "passed": 0,
+  "passed_round1": 0,
+  "improved_by_repair": 0,
+  "total_attempts": 56,
+  "copy_gate_hits": 2692,
+  "rounds_used": 2,
+  "ckpt": "/data/ornith-byte/rebar8_v7.pt",
+  "oneshot": false,
+  "openbook": null,
+  "book": null,
+  "tight": false,
+  "force_g": null,
+  "corpus": "hard",
+  "project": "/home/eclipse/mathlib4",
+  "rounds": 2,
+  "candidates": 2,
+  "bytes": 120,
+  "seconds": 661.3
+}

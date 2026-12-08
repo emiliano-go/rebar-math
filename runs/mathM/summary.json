@@ -1,0 +1,21 @@
+{
+  "items": 16,
+  "passed": 0,
+  "passed_round1": 0,
+  "improved_by_repair": 0,
+  "total_attempts": 16,
+  "copy_gate_hits": 390,
+  "rounds_used": 1,
+  "ckpt": "/data/ornith-byte/rebar8_v7.pt",
+  "oneshot": false,
+  "openbook": null,
+  "book": null,
+  "tight": true,
+  "force_g": null,
+  "corpus": "math",
+  "project": "core Lean",
+  "rounds": 1,
+  "candidates": 1,
+  "bytes": 64,
+  "seconds": 51.3
+}

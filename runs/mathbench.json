@@ -1,0 +1,383 @@
+{
+ "verified": [
+  {
+   "id": "b01",
+   "lemma": "Nat.add_comm",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b02",
+   "lemma": "Nat.add_assoc",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 2.1,
+   "errors": []
+  },
+  {
+   "id": "b03",
+   "lemma": "Nat.mul_comm",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 2.1,
+   "errors": []
+  },
+  {
+   "id": "b04",
+   "lemma": "Nat.mul_one",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b05",
+   "lemma": "Nat.one_mul",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b06",
+   "lemma": "Nat.add_zero",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b07",
+   "lemma": "Nat.zero_add",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b08",
+   "lemma": "Nat.mul_zero",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b09",
+   "lemma": "pow_two",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 1.9,
+   "errors": []
+  },
+  {
+   "id": "b10",
+   "lemma": "pow_zero",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b11",
+   "lemma": "Nat.lt_succ_self",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b12",
+   "lemma": "Nat.le_add_right",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b13",
+   "lemma": "Nat.add_mul",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b14",
+   "lemma": "Nat.mul_add",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b15",
+   "lemma": "dvd_mul_right",
+   "topic": "nat",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b16",
+   "lemma": "Int.add_comm",
+   "topic": "int",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b17",
+   "lemma": "Int.mul_comm",
+   "topic": "int",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b18",
+   "lemma": "neg_neg",
+   "topic": "int",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b19",
+   "lemma": "sub_eq_add_neg",
+   "topic": "int",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b20",
+   "lemma": "List.append_nil",
+   "topic": "list",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b21",
+   "lemma": "List.nil_append",
+   "topic": "list",
+   "ok": true,
+   "seconds": 1.9,
+   "errors": []
+  },
+  {
+   "id": "b22",
+   "lemma": "List.length_append",
+   "topic": "list",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b23",
+   "lemma": "List.length_reverse",
+   "topic": "list",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b24",
+   "lemma": "List.reverse_reverse",
+   "topic": "list",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b25",
+   "lemma": "List.length_map",
+   "topic": "list",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b26",
+   "lemma": "List.append_assoc",
+   "topic": "list",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b27",
+   "lemma": "List.map_append",
+   "topic": "list",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b28",
+   "lemma": "Set.inter_comm",
+   "topic": "set",
+   "ok": true,
+   "seconds": 2.1,
+   "errors": []
+  },
+  {
+   "id": "b29",
+   "lemma": "Set.union_comm",
+   "topic": "set",
+   "ok": true,
+   "seconds": 2.1,
+   "errors": []
+  },
+  {
+   "id": "b30",
+   "lemma": "Set.inter_self",
+   "topic": "set",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b31",
+   "lemma": "Set.mem_inter_iff",
+   "topic": "set",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b32",
+   "lemma": "Set.subset_union_left",
+   "topic": "set",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b33",
+   "lemma": "Function.Injective.comp",
+   "topic": "function",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b34",
+   "lemma": "Real.sqrt_sq_eq_abs",
+   "topic": "real",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b35",
+   "lemma": "Real.sq_sqrt",
+   "topic": "real",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b36",
+   "lemma": "Real.exp_add",
+   "topic": "real",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b37",
+   "lemma": "Real.sin_neg",
+   "topic": "real",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b38",
+   "lemma": "Real.cos_neg",
+   "topic": "real",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b39",
+   "lemma": "sq_nonneg",
+   "topic": "real",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b40",
+   "lemma": "pow_pos",
+   "topic": "real",
+   "ok": true,
+   "seconds": 1.9,
+   "errors": []
+  },
+  {
+   "id": "b41",
+   "lemma": "hasDerivAt_id",
+   "topic": "real",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b42",
+   "lemma": "Real.hasDerivAt_sin",
+   "topic": "real",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b43",
+   "lemma": "Real.hasDerivAt_cos",
+   "topic": "real",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b44",
+   "lemma": "Real.hasDerivAt_exp",
+   "topic": "real",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  },
+  {
+   "id": "b45",
+   "lemma": "abs_neg",
+   "topic": "real",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b46",
+   "lemma": "Finset.card_range",
+   "topic": "finset",
+   "ok": true,
+   "seconds": 1.7,
+   "errors": []
+  },
+  {
+   "id": "b47",
+   "lemma": "Finset.mem_range",
+   "topic": "finset",
+   "ok": true,
+   "seconds": 2.0,
+   "errors": []
+  }
+ ],
+ "dropped": [],
+ "n_verified": 47,
+ "n_dropped": 0
+}

@@ -1,0 +1,91 @@
+{
+ "items": [
+  {
+   "id": "h01",
+   "topic": "limit",
+   "lemma": "Continuous.tendsto",
+   "gold": "by\n  have h : Continuous (fun x : \u211d => 3 * x + 2) := by continuity\n  have := h.tendsto 1\n  norm_num at this\n  simpa using this"
+  },
+  {
+   "id": "h02",
+   "topic": "limit",
+   "lemma": "Continuous.tendsto",
+   "gold": "by\n  have h : Continuous (fun x : \u211d => x ^ 2) := by continuity\n  have := h.tendsto 3\n  norm_num at this\n  simpa using this"
+  },
+  {
+   "id": "h03",
+   "topic": "deriv",
+   "lemma": "Real.hasDerivAt_sin",
+   "gold": "by\n  have h1 : HasDerivAt (fun y : \u211d => y ^ 2) (2 * x) x := by\n    simpa using hasDerivAt_pow 2 x\n  have h2 : HasDerivAt (Real.sin \u2218 fun y : \u211d => y ^ 2) (Real.cos (x ^ 2) * (2 * x)) x :=\n    (Real.hasDerivAt_sin (x ^ 2)).comp x h1\n  simpa [Function.comp_def] using h2"
+  },
+  {
+   "id": "h04",
+   "topic": "deriv",
+   "lemma": "hasDerivAt_pow",
+   "gold": "by\n  have h1 : HasDerivAt (fun y : \u211d => y ^ 3) (3 * x ^ 2) x := by\n    simpa using hasDerivAt_pow 3 x\n  have h2 : HasDerivAt (fun y : \u211d => 2 * y) 2 x := by\n    simpa using (hasDerivAt_id x).const_mul 2\n  have h3 := h1.add h2\n  convert h3 using 1 <;> ring"
+  },
+  {
+   "id": "h05",
+   "topic": "sum",
+   "lemma": "Finset.sum_range_succ",
+   "gold": "by decide"
+  },
+  {
+   "id": "h06",
+   "topic": "number",
+   "lemma": "Nat.Prime",
+   "gold": "by norm_num"
+  },
+  {
+   "id": "h07",
+   "topic": "real",
+   "lemma": "Real.mul_self_sqrt",
+   "gold": "by\n  have h : (0 : \u211d) \u2264 2 := by norm_num\n  simpa using Real.mul_self_sqrt h"
+  },
+  {
+   "id": "h08",
+   "topic": "real",
+   "lemma": "Real.sqrt_eq_iff_sq_eq",
+   "gold": "by exact \u27e82, by norm_num\u27e9"
+  },
+  {
+   "id": "h09",
+   "topic": "ineq",
+   "lemma": "sq_nonneg",
+   "gold": "by nlinarith [sq_nonneg (x + 1)]"
+  },
+  {
+   "id": "h10",
+   "topic": "ineq",
+   "lemma": "pow_le_pow_left\u2080",
+   "gold": "by exact pow_le_pow_left\u2080 hx h 3"
+  },
+  {
+   "id": "h11",
+   "topic": "limit",
+   "lemma": "tendsto_one_div_add_atTop_nhds_zero_nat",
+   "gold": "by exact tendsto_one_div_add_atTop_nhds_zero_nat"
+  },
+  {
+   "id": "h12",
+   "topic": "integral",
+   "lemma": "intervalIntegral.integral_id",
+   "gold": "by\n  rw [integral_id]\n  norm_num"
+  },
+  {
+   "id": "h13",
+   "topic": "sum",
+   "lemma": "Finset.sum_range_succ",
+   "gold": "by\n  induction n with\n  | zero => norm_num\n  | succ k ih =>\n    rw [Finset.sum_range_succ, ih]\n    push_cast\n    ring"
+  },
+  {
+   "id": "h14",
+   "topic": "number",
+   "lemma": "Nat.gcd",
+   "gold": "by decide"
+  }
+ ],
+ "dropped": [],
+ "n": 14,
+ "total": 14
+}

@@ -5,11 +5,39 @@ proofs, model attempts, Lean diagnostics, per-round verdicts) is
 rendered into a standalone LaTeX document. ``render_report`` writes
 ``report.tex``; ``pdflatex`` turns it into the PDF the branch delivers.
 
-The escaping is deliberately small: the corpus is ASCII theorem text and
-ASCII Lean, so the six specials plus the backslash cover it.
+Lean is not ASCII: ``∃``, ``ℝ``, ``⟨⟩`` and ``𝓝`` are part of the source, and
+a report that transliterates them is not showing the proof Lean saw. Each
+symbol is typeset through lstlisting's ``literate`` table - replaced by the
+same symbol in math mode - and a gate in ``test_math`` fails when a corpus
+carries a character the table does not know. This host's lualatex has no
+font metrics and its xelatex has no format file, so pdflatex plus literate
+is the engine that works here.
 """
 
 import os
+
+
+LITERATE = {
+    "∃": r"$\exists$", "∀": r"$\forall$", "ℝ": r"$\mathbb{R}$",
+    "ℕ": r"$\mathbb{N}$", "ℤ": r"$\mathbb{Z}$", "ℚ": r"$\mathbb{Q}$",
+    "𝕜": r"$\Bbbk$", "𝓝": r"$\mathcal{N}$", "⟨": r"$\langle$",
+    "⟩": r"$\rangle$", "≤": r"$\le$", "≥": r"$\ge$", "≠": r"$\ne$",
+    "→": r"$\to$", "↦": r"$\mapsto$", "↔": r"$\leftrightarrow$",
+    "∧": r"$\wedge$", "∨": r"$\vee$", "¬": r"$\neg$", "∈": r"$\in$",
+    "⊆": r"$\subseteq$", "⊂": r"$\subset$", "∪": r"$\cup$", "∩": r"$\cap$",
+    "∅": r"$\emptyset$", "∑": r"$\sum$", "∫": r"$\int$", "√": r"$\sqrt{}$",
+    "·": r"$\cdot$", "π": r"$\pi$", "α": r"$\alpha$", "β": r"$\beta$",
+    "λ": r"$\lambda$", "∂": r"$\partial$", "∞": r"$\infty$",
+    "≈": r"$\approx$", "≃": r"$\simeq$", "∣": r"$\mid$", "≡": r"$\equiv$",
+    "∘": r"$\circ$",
+    "₀": r"$_0$", "₁": r"$_1$", "²": r"$^2$", "³": r"$^3$", "⁻": r"$^-$",
+}
+
+
+def literate_option():
+    """lstlisting's literate list: the Unicode typeset as itself."""
+    return " ".join("{%s}{{%s}}1" % (ch, rep)
+                    for ch, rep in LITERATE.items())
 
 
 PRELUDE = r"""\documentclass[11pt]{article}
@@ -20,15 +48,15 @@ PRELUDE = r"""\documentclass[11pt]{article}
 \definecolor{ok}{RGB}{0,110,40}
 \definecolor{bad}{RGB}{150,20,20}
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
-        columns=fullflexible,keepspaces=true}
-\newenvironment{statement}{\begin{quote}\itshape}{\end{quote}}
+        columns=fullflexible,keepspaces=true,literate={%s}}
+\newenvironment{statement}{\begin{quote}}{\end{quote}}
 \newcommand{\ok}{\textcolor{ok}{\textbf{passed}}}
 \newcommand{\nok}{\textcolor{bad}{\textbf{failed}}}
 \title{REBAR-math: recursive proof repair with a Lean oracle}
 \author{the rebar-math branch}
 \begin{document}
 \maketitle
-"""
+""" % literate_option()
 
 POSTLUDE = "\n\\end{document}\n"
 
@@ -42,40 +70,19 @@ def esc(s):
     return s
 
 
-FALLBACK = {"\u211d": "R", "\u211a": "Q", "\U0001d4a1": "nhds", "\u2211": "sum",
-            "\u2260": "!=", "\u2208": "in", "\u2264": "<=", "\u2265": ">=",
-            "\u2192": "->", "\u2200": "forall", "\u2203": "exists",
-            "\u2227": "and", "\u2228": "or", "\u00ac": "not", "\u27e8": "<",
-            "\u27e9": ">", "\u03bb": "lambda", "\u03c0": "pi", "\u03b1": "alpha",
-            "\u03b2": "beta", "\u00b7": ".", "\u00d7": "x", "\u1dda": "",
-            "\u1da0": "", "\u1d62": "i", "\u2202": "d", "\u2264": "<="}
-
-
-def ascii_safe(text):
-    """Listings are verbatim, so unicode cannot survive pdflatex there.
-
-    The corpus is mostly ASCII; Lean's real statements and diagnostics
-    carry the mathematical unicode, which is transliterated for the
-    listing only. The LaTeX statement itself is authored as LaTeX.
-    """
-    out = []
-    for ch in text:
-        out.append(ch if ord(ch) < 128 else FALLBACK.get(ch, "?"))
-    return "".join(out)
-
-
 def listing(code, title=None):
     head = "" if title is None else "\\paragraph*{%s}\n" % esc(title)
     return "%s{\\small\\begin{lstlisting}\n%s\n\\end{lstlisting}}\n" % (
-        head, ascii_safe(code))
+        head, code)
 
 
 def item_section(item, result):
-    out = ["\\section*{%s}" % esc(item["id"]),
-           "\\begin{statement}%s\\end{statement}" % item["latex"],
-           listing("%s%s := %s" % (item.get("prelude", ""),
-                                   item["statement"], item["gold"]),
-                   "gold proof")]
+    out = ["\\section*{%s}" % esc(item["id"])]
+    if item.get("latex"):
+        out.append("\\begin{statement}%s\\end{statement}" % item["latex"])
+    out.append(listing("%s%s := %s" % (item.get("prelude", ""),
+                                       item["statement"], item["gold"]),
+                       "statement and its verified proof"))
     verdict = "\\ok{} in round %d" % result["passed_round"] \
         if result["passed"] else "\\nok{} in %d rounds" % len(result["rounds"])
     out.append("Verdict: %s.\n" % verdict)

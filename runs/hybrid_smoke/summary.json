@@ -1,0 +1,756 @@
+{
+ "summary": {
+  "items": 2,
+  "solved": 0,
+  "ladder_closed": 0,
+  "premise_closed": 0,
+  "open": [
+   "lem_sin",
+   "lem_id"
+  ],
+  "open_ids": [
+   "lem_sin",
+   "lem_id"
+  ],
+  "top_k": 4,
+  "compiles": 74,
+  "seconds": 223.5,
+  "recall_hits": 0,
+  "recall_n": 2,
+  "stage2_wins": {},
+  "mode": "ladder, then retrieved premise in a template",
+  "project": "/home/eclipse/mathlib4"
+ },
+ "rows": {
+  "lem_sin": {
+   "id": "lem_sin",
+   "title": "the derivative of sine at a point",
+   "stage1": {
+    "id": "lem_sin",
+    "solved": false,
+    "rung": null,
+    "tried": 13,
+    "rungs": [
+     {
+      "name": "rfl",
+      "tactic": "rfl",
+      "ok": false,
+      "errors": [
+       "Tactic `rfl` failed: The left-hand side"
+      ],
+      "seconds": 3.13
+     },
+     {
+      "name": "decide",
+      "tactic": "decide",
+      "ok": false,
+      "errors": [
+       "Expected type must not contain free variables"
+      ],
+      "seconds": 3.0
+     },
+     {
+      "name": "simp",
+      "tactic": "simp",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.84
+     },
+     {
+      "name": "omega",
+      "tactic": "omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 2.8
+     },
+     {
+      "name": "conjunction",
+      "tactic": "constructor <;> omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 3.03
+     },
+     {
+      "name": "norm_num",
+      "tactic": "norm_num",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 3.0
+     },
+     {
+      "name": "positivity",
+      "tactic": "positivity",
+      "ok": false,
+      "errors": [
+       "not a positivity goal"
+      ],
+      "seconds": 3.01
+     },
+     {
+      "name": "ring",
+      "tactic": "ring",
+      "ok": false,
+      "errors": [
+       "`ring_nf` made no progress on the goal"
+      ],
+      "seconds": 3.02
+     },
+     {
+      "name": "nlinarith",
+      "tactic": "nlinarith",
+      "ok": false,
+      "errors": [
+       "linarith failed to find a contradiction"
+      ],
+      "seconds": 3.0
+     },
+     {
+      "name": "tauto",
+      "tactic": "tauto",
+      "ok": false,
+      "errors": [
+       "Tactic `tauto` failed"
+      ],
+      "seconds": 3.01
+     },
+     {
+      "name": "aesop",
+      "tactic": "aesop",
+      "ok": false,
+      "errors": [
+       "Tactic `aesop` failed, made no progress"
+      ],
+      "seconds": 3.74
+     },
+     {
+      "name": "grind",
+      "tactic": "grind",
+      "ok": false,
+      "errors": [
+       "`grind` has failed, use `+verbose` to obtain diagnostic information"
+      ],
+      "seconds": 2.9
+     },
+     {
+      "name": "simp_all",
+      "tactic": "simp_all",
+      "ok": false,
+      "errors": [
+       "simp_all made no progress"
+      ],
+      "seconds": 3.0
+     }
+    ],
+    "seconds": 39.5
+   },
+   "stage2": {
+    "solved": false,
+    "premise": null,
+    "rung": null,
+    "tried": 24,
+    "log": [
+     {
+      "premise": "HasDerivAt.cos",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.95
+     },
+     {
+      "premise": "HasDerivAt.cos",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 14.3
+     },
+     {
+      "premise": "HasDerivAt.cos",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "Function expected at"
+      ],
+      "seconds": 2.74
+     },
+     {
+      "premise": "HasDerivAt.cos",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch: After simplification, term"
+      ],
+      "seconds": 9.6
+     },
+     {
+      "premise": "HasDerivAt.cos",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.91
+     },
+     {
+      "premise": "HasDerivAt.cos",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Invalid rewrite argument: Expected an equality or iff proof or definition name, but `HasDerivAt.cos ?hf` is a proof of"
+      ],
+      "seconds": 2.85
+     },
+     {
+      "premise": "HasDerivAt.sin",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.87
+     },
+     {
+      "premise": "HasDerivAt.sin",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 3.65
+     },
+     {
+      "premise": "HasDerivAt.sin",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "Function expected at"
+      ],
+      "seconds": 3.07
+     },
+     {
+      "premise": "HasDerivAt.sin",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch: After simplification, term"
+      ],
+      "seconds": 2.97
+     },
+     {
+      "premise": "HasDerivAt.sin",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.88
+     },
+     {
+      "premise": "HasDerivAt.sin",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Invalid rewrite argument: Expected an equality or iff proof or definition name, but `HasDerivAt.sin ?hf` is a proof of"
+      ],
+      "seconds": 2.91
+     },
+     {
+      "premise": "Complex.exp_ofReal_mul_I",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 3.15
+     },
+     {
+      "premise": "Complex.exp_ofReal_mul_I",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.88
+     },
+     {
+      "premise": "Complex.exp_ofReal_mul_I",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "Function expected at"
+      ],
+      "seconds": 2.95
+     },
+     {
+      "premise": "Complex.exp_ofReal_mul_I",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch: After simplification, term"
+      ],
+      "seconds": 3.08
+     },
+     {
+      "premise": "Complex.exp_ofReal_mul_I",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 3.21
+     },
+     {
+      "premise": "Complex.exp_ofReal_mul_I",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+      ],
+      "seconds": 2.98
+     },
+     {
+      "premise": "Complex.cpow_ofReal",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.24
+     },
+     {
+      "premise": "Complex.cpow_ofReal",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.18
+     },
+     {
+      "premise": "Complex.cpow_ofReal",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.2
+     },
+     {
+      "premise": "Complex.cpow_ofReal",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch: After simplification, term"
+      ],
+      "seconds": 2.27
+     },
+     {
+      "premise": "Complex.cpow_ofReal",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.22
+     },
+     {
+      "premise": "Complex.cpow_ofReal",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+      ],
+      "seconds": 2.2
+     }
+    ],
+    "seconds": 85.3,
+    "proof": null
+   },
+   "solved": false,
+   "stage": null,
+   "retrieved": [
+    "HasDerivAt.cos",
+    "HasDerivAt.sin",
+    "Complex.exp_ofReal_mul_I",
+    "Complex.cpow_ofReal"
+   ],
+   "recall": false
+  },
+  "lem_id": {
+   "id": "lem_id",
+   "title": "the derivative of the identity",
+   "stage1": {
+    "id": "lem_id",
+    "solved": false,
+    "rung": null,
+    "tried": 13,
+    "rungs": [
+     {
+      "name": "rfl",
+      "tactic": "rfl",
+      "ok": false,
+      "errors": [
+       "Tactic `rfl` failed: The left-hand side"
+      ],
+      "seconds": 2.34
+     },
+     {
+      "name": "decide",
+      "tactic": "decide",
+      "ok": false,
+      "errors": [
+       "failed to synthesize"
+      ],
+      "seconds": 2.64
+     },
+     {
+      "name": "simp",
+      "tactic": "simp",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 3.23
+     },
+     {
+      "name": "omega",
+      "tactic": "omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 2.96
+     },
+     {
+      "name": "conjunction",
+      "tactic": "constructor <;> omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 3.28
+     },
+     {
+      "name": "norm_num",
+      "tactic": "norm_num",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 3.79
+     },
+     {
+      "name": "positivity",
+      "tactic": "positivity",
+      "ok": false,
+      "errors": [
+       "not a positivity goal"
+      ],
+      "seconds": 3.04
+     },
+     {
+      "name": "ring",
+      "tactic": "ring",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 3.25
+     },
+     {
+      "name": "nlinarith",
+      "tactic": "nlinarith",
+      "ok": false,
+      "errors": [
+       "linarith failed to find a contradiction"
+      ],
+      "seconds": 3.41
+     },
+     {
+      "name": "tauto",
+      "tactic": "tauto",
+      "ok": false,
+      "errors": [
+       "Tactic `tauto` failed"
+      ],
+      "seconds": 3.01
+     },
+     {
+      "name": "aesop",
+      "tactic": "aesop",
+      "ok": false,
+      "errors": [
+       "Tactic `aesop` failed, made no progress"
+      ],
+      "seconds": 3.19
+     },
+     {
+      "name": "grind",
+      "tactic": "grind",
+      "ok": false,
+      "errors": [
+       "`grind` has failed, use `+verbose` to obtain diagnostic information"
+      ],
+      "seconds": 3.32
+     },
+     {
+      "name": "simp_all",
+      "tactic": "simp_all",
+      "ok": false,
+      "errors": [
+       "simp_all made no progress"
+      ],
+      "seconds": 2.98
+     }
+    ],
+    "seconds": 40.5
+   },
+   "stage2": {
+    "solved": false,
+    "premise": null,
+    "rung": null,
+    "tried": 24,
+    "log": [
+     {
+      "premise": "hasDerivAt_neg'",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 2.99
+     },
+     {
+      "premise": "hasDerivAt_neg'",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 3.17
+     },
+     {
+      "premise": "hasDerivAt_neg'",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "Function expected at"
+      ],
+      "seconds": 3.04
+     },
+     {
+      "premise": "hasDerivAt_neg'",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 2.94
+     },
+     {
+      "premise": "hasDerivAt_neg'",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 3.11
+     },
+     {
+      "premise": "hasDerivAt_neg'",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Invalid rewrite argument: Expected an equality or iff proof or definition name, but `hasDerivAt_neg' ?x` is a proof of"
+      ],
+      "seconds": 2.79
+     },
+     {
+      "premise": "SchwartzMap.hasDerivAt",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 3.09
+     },
+     {
+      "premise": "SchwartzMap.hasDerivAt",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 2.21
+     },
+     {
+      "premise": "SchwartzMap.hasDerivAt",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 2.21
+     },
+     {
+      "premise": "SchwartzMap.hasDerivAt",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 2.21
+     },
+     {
+      "premise": "SchwartzMap.hasDerivAt",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.18
+     },
+     {
+      "premise": "SchwartzMap.hasDerivAt",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Invalid rewrite argument: Expected an equality or iff proof or definition name, but `SchwartzMap.hasDerivAt ?f"
+      ],
+      "seconds": 2.17
+     },
+     {
+      "premise": "Real.hasDerivAt_exp",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.32
+     },
+     {
+      "premise": "Real.hasDerivAt_exp",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.16
+     },
+     {
+      "premise": "Real.hasDerivAt_exp",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "Function expected at"
+      ],
+      "seconds": 2.03
+     },
+     {
+      "premise": "Real.hasDerivAt_exp",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch: After simplification, term"
+      ],
+      "seconds": 2.14
+     },
+     {
+      "premise": "Real.hasDerivAt_exp",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.01
+     },
+     {
+      "premise": "Real.hasDerivAt_exp",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Invalid rewrite argument: Expected an equality or iff proof or definition name, but `Real.hasDerivAt_exp"
+      ],
+      "seconds": 1.95
+     },
+     {
+      "premise": "HasDerivAt.unique",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 1.99
+     },
+     {
+      "premise": "HasDerivAt.unique",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 1.94
+     },
+     {
+      "premise": "HasDerivAt.unique",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 1.98
+     },
+     {
+      "premise": "HasDerivAt.unique",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 2.02
+     },
+     {
+      "premise": "HasDerivAt.unique",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 3.57
+     },
+     {
+      "premise": "HasDerivAt.unique",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Invalid rewrite argument: The pattern to be substituted is a metavariable (`?m.23`) in this equality"
+      ],
+      "seconds": 2.0
+     }
+    ],
+    "seconds": 58.2,
+    "proof": null
+   },
+   "solved": false,
+   "stage": null,
+   "retrieved": [
+    "hasDerivAt_neg'",
+    "SchwartzMap.hasDerivAt",
+    "Real.hasDerivAt_exp",
+    "HasDerivAt.unique"
+   ],
+   "recall": false
+  }
+ }
+}

@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{ok}{RGB}{0,110,40}
+\definecolor{bad}{RGB}{150,20,20}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+        columns=fullflexible,keepspaces=true}
+\newenvironment{statement}{\begin{quote}\itshape}{\end{quote}}
+\newcommand{\ok}{\textcolor{ok}{\textbf{passed}}}
+\newcommand{\nok}{\textcolor{bad}{\textbf{failed}}}
+\title{REBAR-math: recursive proof repair with a Lean oracle}
+\author{the rebar-math branch}
+\begin{document}
+\maketitle
+\noindent Model: \texttt{/data/ornith-byte/rebar8\_v7.pt}. Oracle: core Lean. Loop: 2 round(s), 2 candidate(s) per round, 96 bytes per candidate. Corpus: math, 6 statements, every gold proof verified by oracle before the run.
+\section*{Summary}
+\begin{tabular}{llrr}
+\hline
+item & verdict & attempts & round \\
+\hline
+nat\_add\_zero & \nok & 4 & 0 \\
+nat\_omega & \nok & 4 & 0 \\
+nat\_rw & \nok & 4 & 0 \\
+nat\_decide & \nok & 4 & 0 \\
+bool\_not & \nok & 4 & 0 \\
+prop\_and\_comm & \nok & 4 & 0 \\
+\hline
+\end{tabular}
+\section*{nat\_add\_zero}\begin{statement}For every $n \in \mathbb{N}$: $n + 0 = n$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem add_zero (n : Nat) : n + 0 = n := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ "
+modifiers
+.py
+();
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unterminated string literal
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                   
+ for
+ =
+ "."
+ ""
+ format
+ folder
+ =
+ proted
+ import
+("
+":
+ "
+"
+ f?r
+ file
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '='; expected term
+invalid 'import' command, it must be used in the beginning of the file
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+           
+ whenden
+ =
+ endif
+.self
+.string
+ function
+(maine
+=tr
+eval
+.imag
+)
+ imp
+ neent
+ tes
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '.'; expected command
+\end{lstlisting}}
+\section*{nat\_omega}\begin{statement}If $a = b$ then $a + 1 = b + 1$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem add_one_eq (a b : Nat) (h : a = b) : a + 1 = b + 1 := by omega
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                  
+ return
+ excepted
+ if
+ the
+ for
+ abled
+ all
+ the
+ a
+ noded
+ bit
+ the
+ files
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+invalid `do` notation, expected type is not a monad application
+unexpected identifier; expected command
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                                           
+ class
+ =
+ self
+ =
+ self
+.port
+(exir
+)
+ +
+ transfer
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token 'class'; expected term
+unexpected token '='; expected 'abbrev' or identifier
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                                       
+ if
+ timerad
+_seerance
+_decly
+(ters
+,
+ packs
+,
+ data
+ =
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected identifier; expected ':' or 'then'
+\end{lstlisting}}
+\section*{nat\_rw}\begin{statement}If $a = b$ then $a + c = b + c$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem add_congr (a b c : Nat) (h : a = b) : a + c = b + c := by rw [h]
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ return
+ result
+()
+ -
+ thread
+ for
+ and
+ be
+ to
+ the
+ anded
+(mode
+)
+ --
+ ->
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+invalid `do` notation, expected type is not a monad application
+unexpected identifier; expected command
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                                           
+ f
+ self
+._
+indedicitivaling
+ =
+ 
+1
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '.'; expected command
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\section*{nat\_decide}\begin{statement}$3 < 5$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem lt_five : (3 : Nat) < 5 := by decide
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ else
+:
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token 'else'; expected term
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                   
+ ""
+ for
+ a
+ test
+ passed
+=""
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input; expected 'in'
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+           
+ transformandard
+ =
+ self
+.file
+(self
+,
+ intly
+);
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '.'; expected command
+\end{lstlisting}}
+\section*{bool\_not}\begin{statement}$\neg\,\mathsf{true} = \mathsf{false}$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem not_true' : (!true) = false := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ "
+modifiers
+":
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+Type mismatch
+unexpected token ':'; expected command
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                   
+ text
+ type
+(ensided
+)
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '('; expected command
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+           
+ flow
+('
+serval
+.path
+()
+ function
+(extified
+ inits
+:
+ f?r
+ size
+ mements
+.size
+_t
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '('; expected command
+\end{lstlisting}}
+\section*{prop\_and\_comm}\begin{statement}For propositions $p, q$: $p \land q \to q \land p$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem and_comm' (p q : Prop) : p and q -> q and p := by intro h; exact <h.2, h.1>
+\end{lstlisting}}
+Verdict: \nok{} in 2 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ 
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+                   
+ "
+method
+ =
+ titler
+ =
+ there
+ ==
+ '
+is
+((
+0
+,
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unterminated string literal
+\end{lstlisting}}
+\paragraph*{round 2}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+                   
+ else
+:
+ 
+ is
+ all
+ blog
+.fut
+ (
+max
+_match
+)
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token 'else'; expected term
+\end{lstlisting}}
+\paragraph*{model attempt 2}
+{\small\begin{lstlisting}
+           
+ error
+('
+is
+):
+ {
+ self
+.g
+out
+.read
+(
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token '('; expected command
+\end{lstlisting}}
+
+\end{document}

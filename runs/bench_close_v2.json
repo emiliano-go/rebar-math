@@ -1,0 +1,1814 @@
+{
+ "n": 47,
+ "top": 5,
+ "results": [
+  {
+   "name": "lexical idf (cosine)",
+   "n": 47,
+   "known": 47,
+   "unknown": 0,
+   "closed": 38,
+   "ladder": 37,
+   "retrieved": 1,
+   "retrieved_marginal": 1,
+   "topics": {
+    "finset": {
+     "n": 2,
+     "ladder": 2,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "function": {
+     "n": 1,
+     "ladder": 0,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "int": {
+     "n": 4,
+     "ladder": 4,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "list": {
+     "n": 8,
+     "ladder": 8,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "nat": {
+     "n": 15,
+     "ladder": 15,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "real": {
+     "n": 12,
+     "ladder": 5,
+     "retrieved": 1,
+     "unknown": 0
+    },
+    "set": {
+     "n": 5,
+     "ladder": 3,
+     "retrieved": 0,
+     "unknown": 0
+    }
+   },
+   "seconds": 156.9,
+   "rows": [
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Int.negSucc_emod_negSucc_eq_zero_iff",
+      "Nat.add_sub_self_left",
+      "Nat.add_sub_self_right",
+      "Nat.add_eq_left",
+      "Nat.add_eq_right"
+     ],
+     "seconds": 2.23846173286438,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 3,
+     "id": "b01",
+     "topic": "nat",
+     "lemma": "Nat.add_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.add_lt_iff_lt_sub_right",
+      "Nat.lt_sub_iff_add_lt",
+      "Nat.lt_sub_iff_add_lt'",
+      "Nat.sub_add_eq",
+      "Nat.Simproc.sub_add_eq_comm"
+     ],
+     "seconds": 2.3131024837493896,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 3,
+     "id": "b02",
+     "topic": "nat",
+     "lemma": "Nat.add_assoc"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.dvd_mul_left",
+      "Nat.dvd_mul_right",
+      "Nat.add_one_mul_add_one",
+      "Nat.mul_self_sub_mul_self_eq",
+      "Lean.Grind.Semiring.natCast_mul"
+     ],
+     "seconds": 2.2653934955596924,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "b03",
+     "topic": "nat",
+     "lemma": "Nat.mul_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.mul_zero",
+      "Nat.mul_one",
+      "Nat.one_mul",
+      "Nat.sub_one_add_self",
+      "Nat.factorial_succ"
+     ],
+     "seconds": 2.191406011581421,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 17,
+     "id": "b04",
+     "topic": "nat",
+     "lemma": "Nat.mul_one"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.mul_zero",
+      "Nat.mul_one",
+      "Nat.one_mul",
+      "Nat.sub_one_add_self",
+      "Nat.factorial_succ"
+     ],
+     "seconds": 1.8727185726165771,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 17,
+     "id": "b05",
+     "topic": "nat",
+     "lemma": "Nat.one_mul"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Int.negSucc_lt_zero",
+      "Nat.add_one_pos",
+      "Nat.one_dvd",
+      "FloorSemiring.natCast_pos",
+      "ENat.natCast_lt_top"
+     ],
+     "seconds": 2.207767963409424,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 16,
+     "id": "b06",
+     "topic": "nat",
+     "lemma": "Nat.add_zero"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Int.negSucc_lt_zero",
+      "Nat.add_one_pos",
+      "Nat.one_dvd",
+      "FloorSemiring.natCast_pos",
+      "ENat.natCast_lt_top"
+     ],
+     "seconds": 2.230302572250366,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 15,
+     "id": "b07",
+     "topic": "nat",
+     "lemma": "Nat.zero_add"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.mul_zero",
+      "Nat.mul_one",
+      "Nat.one_mul",
+      "Nat.sub_one_add_self",
+      "Nat.factorial_succ"
+     ],
+     "seconds": 2.1586127281188965,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 18,
+     "id": "b08",
+     "topic": "nat",
+     "lemma": "Nat.mul_zero"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.zero_lt_pow",
+      "Nat.one_lt_two_pow'",
+      "Nat.factorial_two_mul_le",
+      "Nat.two_pow_mul_factorial_le_factorial_two_mul",
+      "Nat.pow_add_one"
+     ],
+     "seconds": 2.2302000522613525,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 3,
+     "id": "b09",
+     "topic": "nat",
+     "lemma": "pow_two"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.zero_lt_pow",
+      "Nat.one_lt_two_pow'",
+      "Nat.pow_zero",
+      "Nat.one_shiftLeft",
+      "Nat.one_pow"
+     ],
+     "seconds": 2.1583645343780518,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 16,
+     "id": "b10",
+     "topic": "nat",
+     "lemma": "pow_zero"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Int.negSucc_lt_zero",
+      "Nat.add_one_pos",
+      "Nat.one_dvd",
+      "FloorSemiring.natCast_pos",
+      "ENat.natCast_lt_top"
+     ],
+     "seconds": 2.423849105834961,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 14,
+     "id": "b11",
+     "topic": "nat",
+     "lemma": "Nat.lt_succ_self"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.le_add_left",
+      "Nat.shiftRight_le",
+      "Nat.and_le_left",
+      "Nat.and_le_right",
+      "FloorSemiring.natCast_le_iff"
+     ],
+     "seconds": 2.302541732788086,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 14,
+     "id": "b12",
+     "topic": "nat",
+     "lemma": "Nat.le_add_right"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.mul_add_mod_self_left",
+      "Nat.mul_add_mod_self_right",
+      "Nat.mul_add_mod'",
+      "Nat.mod_mul_right_mod",
+      "Nat.mod_mul_left_mod"
+     ],
+     "seconds": 2.303154468536377,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "b13",
+     "topic": "nat",
+     "lemma": "Nat.add_mul"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.mul_add_mod_self_left",
+      "Nat.mul_add_mod_self_right",
+      "Nat.mul_add_mod'",
+      "Nat.mod_mul_right_mod",
+      "Nat.mod_mul_left_mod"
+     ],
+     "seconds": 2.281728982925415,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "b14",
+     "topic": "nat",
+     "lemma": "Nat.mul_add"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.dvd_mul_left",
+      "Nat.dvd_mul_right",
+      "Nat.add_one_mul_add_one",
+      "Nat.mul_self_sub_mul_self_eq",
+      "Nat.pos_of_mul_pos_left"
+     ],
+     "seconds": 2.2093288898468018,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 13,
+     "id": "b15",
+     "topic": "nat",
+     "lemma": "dvd_mul_right"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Int.neg_dvd",
+      "Int.dvd_neg",
+      "Int.neg_lt_neg_iff",
+      "Int.sub_pos",
+      "Int.emod_emod"
+     ],
+     "seconds": 2.247615098953247,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 3,
+     "id": "b16",
+     "topic": "int",
+     "lemma": "Int.add_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Int.dvd_mul_right",
+      "Int.dvd_mul_left",
+      "Int.mul_emod_left",
+      "Int.mul_emod_right",
+      "Int.neg_mul_emod_left"
+     ],
+     "seconds": 2.2149300575256348,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "b17",
+     "topic": "int",
+     "lemma": "Int.mul_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Int.lt_succ",
+      "Int.neg_lt_zero_iff",
+      "Int.zero_lt_neg_iff",
+      "Int.zero_lt_one",
+      "Int.one_pos"
+     ],
+     "seconds": 2.176243782043457,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 15,
+     "id": "b18",
+     "topic": "int",
+     "lemma": "neg_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Int.neg_dvd",
+      "Int.dvd_neg",
+      "Int.neg_lt_neg_iff",
+      "Int.sub_pos",
+      "Int.emod_emod"
+     ],
+     "seconds": 2.1923322677612305,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 4,
+     "id": "b19",
+     "topic": "int",
+     "lemma": "sub_eq_add_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.Perm.rfl",
+      "List.perm_comm",
+      "List.perm_append_comm_assoc",
+      "List.perm_append_right_iff",
+      "List.nil_subset"
+     ],
+     "seconds": 2.153168201446533,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b20",
+     "topic": "list",
+     "lemma": "List.append_nil"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.Perm.rfl",
+      "List.perm_comm",
+      "List.perm_append_comm_assoc",
+      "List.perm_append_right_iff",
+      "List.nil_subset"
+     ],
+     "seconds": 2.1598868370056152,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 13,
+     "id": "b21",
+     "topic": "list",
+     "lemma": "List.nil_append"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.length_pos_iff_exists_mem",
+      "List.length_pos_iff",
+      "List.ne_nil_iff_length_pos",
+      "List.length_pos_iff_ne_nil",
+      "List.length_eq_one_iff"
+     ],
+     "seconds": 2.1740806102752686,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b22",
+     "topic": "list",
+     "lemma": "List.length_append"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.getElem_reverse",
+      "List.mapFinIdx_reverse",
+      "List.length_attach",
+      "List.isEmpty_iff_length_eq_zero",
+      "List.length_tail"
+     ],
+     "seconds": 2.059607982635498,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b23",
+     "topic": "list",
+     "lemma": "List.length_reverse"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Language.reverse_reverse",
+      "List.Perm.rfl",
+      "List.perm_comm",
+      "List.perm_append_comm_assoc",
+      "List.perm_append_right_iff"
+     ],
+     "seconds": 2.1192009449005127,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b24",
+     "topic": "list",
+     "lemma": "List.reverse_reverse"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Cycle.length_coe",
+      "List.length_modifyHead",
+      "List.length_mapIdx",
+      "List.length_modify",
+      "List.length_eq_length_filter_add"
+     ],
+     "seconds": 2.1809630393981934,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b25",
+     "topic": "list",
+     "lemma": "List.length_map"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.Perm.rfl",
+      "List.perm_comm",
+      "List.perm_append_comm_assoc",
+      "List.perm_append_right_iff",
+      "List.nil_subset"
+     ],
+     "seconds": 2.1388630867004395,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b26",
+     "topic": "list",
+     "lemma": "List.append_assoc"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.map_eq_nil_iff",
+      "List.map_eq_map",
+      "List.Perm.map",
+      "List.map_subset",
+      "List.IsPrefix.map"
+     ],
+     "seconds": 2.1456210613250732,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b27",
+     "topic": "list",
+     "lemma": "List.map_append"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Finset.coe_wcovBy_coe",
+      "Finset.coe_covBy_coe",
+      "Set.subset_union_left",
+      "Set.subset_union_right",
+      "Set.inter_subset_left"
+     ],
+     "seconds": 2.194572925567627,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b28",
+     "topic": "set",
+     "lemma": "Set.inter_comm"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Finset.coe_wcovBy_coe",
+      "Finset.coe_covBy_coe",
+      "Set.subset_union_left",
+      "Set.subset_union_right",
+      "Set.inter_subset_left"
+     ],
+     "seconds": 2.214456796646118,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b29",
+     "topic": "set",
+     "lemma": "Set.union_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Set.smul_zero_subset",
+      "Set.zero_smul_set_subset",
+      "Set.Subset.rfl",
+      "Set.empty_subset",
+      "Filter.mem_principal_self"
+     ],
+     "seconds": 2.169257640838623,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b30",
+     "topic": "set",
+     "lemma": "Set.inter_self"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "mem_nhdsWithin_insert",
+      "Finset.notMem_union",
+      "Finset.mem_sdiff",
+      "Multiset.mem_inter",
+      "UpperSet.mem_sup_iff"
+     ],
+     "seconds": 2.2213077545166016,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 13,
+     "id": "b31",
+     "topic": "set",
+     "lemma": "Set.mem_inter_iff"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Finset.coe_wcovBy_coe",
+      "Finset.coe_covBy_coe",
+      "Set.subset_union_left",
+      "Set.subset_union_right",
+      "Set.inter_subset_left"
+     ],
+     "seconds": 2.232257843017578,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 13,
+     "id": "b32",
+     "topic": "set",
+     "lemma": "Set.subset_union_left"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Function.Embedding.schroeder_bernstein",
+      "CommRingCat.inr_injective_of_flat",
+      "CommRingCat.inl_injective_of_flat",
+      "MonoidHom.bijective_of_bijective_of_injective_of_left_exact",
+      "LinearMap.bijective_of_bijective_of_injective_of_left_exact"
+     ],
+     "seconds": 2.426715850830078,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b33",
+     "topic": "function",
+     "lemma": "Function.Injective.comp"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.sqrt_monotone",
+      "Chebyshev.sqrt_isLittleO",
+      "Stirling.factorial_isEquivalent_stirling",
+      "Real.sqrt_sq_eq_abs",
+      "NumberField.dedekindZeta_residue_def"
+     ],
+     "seconds": 2.496891736984253,
+     "cand": "by exact Real.sqrt_sq_eq_abs _",
+     "stage": "retrieved",
+     "compiles": 4,
+     "id": "b34",
+     "topic": "real",
+     "lemma": "Real.sqrt_sq_eq_abs"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Real.sqrt_monotone",
+      "Chebyshev.sqrt_isLittleO",
+      "Stirling.factorial_isEquivalent_stirling",
+      "Real.zero_rpow_le_one",
+      "Real.zero_rpow_nonneg"
+     ],
+     "seconds": 2.275407075881958,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b35",
+     "topic": "real",
+     "lemma": "Real.sq_sqrt"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Real.add_one_le_exp",
+      "Complex.ofReal_exp",
+      "Complex.norm_exp_ofReal",
+      "Real.add_one_lt_exp",
+      "Complex.exp_ofReal_re"
+     ],
+     "seconds": 2.183474063873291,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b36",
+     "topic": "real",
+     "lemma": "Real.exp_add"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Complex.ofReal_sin",
+      "Complex.sin_ofReal_re",
+      "Real.Angle.sin_coe",
+      "Real.sin_gt_sub_cube",
+      "DifferentiableAt.sin"
+     ],
+     "seconds": 1.9188034534454346,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b37",
+     "topic": "real",
+     "lemma": "Real.sin_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Complex.ofReal_cos",
+      "Complex.cos_ofReal_re",
+      "Real.Angle.cos_coe",
+      "DifferentiableAt.cos",
+      "Differentiable.cos"
+     ],
+     "seconds": 31.870888233184814,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b38",
+     "topic": "real",
+     "lemma": "Real.cos_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.zero_rpow_le_one",
+      "Real.zero_rpow_nonneg",
+      "Chebyshev.psi_sub_theta_le_psi_add_psi_add_psi",
+      "Chebyshev.psi_sub_theta_ge_psi_add_psi_add_psi",
+      "Real.rpow_zero_pos"
+     ],
+     "seconds": 2.714398145675659,
+     "cand": "by positivity",
+     "stage": "ladder",
+     "compiles": 1,
+     "id": "b39",
+     "topic": "real",
+     "lemma": "sq_nonneg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.rpow_zero_pos",
+      "Real.tanh_sq_lt_one",
+      "integrable_inv_one_add_sq",
+      "integral_univ_inv_one_add_sq",
+      "NNReal.rpow_zero_pos"
+     ],
+     "seconds": 2.6615962982177734,
+     "cand": "by positivity",
+     "stage": "ladder",
+     "compiles": 1,
+     "id": "b40",
+     "topic": "real",
+     "lemma": "pow_pos"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "hasDerivAt_neg'",
+      "Real.hasDerivAt_exp",
+      "Real.hasDerivAt_mulExpNegMulSq",
+      "hasDerivAt_abs_neg",
+      "hasDerivAt_abs_pos"
+     ],
+     "seconds": 2.8414032459259033,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b41",
+     "topic": "real",
+     "lemma": "hasDerivAt_id"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "HasDerivAt.cos",
+      "HasDerivAt.sin",
+      "Complex.exp_ofReal_mul_I",
+      "fderiv_cos",
+      "fderiv_sin"
+     ],
+     "seconds": 12.5823974609375,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b42",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_sin"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "HasDerivAt.cos",
+      "HasDerivAt.sin",
+      "Complex.exp_ofReal_mul_I",
+      "fderiv_cos",
+      "fderiv_sin"
+     ],
+     "seconds": 13.143819570541382,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b43",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_cos"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Real.add_one_le_exp",
+      "hasDerivAt_neg'",
+      "HasDerivAt.exp",
+      "Complex.ofReal_exp",
+      "Real.add_one_lt_exp"
+     ],
+     "seconds": 2.848695993423462,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b44",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_exp"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.abs_tanh_lt_one",
+      "Real.abs_exp",
+      "AddCircle.norm_eq_of_zero",
+      "Hyperreal.coe_abs",
+      "Real.log_abs"
+     ],
+     "seconds": 2.2388250827789307,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b45",
+     "topic": "real",
+     "lemma": "abs_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Ordinal.card_lt_nat",
+      "Multiset.Nat.card_antidiagonal",
+      "Multiset.card_range",
+      "Ordinal.card_eq_nat",
+      "Polynomial.Chebyshev.strictAntiOn_node"
+     ],
+     "seconds": 2.1682214736938477,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 13,
+     "id": "b46",
+     "topic": "finset",
+     "lemma": "Finset.card_range"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Polynomial.Chebyshev.strictAntiOn_node",
+      "WittVector.wittNSMul_vars",
+      "WittVector.wittPow_vars",
+      "int_prod_range_nonneg",
+      "Nat.uniformBell_eq"
+     ],
+     "seconds": 2.128322124481201,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b47",
+     "topic": "finset",
+     "lemma": "Finset.mem_range"
+    }
+   ],
+   "bench": "mathbench"
+  },
+  {
+   "name": "static encoder",
+   "n": 47,
+   "known": 47,
+   "unknown": 0,
+   "closed": 40,
+   "ladder": 37,
+   "retrieved": 3,
+   "retrieved_marginal": 3,
+   "topics": {
+    "finset": {
+     "n": 2,
+     "ladder": 2,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "function": {
+     "n": 1,
+     "ladder": 0,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "int": {
+     "n": 4,
+     "ladder": 4,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "list": {
+     "n": 8,
+     "ladder": 8,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "nat": {
+     "n": 15,
+     "ladder": 15,
+     "retrieved": 0,
+     "unknown": 0
+    },
+    "real": {
+     "n": 12,
+     "ladder": 5,
+     "retrieved": 3,
+     "unknown": 0
+    },
+    "set": {
+     "n": 5,
+     "ladder": 3,
+     "retrieved": 0,
+     "unknown": 0
+    }
+   },
+   "seconds": 175.0,
+   "rows": [
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "BooleanRing.sub_eq_add",
+      "PNat.add_sub",
+      "integral_const_on_unit_interval",
+      "Nat.ceilDiv_eq_add_pred_div",
+      "BooleanRing.sup_def"
+     ],
+     "seconds": 2.271122455596924,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 3,
+     "id": "b01",
+     "topic": "nat",
+     "lemma": "Nat.add_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Lean.Grind.AddCommMonoid.add_left_comm",
+      "USize.add_assoc",
+      "SkewPolynomial.C_add",
+      "Polynomial.C_add",
+      "le_tsub_add_add"
+     ],
+     "seconds": 2.349398136138916,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 3,
+     "id": "b02",
+     "topic": "nat",
+     "lemma": "Nat.add_assoc"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "mul_self_tsub_mul_self",
+      "GradedMonoid.GradeZero.smul_eq_mul",
+      "bihimp_bihimp_cancel_left",
+      "one_sub_mul",
+      "sub_one_mul"
+     ],
+     "seconds": 2.287144422531128,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "b03",
+     "topic": "nat",
+     "lemma": "Nat.mul_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Rat.divInt_one",
+      "Rat.natCast_div_self",
+      "Rat.intCast_div_self",
+      "Int.even_mul_pred_self",
+      "Nat.even_mul_pred_self"
+     ],
+     "seconds": 2.1935460567474365,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 15,
+     "id": "b04",
+     "topic": "nat",
+     "lemma": "Nat.mul_one"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Rat.divInt_one",
+      "Rat.natCast_div_self",
+      "Rat.intCast_div_self",
+      "Int.even_mul_pred_self",
+      "Nat.even_mul_pred_self"
+     ],
+     "seconds": 2.1944580078125,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 15,
+     "id": "b05",
+     "topic": "nat",
+     "lemma": "Nat.one_mul"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Cardinal.continuum_add_nat",
+      "Cardinal.aleph0_add_nat",
+      "Nat.add_one_ne_self",
+      "DirectSum.of_natCast",
+      "DirectSum.of_intCast"
+     ],
+     "seconds": 2.2124135494232178,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 16,
+     "id": "b06",
+     "topic": "nat",
+     "lemma": "Nat.add_zero"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Cardinal.continuum_add_nat",
+      "Cardinal.aleph0_add_nat",
+      "Nat.add_one_ne_self",
+      "DirectSum.of_natCast",
+      "DirectSum.of_intCast"
+     ],
+     "seconds": 2.187026262283325,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 15,
+     "id": "b07",
+     "topic": "nat",
+     "lemma": "Nat.zero_add"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Rat.zero_divInt",
+      "Rat.divInt_zero",
+      "Nat.factorial_ne_zero",
+      "primorial_ne_zero",
+      "DirectSum.of_intCast"
+     ],
+     "seconds": 2.2351694107055664,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 16,
+     "id": "b08",
+     "topic": "nat",
+     "lemma": "Nat.mul_zero"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.two_mul",
+      "Nat.mul_two",
+      "Nat.mod_two_pow_self",
+      "Rat.natCast_div_self",
+      "Rat.intCast_div_self"
+     ],
+     "seconds": 2.303819417953491,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "b09",
+     "topic": "nat",
+     "lemma": "pow_two"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "primorial_ne_zero",
+      "Int.neg_one_pow_ne_zero",
+      "DirectSum.of_natCast",
+      "DirectSum.of_intCast",
+      "Nat.factorial_ne_zero"
+     ],
+     "seconds": 2.2806615829467773,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 15,
+     "id": "b10",
+     "topic": "nat",
+     "lemma": "pow_zero"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.add_one_ne_self",
+      "LieSubmodule.add_eq_sup",
+      "Int.succ_natCast_pos",
+      "ENat.natCast_lt_succ",
+      "Rat.divInt_one"
+     ],
+     "seconds": 2.415227174758911,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 14,
+     "id": "b11",
+     "topic": "nat",
+     "lemma": "Nat.lt_succ_self"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.add_le_pair",
+      "PNat.le_of_dvd",
+      "Nat.dvd_sub_self_right",
+      "PNat.lt_add_left",
+      "PNat.lt_add_right"
+     ],
+     "seconds": 2.3034780025482178,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 14,
+     "id": "b12",
+     "topic": "nat",
+     "lemma": "Nat.le_add_right"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Polynomial.C_mul",
+      "SkewPolynomial.C_mul",
+      "SkewPolynomial.C_add",
+      "Polynomial.C_add",
+      "USize.add_mul"
+     ],
+     "seconds": 2.3454787731170654,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "b13",
+     "topic": "nat",
+     "lemma": "Nat.add_mul"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "BooleanRing.le_sup_inf_aux",
+      "mul_comm_div",
+      "ENNReal.mul_comm_div",
+      "mul_div_left_comm",
+      "div_mul_comm"
+     ],
+     "seconds": 2.33113956451416,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "b14",
+     "topic": "nat",
+     "lemma": "Nat.mul_add"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "GradedMonoid.GradeZero.smul_eq_mul",
+      "Nat.floorDiv_eq_div",
+      "bihimp_bihimp_cancel_left",
+      "himp_bihimp_left",
+      "bihimp_himp_left"
+     ],
+     "seconds": 2.245004177093506,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b15",
+     "topic": "nat",
+     "lemma": "dvd_mul_right"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "BooleanRing.sub_eq_add",
+      "PNat.add_sub",
+      "integral_const_on_unit_interval",
+      "Nat.ceilDiv_eq_add_pred_div",
+      "BooleanRing.sup_def"
+     ],
+     "seconds": 2.26405668258667,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 3,
+     "id": "b16",
+     "topic": "int",
+     "lemma": "Int.add_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "mul_self_tsub_mul_self",
+      "GradedMonoid.GradeZero.smul_eq_mul",
+      "bihimp_bihimp_cancel_left",
+      "one_sub_mul",
+      "sub_one_mul"
+     ],
+     "seconds": 2.2668819427490234,
+     "cand": "by ring",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "b17",
+     "topic": "int",
+     "lemma": "Int.mul_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "ENat.top_sub_natCast",
+      "ENat.natCast_ne_top",
+      "ENat.top_ne_natCast",
+      "TopRep.id_apply",
+      "Rep.id_apply"
+     ],
+     "seconds": 2.2392337322235107,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 15,
+     "id": "b18",
+     "topic": "int",
+     "lemma": "neg_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "BooleanRing.sub_eq_add",
+      "Nat.ceilDiv_eq_add_pred_div",
+      "bihimp_bihimp_cancel_left",
+      "bihimp_bihimp_cancel_right",
+      "bihimp_bihimp_self"
+     ],
+     "seconds": 2.3212878704071045,
+     "cand": "by omega",
+     "stage": "ladder",
+     "compiles": 4,
+     "id": "b19",
+     "topic": "int",
+     "lemma": "sub_eq_add_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.suffix_refl",
+      "List.prefix_refl",
+      "List.infix_refl",
+      "List.eq_nil_of_sublist_nil",
+      "List.rotate_append_length_eq"
+     ],
+     "seconds": 2.154202938079834,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b20",
+     "topic": "list",
+     "lemma": "List.append_nil"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.suffix_refl",
+      "List.prefix_refl",
+      "List.infix_refl",
+      "List.eq_nil_of_sublist_nil",
+      "List.rotate_append_length_eq"
+     ],
+     "seconds": 2.1698200702667236,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 13,
+     "id": "b21",
+     "topic": "list",
+     "lemma": "List.nil_append"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.Perm.length_eq",
+      "List.suffix_iff_getElem",
+      "List.length_product",
+      "List.Sublist.length_eq",
+      "List.IsSuffix.eq_of_length"
+     ],
+     "seconds": 2.2553822994232178,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b22",
+     "topic": "list",
+     "lemma": "List.length_append"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.take_length",
+      "List.length_attach",
+      "List.length_permutations",
+      "List.length_replace",
+      "List.length_eq_one_iff"
+     ],
+     "seconds": 2.1651015281677246,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b23",
+     "topic": "list",
+     "lemma": "List.length_reverse"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Language.reverse_eq_image",
+      "Language.reverse_reverse",
+      "List.reverse_concat'",
+      "Cycle.reverse_coe",
+      "List.reverse_concat"
+     ],
+     "seconds": 2.109874725341797,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b24",
+     "topic": "list",
+     "lemma": "List.reverse_reverse"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Multiset.map_coe",
+      "List.length_modify",
+      "List.map_eq_map",
+      "List.map_eq_nil_iff",
+      "List.eq_nil_of_map_eq_nil"
+     ],
+     "seconds": 2.2013676166534424,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b25",
+     "topic": "list",
+     "lemma": "List.length_map"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.perm_append_comm_assoc",
+      "List.infix_append'",
+      "List.prefix_self_append_iff",
+      "List.suffix_append_self_iff",
+      "List.infix_append"
+     ],
+     "seconds": 2.222677707672119,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b26",
+     "topic": "list",
+     "lemma": "List.append_assoc"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "List.map_append",
+      "List.Sublist.map",
+      "List.IsPrefix.map",
+      "List.IsSuffix.map",
+      "List.IsInfix.map"
+     ],
+     "seconds": 2.167071580886841,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 14,
+     "id": "b27",
+     "topic": "list",
+     "lemma": "List.map_append"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Set.powerset_inter",
+      "Filter.inf_principal",
+      "Set.sInter_pair",
+      "Set.inter_union_sdiff",
+      "Set.sdiff_union_inter"
+     ],
+     "seconds": 2.309288740158081,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b28",
+     "topic": "set",
+     "lemma": "Set.inter_comm"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Set.sUnion_union",
+      "Set.sdiff_union_self",
+      "Set.union_sdiff_self",
+      "Set.union_eq_sdiff_union_sdiff_union_inter",
+      "Set.sUnion_pair"
+     ],
+     "seconds": 7.906454563140869,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b29",
+     "topic": "set",
+     "lemma": "Set.union_comm"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Set.compl_inter_self",
+      "Set.inter_compl_self",
+      "Set.sInter_singleton",
+      "Set.sUnion_singleton",
+      "nhdsSetWithin_self"
+     ],
+     "seconds": 2.3625431060791016,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b30",
+     "topic": "set",
+     "lemma": "Set.inter_self"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "mem_nhdsWithin_insert",
+      "Multiset.mem_inter",
+      "UpperSet.mem_sup_iff",
+      "List.mem_append",
+      "Finset.mem_sdiff"
+     ],
+     "seconds": 2.2686123847961426,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 13,
+     "id": "b31",
+     "topic": "set",
+     "lemma": "Set.mem_inter_iff"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Set.subset_sdiff_union",
+      "Set.subset_union_left",
+      "Set.subset_union_right",
+      "Set.union_eq_left",
+      "Set.sUnion_union"
+     ],
+     "seconds": 2.2412736415863037,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 13,
+     "id": "b32",
+     "topic": "set",
+     "lemma": "Set.subset_union_left"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Function.Injective.comp",
+      "Equiv.Perm.exists_extending_pair",
+      "Function.Injective.of_comp_iff",
+      "Function.Injective.of_comp_iff'",
+      "Subgroup.map_injective"
+     ],
+     "seconds": 2.2221617698669434,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b33",
+     "topic": "function",
+     "lemma": "Function.Injective.comp"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "NNReal.sqrt_sq",
+      "NNReal.sq_sqrt",
+      "NNReal.mul_self_sqrt",
+      "NNReal.sqrt_mul_self",
+      "NNReal.sqrt_eq_rpow"
+     ],
+     "seconds": 2.22711181640625,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b34",
+     "topic": "real",
+     "lemma": "Real.sqrt_sq_eq_abs"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "NNReal.sqrt_mul_self",
+      "Chebyshev.abs_psi_sub_theta_le_sqrt_mul_log",
+      "NNReal.sqrt_sq",
+      "NNReal.sq_sqrt",
+      "Real.sqrt_sq"
+     ],
+     "seconds": 2.292447328567505,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b35",
+     "topic": "real",
+     "lemma": "Real.sq_sqrt"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Circle.exp_add",
+      "Circle.exp_sub",
+      "NormedSpace.exp_add",
+      "Real.exp_mul",
+      "Complex.exp_eq_exp_iff_exp_sub_eq_one"
+     ],
+     "seconds": 13.569877624511719,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b36",
+     "topic": "real",
+     "lemma": "Real.exp_add"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Complex.ofReal_sin",
+      "Complex.sin_ofReal_re",
+      "Real.Angle.sin_coe",
+      "Complex.ofReal_sin_ofReal_re",
+      "Real.sin_pi_sub"
+     ],
+     "seconds": 10.883055448532104,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b37",
+     "topic": "real",
+     "lemma": "Real.sin_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Complex.ofReal_cos",
+      "Complex.cos_ofReal_re",
+      "Real.Angle.cos_coe",
+      "Complex.ofReal_cos_ofReal_re",
+      "Real.cos_sub_pi"
+     ],
+     "seconds": 41.90311598777771,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b38",
+     "topic": "real",
+     "lemma": "Real.cos_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.rpow_two",
+      "Real.zero_rpow_nonneg",
+      "Real.zero_rpow_le_one",
+      "Chebyshev.theta_nonneg",
+      "Hyperreal.coe_nonneg"
+     ],
+     "seconds": 3.0126545429229736,
+     "cand": "by positivity",
+     "stage": "ladder",
+     "compiles": 1,
+     "id": "b39",
+     "topic": "real",
+     "lemma": "sq_nonneg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Complex.zero_lt_real",
+      "ENat.epow_top",
+      "Hyperreal.coe_pos",
+      "Real.lt_log_one_add_of_pos",
+      "Real.zero_rpow"
+     ],
+     "seconds": 2.5064754486083984,
+     "cand": "by positivity",
+     "stage": "ladder",
+     "compiles": 1,
+     "id": "b40",
+     "topic": "real",
+     "lemma": "pow_pos"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "Complex.hasStrictDerivAt_const_cpow",
+      "Hyperreal.coe_div",
+      "Hyperreal.coe_sub",
+      "Hyperreal.coe_add",
+      "real_inner_mul_inner_self_le"
+     ],
+     "seconds": 3.079829692840576,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "b41",
+     "topic": "real",
+     "lemma": "hasDerivAt_id"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.hasDerivAt_sin",
+      "Real.hasDerivAt_cos",
+      "Complex.hasDerivAt_sin",
+      "Complex.hasDerivAt_cos",
+      "Complex.exp_ofReal_mul_I"
+     ],
+     "seconds": 2.9320144653320312,
+     "cand": "by exact Real.hasDerivAt_sin _",
+     "stage": "retrieved",
+     "compiles": 3,
+     "id": "b42",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_sin"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.hasDerivAt_sin",
+      "Real.hasDerivAt_cos",
+      "Complex.hasDerivAt_sin",
+      "Complex.hasDerivAt_cos",
+      "Complex.exp_ofReal_mul_I"
+     ],
+     "seconds": 3.054320812225342,
+     "cand": "by exact Real.hasDerivAt_cos _",
+     "stage": "retrieved",
+     "compiles": 3,
+     "id": "b43",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_cos"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.hasDerivAt_exp",
+      "Complex.hasDerivAt_exp",
+      "hasDerivAt_exp",
+      "Complex.ofReal_exp",
+      "Complex.exp_ofReal_re"
+     ],
+     "seconds": 2.8839476108551025,
+     "cand": "by exact Real.hasDerivAt_exp _",
+     "stage": "retrieved",
+     "compiles": 3,
+     "id": "b44",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_exp"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "real_inner_self_abs",
+      "Real.sqrt_mul_self_eq_abs",
+      "LeftInvariantDerivation.coe_neg",
+      "UnitalShelf.act_idem",
+      "Homeomorph.one_apply"
+     ],
+     "seconds": 2.2501378059387207,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 12,
+     "id": "b45",
+     "topic": "real",
+     "lemma": "abs_neg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Finset.exists_nat_subset_range",
+      "Finset.range_image_pred_top_sub",
+      "Nat.sum_range_choose_sq",
+      "Nat.sum_range_mul_choose",
+      "Multiset.card_range"
+     ],
+     "seconds": 2.198117971420288,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 13,
+     "id": "b46",
+     "topic": "finset",
+     "lemma": "Finset.card_range"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Finset.mem_range",
+      "Multiset.mem_range",
+      "Finset.range_subset_range",
+      "Multiset.range_subset",
+      "Nat.sub_ne_zero_iff_lt"
+     ],
+     "seconds": 2.2035841941833496,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 15,
+     "id": "b47",
+     "topic": "finset",
+     "lemma": "Finset.mem_range"
+    }
+   ],
+   "bench": "mathbench"
+  }
+ ]
+}

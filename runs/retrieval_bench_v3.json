@@ -1,0 +1,1043 @@
+{
+ "n": 47,
+ "results": [
+  {
+   "name": "lexical idf (cosine)",
+   "n": 47,
+   "hits": {
+    "1": 0,
+    "3": 2,
+    "5": 5,
+    "10": 7
+   },
+   "family_hits": {
+    "1": 1,
+    "3": 6,
+    "5": 9,
+    "10": 11
+   },
+   "at5_ci": [
+    4.6,
+    22.6
+   ],
+   "family_at5_ci": [
+    10.4,
+    32.5
+   ],
+   "ranks": [
+    null,
+    null,
+    null,
+    4,
+    5,
+    null,
+    null,
+    2,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    7,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    3,
+    null,
+    4,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    7,
+    null,
+    null,
+    null
+   ],
+   "family_ranks": [
+    null,
+    null,
+    null,
+    4,
+    5,
+    null,
+    null,
+    2,
+    null,
+    3,
+    null,
+    null,
+    null,
+    null,
+    2,
+    null,
+    7,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    1,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    3,
+    null,
+    4,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    7,
+    null,
+    3,
+    null
+   ],
+   "rows": [
+    {
+     "id": "b01",
+     "topic": "nat",
+     "lemma": "Nat.add_comm",
+     "rank": null,
+     "family": null,
+     "top1": "Int.negSucc_emod_negSucc_eq_zero_iff"
+    },
+    {
+     "id": "b02",
+     "topic": "nat",
+     "lemma": "Nat.add_assoc",
+     "rank": null,
+     "family": null,
+     "top1": "Nat.add_lt_iff_lt_sub_right"
+    },
+    {
+     "id": "b03",
+     "topic": "nat",
+     "lemma": "Nat.mul_comm",
+     "rank": null,
+     "family": null,
+     "top1": "Nat.dvd_mul_left"
+    },
+    {
+     "id": "b04",
+     "topic": "nat",
+     "lemma": "Nat.mul_one",
+     "rank": 4,
+     "family": 4,
+     "top1": "Nat.lt_mul_self_iff"
+    },
+    {
+     "id": "b05",
+     "topic": "nat",
+     "lemma": "Nat.one_mul",
+     "rank": 5,
+     "family": 5,
+     "top1": "Nat.lt_mul_self_iff"
+    },
+    {
+     "id": "b06",
+     "topic": "nat",
+     "lemma": "Nat.add_zero",
+     "rank": null,
+     "family": null,
+     "top1": "Int.negSucc_lt_zero"
+    },
+    {
+     "id": "b07",
+     "topic": "nat",
+     "lemma": "Nat.zero_add",
+     "rank": null,
+     "family": null,
+     "top1": "Int.negSucc_lt_zero"
+    },
+    {
+     "id": "b08",
+     "topic": "nat",
+     "lemma": "Nat.mul_zero",
+     "rank": 2,
+     "family": 2,
+     "top1": "Nat.lt_mul_self_iff"
+    },
+    {
+     "id": "b09",
+     "topic": "nat",
+     "lemma": "pow_two",
+     "rank": null,
+     "family": null,
+     "top1": "Nat.doubleFactorial_two_mul"
+    },
+    {
+     "id": "b10",
+     "topic": "nat",
+     "lemma": "pow_zero",
+     "rank": null,
+     "family": 3,
+     "top1": "Nat.zero_lt_pow"
+    },
+    {
+     "id": "b11",
+     "topic": "nat",
+     "lemma": "Nat.lt_succ_self",
+     "rank": null,
+     "family": null,
+     "top1": "Int.negSucc_lt_zero"
+    },
+    {
+     "id": "b12",
+     "topic": "nat",
+     "lemma": "Nat.le_add_right",
+     "rank": null,
+     "family": null,
+     "top1": "Nat.le_add_left"
+    },
+    {
+     "id": "b13",
+     "topic": "nat",
+     "lemma": "Nat.add_mul",
+     "rank": null,
+     "family": null,
+     "top1": "Nat.mul_add_mod_self_left"
+    },
+    {
+     "id": "b14",
+     "topic": "nat",
+     "lemma": "Nat.mul_add",
+     "rank": null,
+     "family": null,
+     "top1": "Nat.mul_add_mod_self_left"
+    },
+    {
+     "id": "b15",
+     "topic": "nat",
+     "lemma": "dvd_mul_right",
+     "rank": null,
+     "family": 2,
+     "top1": "Nat.dvd_mul_left"
+    },
+    {
+     "id": "b16",
+     "topic": "int",
+     "lemma": "Int.add_comm",
+     "rank": null,
+     "family": null,
+     "top1": "Int.neg_dvd"
+    },
+    {
+     "id": "b17",
+     "topic": "int",
+     "lemma": "Int.mul_comm",
+     "rank": 7,
+     "family": 7,
+     "top1": "Int.dvd_mul_right"
+    },
+    {
+     "id": "b18",
+     "topic": "int",
+     "lemma": "neg_neg",
+     "rank": null,
+     "family": null,
+     "top1": "Int.lt_succ"
+    },
+    {
+     "id": "b19",
+     "topic": "int",
+     "lemma": "sub_eq_add_neg",
+     "rank": null,
+     "family": null,
+     "top1": "Int.neg_dvd"
+    },
+    {
+     "id": "b20",
+     "topic": "list",
+     "lemma": "List.append_nil",
+     "rank": null,
+     "family": null,
+     "top1": "List.Perm.refl"
+    },
+    {
+     "id": "b21",
+     "topic": "list",
+     "lemma": "List.nil_append",
+     "rank": null,
+     "family": null,
+     "top1": "List.Perm.refl"
+    },
+    {
+     "id": "b22",
+     "topic": "list",
+     "lemma": "List.length_append",
+     "rank": null,
+     "family": null,
+     "top1": "List.length_pos_iff_exists_mem"
+    },
+    {
+     "id": "b23",
+     "topic": "list",
+     "lemma": "List.length_reverse",
+     "rank": null,
+     "family": null,
+     "top1": "List.getElem_reverse"
+    },
+    {
+     "id": "b24",
+     "topic": "list",
+     "lemma": "List.reverse_reverse",
+     "rank": null,
+     "family": 1,
+     "top1": "Language.reverse_reverse"
+    },
+    {
+     "id": "b25",
+     "topic": "list",
+     "lemma": "List.length_map",
+     "rank": null,
+     "family": null,
+     "top1": "length_permsOfList"
+    },
+    {
+     "id": "b26",
+     "topic": "list",
+     "lemma": "List.append_assoc",
+     "rank": null,
+     "family": null,
+     "top1": "List.Perm.refl"
+    },
+    {
+     "id": "b27",
+     "topic": "list",
+     "lemma": "List.map_append",
+     "rank": null,
+     "family": null,
+     "top1": "List.map_eq_nil_iff"
+    },
+    {
+     "id": "b28",
+     "topic": "set",
+     "lemma": "Set.inter_comm",
+     "rank": null,
+     "family": null,
+     "top1": "Finset.coe_wcovBy_coe"
+    },
+    {
+     "id": "b29",
+     "topic": "set",
+     "lemma": "Set.union_comm",
+     "rank": null,
+     "family": null,
+     "top1": "Finset.coe_wcovBy_coe"
+    },
+    {
+     "id": "b30",
+     "topic": "set",
+     "lemma": "Set.inter_self",
+     "rank": null,
+     "family": null,
+     "top1": "Set.smul_zero_subset"
+    },
+    {
+     "id": "b31",
+     "topic": "set",
+     "lemma": "Set.mem_inter_iff",
+     "rank": null,
+     "family": null,
+     "top1": "mem_nhdsWithin_insert"
+    },
+    {
+     "id": "b32",
+     "topic": "set",
+     "lemma": "Set.subset_union_left",
+     "rank": 3,
+     "family": 3,
+     "top1": "Finset.coe_wcovBy_coe"
+    },
+    {
+     "id": "b33",
+     "topic": "function",
+     "lemma": "Function.Injective.comp",
+     "rank": null,
+     "family": null,
+     "top1": "Function.Embedding.schroeder_bernstein"
+    },
+    {
+     "id": "b34",
+     "topic": "real",
+     "lemma": "Real.sqrt_sq_eq_abs",
+     "rank": 4,
+     "family": 4,
+     "top1": "Real.sqrt_monotone"
+    },
+    {
+     "id": "b35",
+     "topic": "real",
+     "lemma": "Real.sq_sqrt",
+     "rank": null,
+     "family": null,
+     "top1": "Real.sqrt_monotone"
+    },
+    {
+     "id": "b36",
+     "topic": "real",
+     "lemma": "Real.exp_add",
+     "rank": null,
+     "family": null,
+     "top1": "Real.add_one_le_exp"
+    },
+    {
+     "id": "b37",
+     "topic": "real",
+     "lemma": "Real.sin_neg",
+     "rank": null,
+     "family": null,
+     "top1": "Complex.ofReal_sin"
+    },
+    {
+     "id": "b38",
+     "topic": "real",
+     "lemma": "Real.cos_neg",
+     "rank": null,
+     "family": null,
+     "top1": "Complex.ofReal_cos"
+    },
+    {
+     "id": "b39",
+     "topic": "real",
+     "lemma": "sq_nonneg",
+     "rank": null,
+     "family": null,
+     "top1": "Real.zero_rpow_le_one"
+    },
+    {
+     "id": "b40",
+     "topic": "real",
+     "lemma": "pow_pos",
+     "rank": null,
+     "family": null,
+     "top1": "Real.rpow_zero_pos"
+    },
+    {
+     "id": "b41",
+     "topic": "real",
+     "lemma": "hasDerivAt_id",
+     "rank": null,
+     "family": null,
+     "top1": "hasDerivAt_neg'"
+    },
+    {
+     "id": "b42",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_sin",
+     "rank": null,
+     "family": null,
+     "top1": "HasDerivAt.cos"
+    },
+    {
+     "id": "b43",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_cos",
+     "rank": null,
+     "family": null,
+     "top1": "HasDerivAt.cos"
+    },
+    {
+     "id": "b44",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_exp",
+     "rank": 7,
+     "family": 7,
+     "top1": "Real.add_one_le_exp"
+    },
+    {
+     "id": "b45",
+     "topic": "real",
+     "lemma": "abs_neg",
+     "rank": null,
+     "family": null,
+     "top1": "Real.abs_tanh_lt_one"
+    },
+    {
+     "id": "b46",
+     "topic": "finset",
+     "lemma": "Finset.card_range",
+     "rank": null,
+     "family": 3,
+     "top1": "Ordinal.card_lt_nat"
+    },
+    {
+     "id": "b47",
+     "topic": "finset",
+     "lemma": "Finset.mem_range",
+     "rank": null,
+     "family": null,
+     "top1": "Polynomial.Chebyshev.strictAntiOn_node"
+    }
+   ],
+   "topics": {
+    "finset": "0/2",
+    "function": "0/1",
+    "int": "0/4",
+    "list": "0/8",
+    "nat": "3/15",
+    "real": "1/12",
+    "set": "1/5"
+   },
+   "topics_family": {
+    "finset": "1/2",
+    "function": "0/1",
+    "int": "0/4",
+    "list": "1/8",
+    "nat": "5/15",
+    "real": "1/12",
+    "set": "1/5"
+   },
+   "pool": 239004
+  },
+  {
+   "name": "static encoder (static)",
+   "n": 47,
+   "hits": {
+    "1": 5,
+    "3": 7,
+    "5": 7,
+    "10": 9
+   },
+   "family_hits": {
+    "1": 6,
+    "3": 11,
+    "5": 13,
+    "10": 16
+   },
+   "at5_ci": [
+    7.4,
+    27.7
+   ],
+   "family_at5_ci": [
+    16.9,
+    41.8
+   ],
+   "ranks": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    1,
+    null,
+    null,
+    8,
+    null,
+    2,
+    1,
+    7,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    1,
+    2,
+    1,
+    null,
+    null,
+    1
+   ],
+   "family_ranks": [
+    null,
+    2,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    5,
+    9,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    2,
+    null,
+    null,
+    1,
+    null,
+    null,
+    8,
+    null,
+    2,
+    1,
+    7,
+    3,
+    1,
+    null,
+    null,
+    null,
+    null,
+    null,
+    1,
+    2,
+    1,
+    null,
+    5,
+    1
+   ],
+   "rows": [
+    {
+     "id": "b01",
+     "topic": "nat",
+     "lemma": "Nat.add_comm",
+     "rank": null,
+     "family": null,
+     "top1": "BooleanRing.sub_eq_add"
+    },
+    {
+     "id": "b02",
+     "topic": "nat",
+     "lemma": "Nat.add_assoc",
+     "rank": null,
+     "family": 2,
+     "top1": "Lean.Grind.AddCommMonoid.add_left_comm"
+    },
+    {
+     "id": "b03",
+     "topic": "nat",
+     "lemma": "Nat.mul_comm",
+     "rank": null,
+     "family": null,
+     "top1": "mul_self_tsub_mul_self"
+    },
+    {
+     "id": "b04",
+     "topic": "nat",
+     "lemma": "Nat.mul_one",
+     "rank": null,
+     "family": null,
+     "top1": "Rat.divInt_one"
+    },
+    {
+     "id": "b05",
+     "topic": "nat",
+     "lemma": "Nat.one_mul",
+     "rank": null,
+     "family": null,
+     "top1": "Rat.divInt_one"
+    },
+    {
+     "id": "b06",
+     "topic": "nat",
+     "lemma": "Nat.add_zero",
+     "rank": null,
+     "family": null,
+     "top1": "Cardinal.continuum_add_nat"
+    },
+    {
+     "id": "b07",
+     "topic": "nat",
+     "lemma": "Nat.zero_add",
+     "rank": null,
+     "family": null,
+     "top1": "Cardinal.continuum_add_nat"
+    },
+    {
+     "id": "b08",
+     "topic": "nat",
+     "lemma": "Nat.mul_zero",
+     "rank": null,
+     "family": null,
+     "top1": "Rat.divInt_zero"
+    },
+    {
+     "id": "b09",
+     "topic": "nat",
+     "lemma": "pow_two",
+     "rank": null,
+     "family": null,
+     "top1": "Nat.mul_two"
+    },
+    {
+     "id": "b10",
+     "topic": "nat",
+     "lemma": "pow_zero",
+     "rank": null,
+     "family": null,
+     "top1": "primorial_ne_zero"
+    },
+    {
+     "id": "b11",
+     "topic": "nat",
+     "lemma": "Nat.lt_succ_self",
+     "rank": null,
+     "family": null,
+     "top1": "Nat.add_one_ne_self"
+    },
+    {
+     "id": "b12",
+     "topic": "nat",
+     "lemma": "Nat.le_add_right",
+     "rank": null,
+     "family": null,
+     "top1": "Nat.add_le_pair"
+    },
+    {
+     "id": "b13",
+     "topic": "nat",
+     "lemma": "Nat.add_mul",
+     "rank": null,
+     "family": 5,
+     "top1": "SkewPolynomial.C_mul"
+    },
+    {
+     "id": "b14",
+     "topic": "nat",
+     "lemma": "Nat.mul_add",
+     "rank": null,
+     "family": 9,
+     "top1": "BooleanRing.le_sup_inf_aux"
+    },
+    {
+     "id": "b15",
+     "topic": "nat",
+     "lemma": "dvd_mul_right",
+     "rank": null,
+     "family": null,
+     "top1": "GradedMonoid.GradeZero.smul_eq_mul"
+    },
+    {
+     "id": "b16",
+     "topic": "int",
+     "lemma": "Int.add_comm",
+     "rank": null,
+     "family": null,
+     "top1": "BooleanRing.sub_eq_add"
+    },
+    {
+     "id": "b17",
+     "topic": "int",
+     "lemma": "Int.mul_comm",
+     "rank": null,
+     "family": null,
+     "top1": "mul_self_tsub_mul_self"
+    },
+    {
+     "id": "b18",
+     "topic": "int",
+     "lemma": "neg_neg",
+     "rank": null,
+     "family": null,
+     "top1": "ENat.top_sub_natCast"
+    },
+    {
+     "id": "b19",
+     "topic": "int",
+     "lemma": "sub_eq_add_neg",
+     "rank": null,
+     "family": null,
+     "top1": "BooleanRing.sub_eq_add"
+    },
+    {
+     "id": "b20",
+     "topic": "list",
+     "lemma": "List.append_nil",
+     "rank": null,
+     "family": null,
+     "top1": "List.suffix_refl"
+    },
+    {
+     "id": "b21",
+     "topic": "list",
+     "lemma": "List.nil_append",
+     "rank": null,
+     "family": null,
+     "top1": "List.suffix_refl"
+    },
+    {
+     "id": "b22",
+     "topic": "list",
+     "lemma": "List.length_append",
+     "rank": null,
+     "family": null,
+     "top1": "List.Perm.length_eq"
+    },
+    {
+     "id": "b23",
+     "topic": "list",
+     "lemma": "List.length_reverse",
+     "rank": null,
+     "family": null,
+     "top1": "List.reverse_perm"
+    },
+    {
+     "id": "b24",
+     "topic": "list",
+     "lemma": "List.reverse_reverse",
+     "rank": null,
+     "family": 2,
+     "top1": "Language.reverse_eq_image"
+    },
+    {
+     "id": "b25",
+     "topic": "list",
+     "lemma": "List.length_map",
+     "rank": null,
+     "family": null,
+     "top1": "Multiset.map_coe"
+    },
+    {
+     "id": "b26",
+     "topic": "list",
+     "lemma": "List.append_assoc",
+     "rank": null,
+     "family": null,
+     "top1": "List.perm_append_comm_assoc"
+    },
+    {
+     "id": "b27",
+     "topic": "list",
+     "lemma": "List.map_append",
+     "rank": 1,
+     "family": 1,
+     "top1": "List.map_append"
+    },
+    {
+     "id": "b28",
+     "topic": "set",
+     "lemma": "Set.inter_comm",
+     "rank": null,
+     "family": null,
+     "top1": "Set.powerset_inter"
+    },
+    {
+     "id": "b29",
+     "topic": "set",
+     "lemma": "Set.union_comm",
+     "rank": null,
+     "family": null,
+     "top1": "Set.sUnion_union"
+    },
+    {
+     "id": "b30",
+     "topic": "set",
+     "lemma": "Set.inter_self",
+     "rank": 8,
+     "family": 8,
+     "top1": "Set.inter_compl_self"
+    },
+    {
+     "id": "b31",
+     "topic": "set",
+     "lemma": "Set.mem_inter_iff",
+     "rank": null,
+     "family": null,
+     "top1": "mem_nhdsWithin_insert"
+    },
+    {
+     "id": "b32",
+     "topic": "set",
+     "lemma": "Set.subset_union_left",
+     "rank": 2,
+     "family": 2,
+     "top1": "Set.subset_sdiff_union"
+    },
+    {
+     "id": "b33",
+     "topic": "function",
+     "lemma": "Function.Injective.comp",
+     "rank": 1,
+     "family": 1,
+     "top1": "Function.Injective.comp"
+    },
+    {
+     "id": "b34",
+     "topic": "real",
+     "lemma": "Real.sqrt_sq_eq_abs",
+     "rank": 7,
+     "family": 7,
+     "top1": "NNReal.sqrt_sq"
+    },
+    {
+     "id": "b35",
+     "topic": "real",
+     "lemma": "Real.sq_sqrt",
+     "rank": null,
+     "family": 3,
+     "top1": "NNReal.sqrt_mul_self"
+    },
+    {
+     "id": "b36",
+     "topic": "real",
+     "lemma": "Real.exp_add",
+     "rank": null,
+     "family": 1,
+     "top1": "Circle.exp_add"
+    },
+    {
+     "id": "b37",
+     "topic": "real",
+     "lemma": "Real.sin_neg",
+     "rank": null,
+     "family": null,
+     "top1": "Complex.ofReal_sin"
+    },
+    {
+     "id": "b38",
+     "topic": "real",
+     "lemma": "Real.cos_neg",
+     "rank": null,
+     "family": null,
+     "top1": "Complex.ofReal_cos"
+    },
+    {
+     "id": "b39",
+     "topic": "real",
+     "lemma": "sq_nonneg",
+     "rank": null,
+     "family": null,
+     "top1": "Real.rpow_two"
+    },
+    {
+     "id": "b40",
+     "topic": "real",
+     "lemma": "pow_pos",
+     "rank": null,
+     "family": null,
+     "top1": "Complex.zero_lt_real"
+    },
+    {
+     "id": "b41",
+     "topic": "real",
+     "lemma": "hasDerivAt_id",
+     "rank": null,
+     "family": null,
+     "top1": "Complex.hasStrictDerivAt_const_cpow"
+    },
+    {
+     "id": "b42",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_sin",
+     "rank": 1,
+     "family": 1,
+     "top1": "Real.hasDerivAt_sin"
+    },
+    {
+     "id": "b43",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_cos",
+     "rank": 2,
+     "family": 2,
+     "top1": "Real.hasDerivAt_sin"
+    },
+    {
+     "id": "b44",
+     "topic": "real",
+     "lemma": "Real.hasDerivAt_exp",
+     "rank": 1,
+     "family": 1,
+     "top1": "Real.hasDerivAt_exp"
+    },
+    {
+     "id": "b45",
+     "topic": "real",
+     "lemma": "abs_neg",
+     "rank": null,
+     "family": null,
+     "top1": "real_inner_self_abs"
+    },
+    {
+     "id": "b46",
+     "topic": "finset",
+     "lemma": "Finset.card_range",
+     "rank": null,
+     "family": 5,
+     "top1": "Finset.exists_nat_subset_range"
+    },
+    {
+     "id": "b47",
+     "topic": "finset",
+     "lemma": "Finset.mem_range",
+     "rank": 1,
+     "family": 1,
+     "top1": "Finset.mem_range"
+    }
+   ],
+   "topics": {
+    "finset": "1/2",
+    "function": "1/1",
+    "int": "0/4",
+    "list": "1/8",
+    "nat": "0/15",
+    "real": "3/12",
+    "set": "1/5"
+   },
+   "topics_family": {
+    "finset": "2/2",
+    "function": "1/1",
+    "int": "0/4",
+    "list": "2/8",
+    "nat": "2/15",
+    "real": "5/12",
+    "set": "1/5"
+   },
+   "pool": 239004
+  }
+ ]
+}

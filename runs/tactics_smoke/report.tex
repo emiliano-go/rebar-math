@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{ok}{RGB}{0,110,40}
+\definecolor{bad}{RGB}{150,20,20}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+        columns=fullflexible,keepspaces=true}
+\newenvironment{statement}{\begin{quote}\itshape}{\end{quote}}
+\newcommand{\ok}{\textcolor{ok}{\textbf{closed}}}
+\newcommand{\nok}{\textcolor{bad}{\textbf{open}}}
+\title{REBAR-math: a symbolic tactic ladder as the repair baseline}
+\author{the rebar-math branch}
+\begin{document}
+\maketitle
+\noindent Model: none. Oracle: /home/eclipse/mathlib4. Mechanism: a fixed ladder of 11 generic tactics, one oracle call per rung, first close wins. Corpus: 3 statements, every gold proof verified by the oracle before the run.
+\section*{Summary}
+\begin{tabular}{llrrr}
+\hline
+item & verdict & rung & rungs tried & seconds \\
+\hline
+nat\_add\_zero & \ok & \\texttt{rfl} & 1 & 0.1 \\
+nat\_two\_two & \ok & \\texttt{rfl} & 1 & 0.1 \\
+calc\_deriv\_sq & \nok & -- & 11 & 23.4 \\
+\hline
+\end{tabular}
+\noindent Ladder closed 2 of 3 statements (13 rungs, 13 oracle calls, 24 s total, 7.9 s per statement). Wins by rung: rfl 2.
+\section*{nat\_add\_zero}\begin{statement}For every $n \in \mathbb{N}$: $n + 0 = n$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem add_zero (n : Nat) : n + 0 = n := rfl
+\end{lstlisting}}
+\paragraph*{winning rung}
+{\small\begin{lstlisting}
+by rfl
+\end{lstlisting}}
+\section*{nat\_two\_two}\begin{statement}$2 + 2 = 4$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem two_add_two : 2 + 2 = 4 := rfl
+\end{lstlisting}}
+\paragraph*{winning rung}
+{\small\begin{lstlisting}
+by rfl
+\end{lstlisting}}
+\section*{calc\_deriv\_sq}\begin{statement}$\dfrac{d}{dx}x^2\big|_{x=3} = 6$. (Stewart 3.1, power rule)\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+import Mathlib
+theorem deriv_sq : HasDerivAt (fun x : R => x^2) 6 3 := by
+  have h := hasDerivAt_pow 2 (3:R)
+  norm_num at h
+  simpa using h
+\end{lstlisting}}
+\paragraph*{first rung diagnostics}
+{\small\begin{lstlisting}
+Tactic `rfl` failed: The left-hand side
+\end{lstlisting}}
+
+\end{document}

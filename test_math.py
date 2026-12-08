@@ -18,6 +18,7 @@ sys.path.insert(0, HERE)
 import latexout  # noqa: E402
 import leancheck  # noqa: E402
 import mathbook  # noqa: E402
+import mathcomplex  # noqa: E402
 import mathdata  # noqa: E402
 
 FAILS = []
@@ -105,7 +106,14 @@ def main():
                                                "test_math_report.tex"))
     with open(path, encoding="utf-8") as fh:
         tex = fh.read()
-    gate("latex report is ascii", all(ord(c) < 128 for c in tex))
+    gate("latex report keeps its Lean symbols instead of transliterating",
+         "\u2203" in tex and "\u211d" in tex,
+         repr([c for c in tex if ord(c) > 127][:4]))
+    gate("every symbol in the report is typeset by the literate table",
+         not [c for c in tex if ord(c) > 127 and c not in latexout.LITERATE],
+         repr("".join(sorted({c for c in tex
+                              if ord(c) > 127
+                              and c not in latexout.LITERATE}))))
     gate("latex report is a full document",
          "\\documentclass" in tex and "\\end{document}" in tex)
     gate("latex report names the item", latexout.esc(item["id"]) in tex)
@@ -179,6 +187,14 @@ def main():
     gate("hard bench is verified and complete",
          len(hard) == 14 and all(i.get("gold") for i in hard),
          str(len(hard)))
+    seen = set()
+    for it in mathdata.ITEMS + mathbook.LEAN_ITEMS + mathcomplex.items() + hard:
+        seen |= set("%s%s%s" % (it.get("prelude", ""), it["statement"],
+                                it.get("gold") or ""))
+    unset = sorted(c for c in seen
+                   if ord(c) > 127 and c not in latexout.LITERATE)
+    gate("every corpus symbol is typeset by the literate table",
+         not unset, repr("".join(unset)))
     import premise
     rows = premise.decls_in(
         "@[simp, grind =] theorem attr_lemma : 1 = 1 := rfl\n")

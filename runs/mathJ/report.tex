@@ -1,0 +1,269 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{ok}{RGB}{0,110,40}
+\definecolor{bad}{RGB}{150,20,20}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+        columns=fullflexible,keepspaces=true}
+\newenvironment{statement}{\begin{quote}\itshape}{\end{quote}}
+\newcommand{\ok}{\textcolor{ok}{\textbf{passed}}}
+\newcommand{\nok}{\textcolor{bad}{\textbf{failed}}}
+\title{REBAR-math: recursive proof repair with a Lean oracle}
+\author{the rebar-math branch}
+\begin{document}
+\maketitle
+\noindent Model: \texttt{/data/ornith-byte/rebar8\_v7.pt}. Oracle: core Lean. Loop: 1 round(s), 1 candidate(s) per round, 48 bytes per candidate. Corpus: math, 16 statements, every gold proof verified by oracle before the run.
+\section*{Summary}
+\begin{tabular}{llrr}
+\hline
+item & verdict & attempts & round \\
+\hline
+nat\_add\_zero & \nok & 1 & 0 \\
+nat\_zero\_add & \nok & 1 & 0 \\
+nat\_add\_comm & \nok & 1 & 0 \\
+nat\_add\_assoc & \nok & 1 & 0 \\
+nat\_two\_two & \nok & 1 & 0 \\
+nat\_mul\_one & \nok & 1 & 0 \\
+nat\_double & \nok & 1 & 0 \\
+nat\_omega & \nok & 1 & 0 \\
+nat\_rw & \nok & 1 & 0 \\
+nat\_succ\_ne & \nok & 1 & 0 \\
+nat\_decide & \nok & 1 & 0 \\
+bool\_not & \nok & 1 & 0 \\
+prop\_and\_comm & \nok & 1 & 0 \\
+prop\_or\_comm & \nok & 1 & 0 \\
+list\_nil\_len & \nok & 1 & 0 \\
+list\_nil\_append & \nok & 1 & 0 \\
+\hline
+\end{tabular}
+\section*{nat\_add\_zero}\begin{statement}For every $n \in \mathbb{N}$: $n + 0 = n$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem add_zero (n : Nat) : n + 0 = n := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ rfl
+theorem components_sum : (1 : Int) + (-2) +
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\section*{nat\_zero\_add}\begin{statement}For every $n \in \mathbb{N}$: $0 + n = n$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem zero_add (n : Nat) : 0 + n = n := Nat.zero_add n
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ Nat.zero_add n
+theorem add_comm (a b : Nat) : a
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input; expected ':=', 'where' or '|'
+\end{lstlisting}}
+\section*{nat\_add\_comm}\begin{statement}For all $a, b \in \mathbb{N}$: $a + b = b + a$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem add_comm (a b : Nat) : a + b = b + a := Nat.add_comm a b
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ Nat.add_comm a b
+theorem add_assoc (a b c : Nat
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input; expected ')'
+\end{lstlisting}}
+\section*{nat\_add\_assoc}\begin{statement}For all $a, b, c \in \mathbb{N}$: $a + b + c = a + (b + c)$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem add_assoc (a b c : Nat) : a + b + c = a + (b + c) := Nat.add_assoc a b c
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ Nat._
+self
+._
+ore
+.connection
+()
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected identifier; expected command
+\end{lstlisting}}
+\section*{nat\_two\_two}\begin{statement}$2 + 2 = 4$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem two_add_two : 2 + 2 = 4 := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ rfl
+theorem components_sum : (1 : Int) + (-2) +
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\section*{nat\_mul\_one}\begin{statement}For every $n \in \mathbb{N}$: $n \cdot 1 = n$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem mul_one (n : Nat) : n * 1 = n := Nat.mul_one n
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ Nat.mul_one n
+theorem two_mul_two : 2 * 2 = 4 :
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected token ':'; expected ':=', 'where' or '|'
+\end{lstlisting}}
+\section*{nat\_double}\begin{statement}$2 \cdot 2 = 4$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem two_mul_two : 2 * 2 = 4 := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ rfl
+theorem components_sum : (1 : Int) + (-2) +
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\section*{nat\_omega}\begin{statement}If $a = b$ then $a + 1 = b + 1$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem add_one_eq (a b : Nat) (h : a = b) : a + 1 = b + 1 := by omega
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ by omega
+theorem lt_five : (3 : Nat) < 5 := by
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unsolved goals
+\end{lstlisting}}
+\section*{nat\_rw}\begin{statement}If $a = b$ then $a + c = b + c$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem add_congr (a b c : Nat) (h : a = b) : a + c = b + c := by rw [h]
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ by rw [h]
+theorem succ_ne_zero (n : Nat) : n +
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\section*{nat\_succ\_ne}\begin{statement}For every $n \in \mathbb{N}$: $n + 1 \neq 0$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem succ_ne_zero (n : Nat) : n + 1 != 0 := by omega
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ by omega
+theorem lt_five : (3 : Nat) < 5 := by
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unsolved goals
+\end{lstlisting}}
+\section*{nat\_decide}\begin{statement}$3 < 5$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem lt_five : (3 : Nat) < 5 := by decide
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ by decide
+theorem line_solution (x y z : Int) (
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input; expected '_' or identifier
+\end{lstlisting}}
+\section*{bool\_not}\begin{statement}$\neg\,\mathsf{true} = \mathsf{false}$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem not_true' : (!true) = false := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ rfl
+theorem components_sum : (1 : Int) + (-2) +
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\section*{prop\_and\_comm}\begin{statement}For propositions $p, q$: $p \land q \to q \land p$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem and_comm' (p q : Prop) : p and q -> q and p := by intro h; exact <h.2, h.1>
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ by intro h; cases h with | inl hp => exact Or.i
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+Invalid alternative name `inl`: Expected `intro`
+Alternative `intro` has not been provided
+\end{lstlisting}}
+\section*{prop\_or\_comm}\begin{statement}For propositions $p, q$: $p \lor q \to q \lor p$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem or_comm' (p q : Prop) : p or q -> q or p := by intro h; cases h with | inl hp => exact Or.inr hp | inr hq => exact Or.inl hq
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ by intro h; cases h with | inl hp => exact Or.i
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+Alternative `inr` has not been provided
+\end{lstlisting}}
+\section*{list\_nil\_len}\begin{statement}The empty list has length $0$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem nil_length : ([] : List Nat).length = 0 := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ rfl
+theorem components_sum : (1 : Int) + (-2) +
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+\section*{list\_nil\_append}\begin{statement}The empty list is a left identity for $++$.\end{statement}\paragraph*{gold proof}
+{\small\begin{lstlisting}
+theorem nil_append (l : List Nat) : [] ++ l = l := rfl
+\end{lstlisting}}
+Verdict: \nok{} in 1 rounds.
+\paragraph*{round 1}\paragraph*{model attempt 1}
+{\small\begin{lstlisting}
+ rfl
+theorem components_sum : (1 : Int) + (-2) +
+\end{lstlisting}}
+\paragraph*{Lean diagnostics}
+{\small\begin{lstlisting}
+unexpected end of input
+\end{lstlisting}}
+
+\end{document}

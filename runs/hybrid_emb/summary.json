@@ -1,0 +1,1078 @@
+{
+ "summary": {
+  "items": 5,
+  "solved": 5,
+  "ladder_closed": 0,
+  "retrieved_closed": 4,
+  "oracle_closed": 1,
+  "open": [],
+  "top_k": 5,
+  "compiles": 123,
+  "seconds": 263.0,
+  "recall_hits": 4,
+  "recall_n": 5,
+  "premises": "embed",
+  "retrieval_missed_but_oracle_closed": [
+   "lem_id"
+  ],
+  "mode": "ladder, then a retrieved premise in a rung template",
+  "project": "/home/eclipse/mathlib4"
+ },
+ "rows": {
+  "lem_sin": {
+   "id": "lem_sin",
+   "title": "the derivative of sine at a point",
+   "stage1": {
+    "id": "lem_sin",
+    "solved": false,
+    "rung": null,
+    "tried": 13,
+    "rungs": [
+     {
+      "name": "rfl",
+      "tactic": "rfl",
+      "ok": false,
+      "errors": [
+       "Tactic `rfl` failed: The left-hand side"
+      ],
+      "seconds": 2.26
+     },
+     {
+      "name": "decide",
+      "tactic": "decide",
+      "ok": false,
+      "errors": [
+       "Expected type must not contain free variables"
+      ],
+      "seconds": 2.11
+     },
+     {
+      "name": "simp",
+      "tactic": "simp",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.15
+     },
+     {
+      "name": "omega",
+      "tactic": "omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "conjunction",
+      "tactic": "constructor <;> omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "norm_num",
+      "tactic": "norm_num",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 2.2
+     },
+     {
+      "name": "positivity",
+      "tactic": "positivity",
+      "ok": false,
+      "errors": [
+       "not a positivity goal"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "ring",
+      "tactic": "ring",
+      "ok": false,
+      "errors": [
+       "`ring_nf` made no progress on the goal"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "nlinarith",
+      "tactic": "nlinarith",
+      "ok": false,
+      "errors": [
+       "linarith failed to find a contradiction"
+      ],
+      "seconds": 2.13
+     },
+     {
+      "name": "tauto",
+      "tactic": "tauto",
+      "ok": false,
+      "errors": [
+       "Tactic `tauto` failed"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "aesop",
+      "tactic": "aesop",
+      "ok": false,
+      "errors": [
+       "Tactic `aesop` failed, made no progress"
+      ],
+      "seconds": 2.22
+     },
+     {
+      "name": "grind",
+      "tactic": "grind",
+      "ok": false,
+      "errors": [
+       "`grind` has failed, use `+verbose` to obtain diagnostic information"
+      ],
+      "seconds": 2.27
+     },
+     {
+      "name": "simp_all",
+      "tactic": "simp_all",
+      "ok": false,
+      "errors": [
+       "simp_all made no progress"
+      ],
+      "seconds": 2.22
+     }
+    ],
+    "seconds": 28.2
+   },
+   "solved": true,
+   "stage": "premise",
+   "retrieved": [
+    "Real.hasDerivAt_sin",
+    "Real.hasDerivAt_cos",
+    "Real.two_mul_sin_mul_sin",
+    "Real.deriv_tan_sub_id",
+    "Complex.hasDerivAt_sin"
+   ],
+   "recall": true,
+   "cells": {
+    "retrieved": {
+     "solved": true,
+     "premise": "Real.hasDerivAt_sin",
+     "rung": "exact L _",
+     "tried": 2,
+     "seconds": 4.6,
+     "proof": "by exact Real.hasDerivAt_sin _"
+    }
+   },
+   "stage2": {
+    "solved": true,
+    "premise": "Real.hasDerivAt_sin",
+    "rung": "exact L _",
+    "tried": 2,
+    "log": [
+     {
+      "premise": "Real.hasDerivAt_sin",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.33
+     },
+     {
+      "premise": "Real.hasDerivAt_sin",
+      "rung": "exact L _",
+      "ok": true,
+      "errors": [],
+      "seconds": 2.27
+     }
+    ],
+    "seconds": 4.6,
+    "proof": "by exact Real.hasDerivAt_sin _"
+   },
+   "flag": null
+  },
+  "lem_cos": {
+   "id": "lem_cos",
+   "title": "the derivative of cosine at a point",
+   "stage1": {
+    "id": "lem_cos",
+    "solved": false,
+    "rung": null,
+    "tried": 13,
+    "rungs": [
+     {
+      "name": "rfl",
+      "tactic": "rfl",
+      "ok": false,
+      "errors": [
+       "Tactic `rfl` failed: The left-hand side"
+      ],
+      "seconds": 2.33
+     },
+     {
+      "name": "decide",
+      "tactic": "decide",
+      "ok": false,
+      "errors": [
+       "Expected type must not contain free variables"
+      ],
+      "seconds": 2.27
+     },
+     {
+      "name": "simp",
+      "tactic": "simp",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.3
+     },
+     {
+      "name": "omega",
+      "tactic": "omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 2.19
+     },
+     {
+      "name": "conjunction",
+      "tactic": "constructor <;> omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 2.16
+     },
+     {
+      "name": "norm_num",
+      "tactic": "norm_num",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 2.13
+     },
+     {
+      "name": "positivity",
+      "tactic": "positivity",
+      "ok": false,
+      "errors": [
+       "not a positivity goal"
+      ],
+      "seconds": 2.13
+     },
+     {
+      "name": "ring",
+      "tactic": "ring",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 2.16
+     },
+     {
+      "name": "nlinarith",
+      "tactic": "nlinarith",
+      "ok": false,
+      "errors": [
+       "linarith failed to find a contradiction"
+      ],
+      "seconds": 2.11
+     },
+     {
+      "name": "tauto",
+      "tactic": "tauto",
+      "ok": false,
+      "errors": [
+       "Tactic `tauto` failed"
+      ],
+      "seconds": 2.17
+     },
+     {
+      "name": "aesop",
+      "tactic": "aesop",
+      "ok": false,
+      "errors": [
+       "Tactic `aesop` failed, made no progress"
+      ],
+      "seconds": 2.13
+     },
+     {
+      "name": "grind",
+      "tactic": "grind",
+      "ok": false,
+      "errors": [
+       "`grind` has failed, use `+verbose` to obtain diagnostic information"
+      ],
+      "seconds": 2.19
+     },
+     {
+      "name": "simp_all",
+      "tactic": "simp_all",
+      "ok": false,
+      "errors": [
+       "simp_all made no progress"
+      ],
+      "seconds": 2.13
+     }
+    ],
+    "seconds": 28.4
+   },
+   "solved": true,
+   "stage": "premise",
+   "retrieved": [
+    "Real.hasDerivAt_sin",
+    "Real.hasDerivAt_cos",
+    "Real.two_mul_sin_mul_sin",
+    "Real.deriv_tan_sub_id",
+    "Complex.hasDerivAt_sin"
+   ],
+   "recall": true,
+   "cells": {
+    "retrieved": {
+     "solved": true,
+     "premise": "Real.hasDerivAt_cos",
+     "rung": "exact L _",
+     "tried": 8,
+     "seconds": 17.1,
+     "proof": "by exact Real.hasDerivAt_cos _"
+    }
+   },
+   "stage2": {
+    "solved": true,
+    "premise": "Real.hasDerivAt_cos",
+    "rung": "exact L _",
+    "tried": 8,
+    "log": [
+     {
+      "premise": "Real.hasDerivAt_sin",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.16
+     },
+     {
+      "premise": "Real.hasDerivAt_sin",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.17
+     },
+     {
+      "premise": "Real.hasDerivAt_sin",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "Function expected at"
+      ],
+      "seconds": 2.09
+     },
+     {
+      "premise": "Real.hasDerivAt_sin",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch: After simplification, term"
+      ],
+      "seconds": 2.15
+     },
+     {
+      "premise": "Real.hasDerivAt_sin",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.18
+     },
+     {
+      "premise": "Real.hasDerivAt_sin",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Invalid rewrite argument: Expected an equality or iff proof or definition name, but `Real.hasDerivAt_sin"
+      ],
+      "seconds": 2.09
+     },
+     {
+      "premise": "Real.hasDerivAt_cos",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.15
+     },
+     {
+      "premise": "Real.hasDerivAt_cos",
+      "rung": "exact L _",
+      "ok": true,
+      "errors": [],
+      "seconds": 2.12
+     }
+    ],
+    "seconds": 17.1,
+    "proof": "by exact Real.hasDerivAt_cos _"
+   },
+   "flag": null
+  },
+  "lem_exp": {
+   "id": "lem_exp",
+   "title": "the derivative of the exponential",
+   "stage1": {
+    "id": "lem_exp",
+    "solved": false,
+    "rung": null,
+    "tried": 13,
+    "rungs": [
+     {
+      "name": "rfl",
+      "tactic": "rfl",
+      "ok": false,
+      "errors": [
+       "Tactic `rfl` failed: The left-hand side"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "decide",
+      "tactic": "decide",
+      "ok": false,
+      "errors": [
+       "Expected type must not contain free variables"
+      ],
+      "seconds": 2.09
+     },
+     {
+      "name": "simp",
+      "tactic": "simp",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.15
+     },
+     {
+      "name": "omega",
+      "tactic": "omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 1.81
+     },
+     {
+      "name": "conjunction",
+      "tactic": "constructor <;> omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 2.16
+     },
+     {
+      "name": "norm_num",
+      "tactic": "norm_num",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 2.11
+     },
+     {
+      "name": "positivity",
+      "tactic": "positivity",
+      "ok": false,
+      "errors": [
+       "not a positivity goal"
+      ],
+      "seconds": 2.16
+     },
+     {
+      "name": "ring",
+      "tactic": "ring",
+      "ok": false,
+      "errors": [
+       "`ring_nf` made no progress on the goal"
+      ],
+      "seconds": 2.11
+     },
+     {
+      "name": "nlinarith",
+      "tactic": "nlinarith",
+      "ok": false,
+      "errors": [
+       "linarith failed to find a contradiction"
+      ],
+      "seconds": 2.17
+     },
+     {
+      "name": "tauto",
+      "tactic": "tauto",
+      "ok": false,
+      "errors": [
+       "Tactic `tauto` failed"
+      ],
+      "seconds": 2.16
+     },
+     {
+      "name": "aesop",
+      "tactic": "aesop",
+      "ok": false,
+      "errors": [
+       "Tactic `aesop` failed, made no progress"
+      ],
+      "seconds": 2.18
+     },
+     {
+      "name": "grind",
+      "tactic": "grind",
+      "ok": false,
+      "errors": [
+       "`grind` has failed, use `+verbose` to obtain diagnostic information"
+      ],
+      "seconds": 2.13
+     },
+     {
+      "name": "simp_all",
+      "tactic": "simp_all",
+      "ok": false,
+      "errors": [
+       "simp_all made no progress"
+      ],
+      "seconds": 2.11
+     }
+    ],
+    "seconds": 27.5
+   },
+   "solved": true,
+   "stage": "premise",
+   "retrieved": [
+    "Real.hasDerivAt_exp",
+    "Circle.exp_add",
+    "Real.exp_mul",
+    "Complex.ofReal_exp",
+    "Complex.exp_ofReal_re"
+   ],
+   "recall": true,
+   "cells": {
+    "retrieved": {
+     "solved": true,
+     "premise": "Real.hasDerivAt_exp",
+     "rung": "exact L _",
+     "tried": 2,
+     "seconds": 4.3,
+     "proof": "by exact Real.hasDerivAt_exp _"
+    }
+   },
+   "stage2": {
+    "solved": true,
+    "premise": "Real.hasDerivAt_exp",
+    "rung": "exact L _",
+    "tried": 2,
+    "log": [
+     {
+      "premise": "Real.hasDerivAt_exp",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.13
+     },
+     {
+      "premise": "Real.hasDerivAt_exp",
+      "rung": "exact L _",
+      "ok": true,
+      "errors": [],
+      "seconds": 2.13
+     }
+    ],
+    "seconds": 4.3,
+    "proof": "by exact Real.hasDerivAt_exp _"
+   },
+   "flag": null
+  },
+  "lem_sqrt": {
+   "id": "lem_sqrt",
+   "title": "the square root of a square",
+   "stage1": {
+    "id": "lem_sqrt",
+    "solved": false,
+    "rung": null,
+    "tried": 13,
+    "rungs": [
+     {
+      "name": "rfl",
+      "tactic": "rfl",
+      "ok": false,
+      "errors": [
+       "Tactic `rfl` failed: The left-hand side"
+      ],
+      "seconds": 2.13
+     },
+     {
+      "name": "decide",
+      "tactic": "decide",
+      "ok": false,
+      "errors": [
+       "Expected type must not contain free variables"
+      ],
+      "seconds": 2.1
+     },
+     {
+      "name": "simp",
+      "tactic": "simp",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.14
+     },
+     {
+      "name": "omega",
+      "tactic": "omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "conjunction",
+      "tactic": "constructor <;> omega",
+      "ok": false,
+      "errors": [
+       "Tactic `constructor` failed: no applicable constructor found"
+      ],
+      "seconds": 2.1
+     },
+     {
+      "name": "norm_num",
+      "tactic": "norm_num",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "positivity",
+      "tactic": "positivity",
+      "ok": false,
+      "errors": [
+       "not a positivity goal"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "ring",
+      "tactic": "ring",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 2.15
+     },
+     {
+      "name": "nlinarith",
+      "tactic": "nlinarith",
+      "ok": false,
+      "errors": [
+       "linarith failed to find a contradiction"
+      ],
+      "seconds": 2.17
+     },
+     {
+      "name": "tauto",
+      "tactic": "tauto",
+      "ok": false,
+      "errors": [
+       "Tactic `tauto` failed"
+      ],
+      "seconds": 2.15
+     },
+     {
+      "name": "aesop",
+      "tactic": "aesop",
+      "ok": false,
+      "errors": [
+       "Tactic `aesop` failed, made no progress"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "grind",
+      "tactic": "grind",
+      "ok": false,
+      "errors": [
+       "`grind` has failed, use `+verbose` to obtain diagnostic information"
+      ],
+      "seconds": 2.2
+     },
+     {
+      "name": "simp_all",
+      "tactic": "simp_all",
+      "ok": false,
+      "errors": [
+       "simp_all made no progress"
+      ],
+      "seconds": 2.28
+     }
+    ],
+    "seconds": 27.9
+   },
+   "solved": true,
+   "stage": "premise",
+   "retrieved": [
+    "NNReal.sqrt_eq_rpow",
+    "Nat.exists_mul_self'",
+    "Real.sqrt_sq_eq_abs",
+    "Int.exists_mul_self",
+    "Nat.exists_mul_self"
+   ],
+   "recall": true,
+   "cells": {
+    "retrieved": {
+     "solved": true,
+     "premise": "Real.sqrt_sq_eq_abs",
+     "rung": "exact L _",
+     "tried": 14,
+     "seconds": 29.2,
+     "proof": "by exact Real.sqrt_sq_eq_abs _"
+    }
+   },
+   "stage2": {
+    "solved": true,
+    "premise": "Real.sqrt_sq_eq_abs",
+    "rung": "exact L _",
+    "tried": 14,
+    "log": [
+     {
+      "premise": "NNReal.sqrt_eq_rpow",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.33
+     },
+     {
+      "premise": "NNReal.sqrt_eq_rpow",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.11
+     },
+     {
+      "premise": "NNReal.sqrt_eq_rpow",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "Function expected at"
+      ],
+      "seconds": 1.77
+     },
+     {
+      "premise": "NNReal.sqrt_eq_rpow",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch: After simplification, term"
+      ],
+      "seconds": 2.2
+     },
+     {
+      "premise": "NNReal.sqrt_eq_rpow",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.14
+     },
+     {
+      "premise": "NNReal.sqrt_eq_rpow",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+      ],
+      "seconds": 2.15
+     },
+     {
+      "premise": "Nat.exists_mul_self'",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.09
+     },
+     {
+      "premise": "Nat.exists_mul_self'",
+      "rung": "exact L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.1
+     },
+     {
+      "premise": "Nat.exists_mul_self'",
+      "rung": "exact L _ _",
+      "ok": false,
+      "errors": [
+       "Function expected at"
+      ],
+      "seconds": 1.8
+     },
+     {
+      "premise": "Nat.exists_mul_self'",
+      "rung": "simpa using L _",
+      "ok": false,
+      "errors": [
+       "Type mismatch: After simplification, term"
+      ],
+      "seconds": 2.18
+     },
+     {
+      "premise": "Nat.exists_mul_self'",
+      "rung": "simp [L]",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.09
+     },
+     {
+      "premise": "Nat.exists_mul_self'",
+      "rung": "rw [L]",
+      "ok": false,
+      "errors": [
+       "Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "premise": "Real.sqrt_sq_eq_abs",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "Type mismatch"
+      ],
+      "seconds": 2.06
+     },
+     {
+      "premise": "Real.sqrt_sq_eq_abs",
+      "rung": "exact L _",
+      "ok": true,
+      "errors": [],
+      "seconds": 2.08
+     }
+    ],
+    "seconds": 29.2,
+    "proof": "by exact Real.sqrt_sq_eq_abs _"
+   },
+   "flag": null
+  },
+  "lem_id": {
+   "id": "lem_id",
+   "title": "the derivative of the identity",
+   "stage1": {
+    "id": "lem_id",
+    "solved": false,
+    "rung": null,
+    "tried": 13,
+    "rungs": [
+     {
+      "name": "rfl",
+      "tactic": "rfl",
+      "ok": false,
+      "errors": [
+       "Tactic `rfl` failed: The left-hand side"
+      ],
+      "seconds": 2.11
+     },
+     {
+      "name": "decide",
+      "tactic": "decide",
+      "ok": false,
+      "errors": [
+       "failed to synthesize"
+      ],
+      "seconds": 2.13
+     },
+     {
+      "name": "simp",
+      "tactic": "simp",
+      "ok": false,
+      "errors": [
+       "`simp` made no progress"
+      ],
+      "seconds": 2.19
+     },
+     {
+      "name": "omega",
+      "tactic": "omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 1.8
+     },
+     {
+      "name": "conjunction",
+      "tactic": "constructor <;> omega",
+      "ok": false,
+      "errors": [
+       "omega could not prove the goal:"
+      ],
+      "seconds": 2.15
+     },
+     {
+      "name": "norm_num",
+      "tactic": "norm_num",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 2.17
+     },
+     {
+      "name": "positivity",
+      "tactic": "positivity",
+      "ok": false,
+      "errors": [
+       "not a positivity goal"
+      ],
+      "seconds": 2.12
+     },
+     {
+      "name": "ring",
+      "tactic": "ring",
+      "ok": false,
+      "errors": [
+       "unsolved goals"
+      ],
+      "seconds": 2.17
+     },
+     {
+      "name": "nlinarith",
+      "tactic": "nlinarith",
+      "ok": false,
+      "errors": [
+       "linarith failed to find a contradiction"
+      ],
+      "seconds": 2.14
+     },
+     {
+      "name": "tauto",
+      "tactic": "tauto",
+      "ok": false,
+      "errors": [
+       "Tactic `tauto` failed"
+      ],
+      "seconds": 2.17
+     },
+     {
+      "name": "aesop",
+      "tactic": "aesop",
+      "ok": false,
+      "errors": [
+       "Tactic `aesop` failed, made no progress"
+      ],
+      "seconds": 2.18
+     },
+     {
+      "name": "grind",
+      "tactic": "grind",
+      "ok": false,
+      "errors": [
+       "`grind` has failed, use `+verbose` to obtain diagnostic information"
+      ],
+      "seconds": 2.18
+     },
+     {
+      "name": "simp_all",
+      "tactic": "simp_all",
+      "ok": false,
+      "errors": [
+       "simp_all made no progress"
+      ],
+      "seconds": 2.13
+     }
+    ],
+    "seconds": 27.6
+   },
+   "solved": true,
+   "stage": "premise_oracle",
+   "retrieved": [
+    "hasDerivAt_const_mul",
+    "continuous_const",
+    "HasDerivAt.ofReal_comp",
+    "Asymptotics.IsBigO.continuousMultilinearMap_apply_eq_zero",
+    "Complex.hasStrictDerivAt_const_cpow"
+   ],
+   "recall": false,
+   "cells": {
+    "retrieved": {
+     "solved": false,
+     "premise": null,
+     "rung": null,
+     "tried": 30,
+     "seconds": 64.0,
+     "proof": null
+    },
+    "oracle": {
+     "solved": true,
+     "premise": "hasDerivAt_id",
+     "rung": "exact L _",
+     "tried": 2,
+     "seconds": 4.2,
+     "proof": "by exact hasDerivAt_id _"
+    }
+   },
+   "stage2": {
+    "solved": true,
+    "premise": "hasDerivAt_id",
+    "rung": "exact L _",
+    "tried": 2,
+    "log": [
+     {
+      "premise": "hasDerivAt_id",
+      "rung": "exact L",
+      "ok": false,
+      "errors": [
+       "typeclass instance problem is stuck"
+      ],
+      "seconds": 2.13
+     },
+     {
+      "premise": "hasDerivAt_id",
+      "rung": "exact L _",
+      "ok": true,
+      "errors": [],
+      "seconds": 2.11
+     }
+    ],
+    "seconds": 4.2,
+    "proof": "by exact hasDerivAt_id _"
+   },
+   "flag": "retrieval missed the gold lemma"
+  }
+ }
+}

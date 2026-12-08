@@ -517,6 +517,34 @@ means ranking past 330 (h11) or 5000 (h10), and six forms over 330 names is 1,98
 compiles for one goal. What the remaining eight need is a writer, not a
 retriever.
 
+## The model stage closes nothing (07/12/26)
+
+`mathrepair.py --corpus hard` runs the branch's actual loop — statement in,
+bytes out, Lean as the judge, diagnostics fed back — over the fourteen script
+goals, with Mathlib imported:
+
+| | value |
+|---|---|
+| attempts | 56 (14 goals × 2 rounds × 2 candidates) |
+| closed | **0 / 14** |
+| improved by a repair round | **0** |
+| copy-gate hits | 2,692 |
+| wall clock | 661 s, CPU |
+
+So the full stack is **6 / 14**, not 8: the ladder closes six, and the model
+adds none. Repair rounds change nothing because a repair needs the diagnostics
+to contain something worth copying, and the attempts are blank or Python-shaped
+before any feedback arrives — the same shape the first core-corpus smoke run
+measured (0 of 3).
+
+Two renderer defects surfaced with it, both caught by the oracle-free gate:
+the report crashed on a corpus item with no `latex` field, and it transliterated
+Lean (`⟨2, by norm_num⟩` became `<2, by norm_num>`), which misrepresents the
+proof. Listings are now Unicode-faithful and typeset through lstlisting's
+`literate` table; the document compiles with pdflatex (lualatex has no font
+metrics on this host and xelatex has no format file), and a gate fails if a
+corpus character is missing from the table — it caught `∘`.
+
 ## The inherited codegen harness
 
 `codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus

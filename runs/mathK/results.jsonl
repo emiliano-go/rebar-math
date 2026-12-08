@@ -1,0 +1,16 @@
+{"item": "nat_add_zero", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "nat_zero_add", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "nat_add_comm", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "nat_add_assoc", "passed": false, "passed_round": null, "rounds": 1}
+{"item": "nat_two_two", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "nat_mul_one", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "nat_double", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "nat_omega", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "nat_rw", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "nat_succ_ne", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "nat_decide", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "bool_not", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "prop_and_comm", "passed": false, "passed_round": null, "rounds": 1}
+{"item": "prop_or_comm", "passed": false, "passed_round": null, "rounds": 1}
+{"item": "list_nil_len", "passed": true, "passed_round": 1, "rounds": 1}
+{"item": "list_nil_append", "passed": true, "passed_round": 1, "rounds": 1}

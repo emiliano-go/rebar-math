@@ -1,0 +1,32 @@
+{
+  "items": 2,
+  "solved": 2,
+  "rate": 1.0,
+  "total_rungs": 13,
+  "mode": "tactic ladder, no model",
+  "project": "/home/eclipse/mathlib4",
+  "ladder": [
+    "rfl",
+    "decide",
+    "simp",
+    "omega",
+    "conjunction",
+    "norm_num",
+    "positivity",
+    "ring",
+    "nlinarith",
+    "tauto",
+    "aesop",
+    "grind",
+    "simp_all"
+  ],
+  "wins_by_rung": {
+    "rfl": 1,
+    "grind": 1
+  },
+  "mean_rung_seconds": 0.13,
+  "mean_item_seconds": 0.8,
+  "timeout": 120,
+  "mathlib_all": false,
+  "seconds": 1.7
+}

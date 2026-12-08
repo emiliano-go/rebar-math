@@ -1,0 +1,106 @@
+bench_close: 47 verified items, top 5 names, project /home/eclipse/mathlib4
+  b01  nat    ladder    by omega
+  b02  nat    ladder    by omega
+  b03  nat    ladder    by ring
+  b04  nat    ladder    by simp
+  b05  nat    ladder    by simp
+  b06  nat    ladder    by rfl
+  b07  nat    ladder    by simp
+  b08  nat    ladder    by rfl
+  b09  nat    ladder    by ring
+  b10  nat    ladder    by rfl
+  b11  nat    ladder    by simp
+  b12  nat    ladder    by simp
+  b13  nat    ladder    by ring
+  b14  nat    ladder    by ring
+  b15  nat    ladder    by simp
+  b16  int    ladder    by omega
+  b17  int    ladder    by ring
+  b18  int    ladder    by simp
+  b19  int    ladder    by rfl
+  b20  list   ladder    by simp
+  b21  list   ladder    by rfl
+  b22  list   ladder    by simp
+  b23  list   ladder    by simp
+  b24  list   ladder    by simp
+  b25  list   ladder    by simp
+  b26  list   ladder    by simp
+  b27  list   ladder    by simp
+  b28  set    ladder    by aesop
+  b29  set    ladder    by aesop
+  b30  set    ladder    by simp
+  b31  set    ladder    by rfl
+  b32  set    ladder    by simp
+  b33  function ladder    by tauto
+  b34  real   retrieved by exact Real.sqrt_sq_eq_abs _
+  b35  real   ladder    by aesop
+  b36  real   open      
+  b37  real   ladder    by simp
+  b38  real   ladder    by simp
+  b39  real   ladder    by positivity
+  b40  real   ladder    by positivity
+  b41  real   open      
+  b42  real   open      
+  b43  real   open      
+  b44  real   open      
+  b45  real   ladder    by simp
+  b46  finset ladder    by simp
+  b47  finset ladder    by simp
+  lexical idf (cosine) closed 42/47 (ladder 41, retrieved 1, marginal 1) in 228s
+  b01  nat    ladder    by omega
+  b02  nat    ladder    by omega
+  b03  nat    ladder    by ring
+  b04  nat    ladder    by simp
+  b05  nat    ladder    by simp
+  b06  nat    ladder    by rfl
+  b07  nat    ladder    by simp
+  b08  nat    ladder    by rfl
+  b09  nat    ladder    by ring
+  b10  nat    ladder    by rfl
+  b11  nat    ladder    by simp
+  b12  nat    ladder    by simp
+  b13  nat    ladder    by ring
+  b14  nat    ladder    by ring
+  b15  nat    ladder    by simp
+  b16  int    ladder    by omega
+  b17  int    ladder    by ring
+  b18  int    ladder    by simp
+  b19  int    ladder    by rfl
+  b20  list   ladder    by simp
+  b21  list   ladder    by rfl
+  b22  list   ladder    by simp
+  b23  list   ladder    by simp
+  b24  list   ladder    by simp
+  b25  list   ladder    by simp
+  b26  list   ladder    by simp
+  b27  list   ladder    by simp
+  b28  set    ladder    by aesop
+  b29  set    ladder    by aesop
+  b30  set    ladder    by simp
+  b31  set    ladder    by rfl
+  b32  set    ladder    by simp
+  b33  function ladder    by tauto
+  b34  real   open      
+  b35  real   ladder    by aesop
+  b36  real   open      
+  b37  real   ladder    by simp
+  b38  real   ladder    by simp
+  b39  real   ladder    by positivity
+  b40  real   ladder    by positivity
+  b41  real   open      
+  b42  real   retrieved by exact Real.hasDerivAt_sin _
+  b43  real   retrieved by exact Real.hasDerivAt_cos _
+  b44  real   retrieved by exact Real.hasDerivAt_exp _
+  b45  real   ladder    by simp
+  b46  finset ladder    by simp
+  b47  finset ladder    by simp
+  static encoder       closed 44/47 (ladder 41, retrieved 3, marginal 3) in 252s
+retriever                  n   closed   ladder retrieved  marginal unknown
+--------------------------------------------------------------------------
+lexical idf (cosine)      47    42/47       41         1         1       0
+static encoder            47    44/47       41         3         3       0
+  lexical idf (cosine) by topic: {'finset': '2/2 closed (l2 r0)', 'function': '1/1 closed (l1 r0)', 'int': '4/4 closed (l4 r0)', 'list': '8/8 closed (l8 r0)', 'nat': '15/15 closed (l15 r0)', 'real': '7/12 closed (l6 r1)', 'set': '5/5 closed (l5 r0)'}
+  static encoder       by topic: {'finset': '2/2 closed (l2 r0)', 'function': '1/1 closed (l1 r0)', 'int': '4/4 closed (l4 r0)', 'list': '8/8 closed (l8 r0)', 'nat': '15/15 closed (l15 r0)', 'real': '9/12 closed (l6 r3)', 'set': '5/5 closed (l5 r0)'}
+  union closed (either retriever): 45/47
+  encoder-only closes: b42, b43, b44
+wrote runs/bench_close_v3.json
