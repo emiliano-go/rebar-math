@@ -80,6 +80,12 @@ skipped and why (`REBAR_SKIPPED`). The architecture of record is
 - **No Mathlib, no reals.** The complex tier needs a Mathlib checkout. Core
   Lean cannot state a limit, so a host without that project cannot run those
   five statements at all.
+- **No arithmetic comes out of the model, business arithmetic included.** Asked
+  `2 + 2 = ` it emits whitespace, and asked for the roi of a ledger it emits
+  whitespace too. A money question over a table is answered by
+  [`ledger/ask.py`](ledger/ask.py), which reads the words into one of six
+  written-down operations and computes in exact decimal: the catalogue
+  generalises across domains, the checker is what changes.
 - **The default numbers are the committed checkpoint.** `models/rebar8_v7.pt`
   is what every corpus number above was measured on. `training/train.py`
   trains it, and the one-pass Lean measurement is the only number taken from a
@@ -154,6 +160,52 @@ from, and the row that starts it is in dsh-rebar's
 `packages/bundle/web-app/cordis.patch.yml`. A machine without that checkout
 fails that row alone, not the harness.
 
+## Business arithmetic
+
+A money question is the same shape as a proof question with one part swapped:
+"what is the roi per client for november" has to become an operation on a table,
+where the operation comes from a catalogue and the values come from the file.
+[`ledger/ask.py`](ledger/ask.py) is that reader, and it sits in this repo on
+purpose: what generalises from "is n times one still n" to "what is the roi per
+client" is the rename, and the only thing that has to change is the checker,
+from a compile to exact decimal arithmetic.
+
+```sh
+python3 ledger/ask.py --table ledger/example.csv \
+    --ask "what is the roi per client for november"
+```
+
+```
+You asked: what is the roi per client for november
+
+I read that as roi over client, 2026-11-01 to 2026-11-30.
+
+roi = (gains - expenses) / expenses, profit over cost, so what every unit spent returns.
+A ratio of the sums, not the mean of the ratios.
+
+| group | numerator | denominator | roi |
+| --- | --- | --- | --- |
+| acme | 2,000.00 | 1,000.00 | 200.00% |
+| bolt | -300.00 | 900.00 | -33.33% |
+| cove | -300.00 | 400.00 | -75.00% |
+| all | 1,400.00 | 2,300.00 | 60.87% |
+
+6 row(s) in the window.
+```
+
+Six operations are in the catalogue - `roi`, `margin`, `profit`, `revenue`,
+`expenses` and `roas` - and every answer prints the formula and the columns it
+used, because a number whose definition is hidden is a number nobody can
+disagree with. `on ad spend` names the denominator, so the same question
+computes against `spend` instead of `expenses` and says which one it chose.
+
+Four rules hold it, the first three the same shape as the prover's: a word the
+catalogue cannot place is refused and named (`forecast` is not an operation); a
+ratio is the ratio of the sums, never the mean of the ratios; a window is
+inclusive at both ends and is echoed back; and money is exact decimal, so 0.10
+plus 0.20 is 0.30. Twenty-one gates, no toolchain, no model
+([`ledger/ask_test.py`](ledger/ask_test.py)).
+
 ## How it is built
 
 | | |
@@ -197,6 +249,7 @@ the module it tests.
 | `corpus/` | The problems in tiers, each gold re-checked by the oracle, [corpus/README.md](corpus/README.md) |
 | `prover/` | The oracle and the pipeline that feeds on it, [prover/README.md](prover/README.md) |
 | `research/` | The benches, and `results/` with the measurement record, [research/README.md](research/README.md) |
+| `ledger/` | A money question over a table, read as one of six operations, [ledger/README.md](ledger/README.md) |
 | `gates_test.py` | The branch wide suite: oracle, corpora, prompt shapes, LaTeX layer |
 | `docs/` | `ARCHITECTURE.md`, `MODEL.md`, `QUICKSTART.md`, `MEASUREMENTS.md` |
 | `vendor/` | The base repo, as the pinned submodule |

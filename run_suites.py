@@ -18,7 +18,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SUITE_DIRS = ["model", "corpus", "prover", "research", "training"]
+SUITE_DIRS = ["model", "corpus", "ledger", "prover", "research", "training"]
 ROOT_SUITES = ["gates_test.py"]
 
 # Suites that need an external toolchain, a checkpoint or many minutes: opt in.
