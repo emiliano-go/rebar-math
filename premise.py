@@ -42,6 +42,11 @@ SCOPE_RE = re.compile(
     r"(?:(?:protected|private|noncomputable|scoped|partial)[ \t]+)*"
     r"(?:theorem|lemma)[ \t]+([^\s:{(]+))", re.M)
 COMMENT_RE = re.compile(r"/-.*?-|--[^\n]*", re.S)
+# An equation-compiler body carries no ``:=``: its match arms follow the
+# conclusion on their own indented lines. Stopping only at ``:=`` swallowed
+# them, so ``pow_le_pow_left₀`` was indexed with its ``by simp`` arms in the
+# signature and ranked past 5000 for the goal it proves (measured).
+ARM_RE = re.compile(r"\n[ \t]*\|")
 
 # Identifiers alone are not enough: "0 <= x ^ 2" has one identifier and
 # four symbols, and the lemma that proves it is recognised by the shape.
@@ -98,6 +103,9 @@ def decls_in(text):
             i = rest.find(stop)
             if i >= 0:
                 cut = min(cut, i)
+        arm = ARM_RE.search(rest)
+        if arm:
+            cut = min(cut, arm.start())
         sig = re.sub(r"\s+", " ", rest[:cut]).strip()
         full = ".".join(stack + [name]) if stack else name
         # Precompute the token set: retrieve() otherwise re-tokenises every

@@ -184,6 +184,13 @@ def main():
         "@[simp, grind =] theorem attr_lemma : 1 = 1 := rfl\n")
     gate("extractor indexes attribute-prefixed declarations",
          any(r[0] == "attr_lemma" for r in rows), str([r[0] for r in rows]))
+    arms = premise.decls_in(
+        "theorem eq_body (a b : \u2115) : a + b = b + a\n"
+        "  | 0 => by simp\n"
+        "  | k + 1 => by simpa using eq_body a k\n")
+    gate("extractor stops at equation-compiler arms",
+         bool(arms) and "=>" not in arms[0][1],
+         repr(arms[0][1])[:60] if arms else "no rows")
     lo, hi = retrieval_bench.wilson(5, 10)
     gate("wilson interval brackets the point estimate",
          lo < 50.0 < hi, "%s-%s" % (lo, hi))

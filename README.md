@@ -472,6 +472,51 @@ surfaces (h11 and h10 both rank outside the top 200). So the ceiling here is
 **8/14 (57%)**: 6 at the ladder plus those 2, and the remaining six need a proof
 term built out of the local context - the model's job.
 
+### Four probes on the two closable goals (07/12/26)
+
+h10 and h11 are the only complex-bench goals a single application can close, and
+neither retriever surfaces their lemma. Four probes, each run rather than
+reasoned about:
+
+| probe | h10 `pow_le_pow_left₀` | h11 `tendsto_one_div_add_atTop_nhds_zero_nat` |
+|---|---|---|
+| a deeper candidate list (`--top 10`) | still open | still open |
+| query respelled in ASCII words | > 200 | > 200 |
+| spelling unified (`𝕜`→`ℝ`, `𝓝`→`nhds`, `Filter.` dropped) | > 3000 | **615 → 330** |
+| signature cleaned of its proof body | > 5000 | 619 → 615 |
+
+Depth is not the mechanism. Notation is not the mechanism. Two hypotheses that
+looked likely, and both died on contact.
+
+The cleaning probe did find a real defect on the way. A signature ended at
+`:=`, and an equation-compiler body has none, so `pow_le_pow_left₀` was indexed
+as
+
+    [PosMulMono M₀] [MulPosMono M₀] (ha : 0 ≤ a) (hab : a ≤ b) : ∀ n, a ^ n ≤ b ^ n
+      | 0 => by simp | 1 => by simpa using hab | n + 2 => by simpa only [pow_succ'] ...
+
+- a signature whose vector was mostly `by simp`. Ending it at the first match arm
+fixes that (12,752 of 239,004 signatures still carry a body, mostly `fun` terms
+inside types, which belong there). Re-embedding the cleaned index moved that
+rank by four places and changed nothing measured: closure stays 42/47 lexical,
+44/47 encoder, 45/47 union, the complex bench stays 6/14, union recall@5 stays
+19/47.
+
+The signatures were not what was wrong, and the two failures differ:
+
+- h11's signature is clean and says what the goal says, in another spelling -
+  `{𝕜 : Type*}` with four typeclass binders against a monomorphic goal over `ℝ`.
+  Unifying the spelling halves its rank, 615 → 330, which is still nowhere near
+  a top five that already holds the NNRat twin of the lemma.
+- h10's signature is schematic (`∀ n, a ^ n ≤ b ^ n`) where the goal is an
+  instance (`x ^ 3 ≤ y ^ 3`). No respelling touches it: the encoder is being
+  asked to see an instantiation, and a token-vector model cannot.
+
+So 8/14 is an oracle ceiling and not a reachable one - reaching either goal
+means ranking past 330 (h11) or 5000 (h10), and six forms over 330 names is 1,980
+compiles for one goal. What the remaining eight need is a writer, not a
+retriever.
+
 ## The inherited codegen harness
 
 `codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus
