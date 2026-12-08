@@ -1,0 +1,23 @@
+{
+  "arm": "search",
+  "which": "residue",
+  "n": 43,
+  "no_elab": 33,
+  "open_for_search": 10,
+  "closed": 4,
+  "verified": 4,
+  "self_reference": 4,
+  "real_closures": 0,
+  "closed_ladder_could_not": 0,
+  "cheaper_than_ladder": 0,
+  "same_cost": 4,
+  "costlier": 0,
+  "compiles": 60,
+  "compiles_mean": 1.4,
+  "seconds": 204.0,
+  "newly_closed": [],
+  "ladder_file": "/home/eclipse/Documents/GitHub/rebar-math/research/results/stepbench/ladder.json",
+  "depth": 4,
+  "nodes": 6,
+  "top": 5
+}
