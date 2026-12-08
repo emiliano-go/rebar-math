@@ -1103,3 +1103,30 @@ its residue is 93% statements that do not compile. The fix is the corpus that wa
 just built — a declaration replayed from Mathlib has a statement known to elaborate,
 because its own proof ran in it. So the residue for the next measurement comes from
 `proofsteps`, not from a scan that cuts declarations out of their files.
+
+### What the bench was actually proving
+
+The root probe of `Periodic.sub_eq'` elaborated, and the state it reported began
+`f : ℤ → β✝, c x : ℤ`. The declaration says `f : α → β`. Lean had bound the free
+names *itself*, to defaults, because `autoImplicit` fills in whatever it is not told
+— so the bench was grading a theorem nobody wrote: true, one line, and not the
+declaration it came from.
+
+That is the difference between its counter and a plain compile (10 open against 6),
+and the prelude now sets `autoImplicit false`, so a statement that needs the context
+it was cut from fails and is counted instead of being replaced by an easier one.
+
+Re-run of the control arm under the strict prelude, ladder included:
+
+| | rows | elaborate | closed | also closed by the ladder | new | compiles/decl |
+| --- | --- | --- | --- | --- | --- | --- |
+| before | 43 | 10 | 4 | 4 | 0 | 1.40 |
+| strict | 43 | 6 | 3 | 3 | 0 | 1.14 |
+
+The row that vanished is `insert_Ico_right_eq_Ico_add_one`: its fourth closure was a
+closure of the invented statement. So of the two closures this bench ever credited
+beyond the ladder, one was phantom and the others were the same four rows the ladder
+closes in two rungs.
+
+**The residue has six problems in it, three of which close.** The win condition cannot
+be evaluated here, and not because the search is weak: there is nothing to win.

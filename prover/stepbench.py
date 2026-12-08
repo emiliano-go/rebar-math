@@ -53,7 +53,14 @@ BENCH = os.path.join(HERE, os.pardir, "research", "results", "rungpick",
                      "results.jsonl")
 DEFAULT_OUT = os.path.join(HERE, os.pardir, "research", "results", "stepbench")
 #: The ladder's own budget, so a rung that needs heartbeats gets them here too.
-PRELUDE = "import Mathlib\nset_option maxHeartbeats 4000\n"
+#: ``autoImplicit`` is off because a declaration cut out of its section has free
+#: names that Lean will otherwise bind *itself*, to defaults: the probe of
+#: ``Periodic.sub_eq'`` elaborated with ``f : ℤ → β`` where the declaration means
+#: ``f : α → β``, so the bench was grading a different theorem and calling the
+#: statement fine. With the option off, a statement that needs its context fails
+#: and is counted instead of measured.
+PRELUDE = ("import Mathlib\nset_option maxHeartbeats 4000\n"
+           "set_option autoImplicit false\n")
 
 
 def load_rows(path):

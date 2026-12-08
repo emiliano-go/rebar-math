@@ -1,0 +1,43 @@
+{"name": "map_natCast_smul", "elaborated": true, "why": null, "seconds": 3.8072917461395264}
+{"name": "abs_le_one_iff", "elaborated": true, "why": null, "seconds": 2.687133550643921}
+{"name": "abs_sub_lt_of_lt_lt", "elaborated": true, "why": null, "seconds": 3.0350592136383057}
+{"name": "natAbs_abs", "elaborated": false, "why": "/tmp/tmpaisopulv.lean:3:24: error: Function expected at", "seconds": 2.60902738571167}
+{"name": "natAbs_sub_pos_iff", "elaborated": false, "why": "/tmp/tmpev6eq8o_.lean:3:30: error: Function expected at", "seconds": 2.475642442703247}
+{"name": "Ioc_sub_one_left_eq_Icc_of_not_isMin", "elaborated": false, "why": "/tmp/tmpkt4d0p93.lean:3:39: error: Function expected at", "seconds": 3.0566468238830566}
+{"name": "Ioo_sub_one_left_eq_Ico_of_not_isMin", "elaborated": false, "why": "/tmp/tmp96tfbjor.lean:3:39: error: Function expected at", "seconds": 2.534466505050659}
+{"name": "insert_Ico_left_eq_Ico_sub_one_of_not_isMin", "elaborated": false, "why": "/tmp/tmp9u1jlvfb.lean:3:59: error: Function expected at", "seconds": 2.63223934173584}
+{"name": "insert_Ico_right_eq_Ico_add_one", "elaborated": false, "why": "/tmp/tmp17olcqt3.lean:3:36: error: Function expected at", "seconds": 2.765700340270996}
+{"name": "insert_Ioc_sub_one_right_eq_Ioc", "elaborated": false, "why": "/tmp/tmpkc7r7m7x.lean:3:36: error: Function expected at", "seconds": 2.485290050506592}
+{"name": "toLinearMap_add", "elaborated": false, "why": "/tmp/tmpeyy534c1.lean:3:19: error(lean.synthInstanceFailed): failed to synthesize instance of type class", "seconds": 4.489048957824707}
+{"name": "C_0", "elaborated": false, "why": "/tmp/tmpuiomqt4q.lean:3:16: error: Function expected at", "seconds": 2.5076193809509277}
+{"name": "coe_coeffs_subset_iff", "elaborated": false, "why": "/tmp/tmpp7mcvuyp.lean:3:29: error(lean.unknownIdentifier): Unknown identifier `p.coeffs`", "seconds": 2.2297523021698}
+{"name": "erase_ne", "elaborated": false, "why": "/tmp/tmpfoacrfpe.lean:3:49: error: Function expected at", "seconds": 2.4863619804382324}
+{"name": "ext_iff", "elaborated": false, "why": "/tmp/tmplv3w9xd1.lean:3:18: error: protected declarations must be in a namespace", "seconds": 2.429333209991455}
+{"name": "support_erase", "elaborated": false, "why": "/tmp/tmpoga0qbav.lean:3:35: error: Function expected at", "seconds": 3.4446592330932617}
+{"name": "baseChangeEquiv_tmul", "elaborated": false, "why": "/tmp/tmpsr8kzyyk.lean:3:53: error: Function expected at", "seconds": 2.520934820175171}
+{"name": "conj_swap", "elaborated": false, "why": "/tmp/tmp1gh5ua_u.lean:3:55: error: expected token", "seconds": 2.280574321746826}
+{"name": "Antiperiodic.eq", "elaborated": false, "why": "/tmp/tmpf1kwesbu.lean:3:18: error: protected declarations must be in a namespace", "seconds": 2.2938554286956787}
+{"name": "Antiperiodic.sub", "elaborated": false, "why": "/tmp/tmpbz75bjmo.lean:3:51: error: Function expected at", "seconds": 2.388122081756592}
+{"name": "Periodic.add_antiperiod", "elaborated": false, "why": "/tmp/tmp3qonkb4e.lean:3:45: error: Function expected at", "seconds": 2.4017879962921143}
+{"name": "Periodic.sub_eq'", "elaborated": false, "why": "/tmp/tmp__gfsqdz.lean:3:45: error: Function expected at", "seconds": 2.3721892833709717}
+{"name": "coeff_erase_ne", "elaborated": false, "why": "/tmp/tmp9xkjlg52.lean:3:52: error(lean.unknownIdentifier): Unknown identifier `f.coeff`", "seconds": 4.775593996047974}
+{"name": "support_update", "elaborated": false, "why": "/tmp/tmp11m_06qw.lean:3:87: error(lean.unknownIdentifier): Unknown identifier `f.support.erase`", "seconds": 2.6425375938415527}
+{"name": "of_coeff_apply_coeff", "elaborated": false, "why": "/tmp/tmpkkayyl39.lean:3:23: error(lean.synthInstanceFailed): failed to synthesize instance of type class", "seconds": 2.3936398029327393}
+{"name": "Scheme.isoSpec_hom_naturality", "elaborated": false, "why": "/tmp/tmpc1ob0gj3.lean:3:83: error: expected token", "seconds": 2.2752108573913574}
+{"name": "Spec.germ_stalkMapIso_hom", "elaborated": false, "why": "/tmp/tmp70lfxse7.lean:3:49: error: expected token", "seconds": 10.361382484436035}
+{"name": "ideal_ext_iff", "elaborated": false, "why": "/tmp/tmpgg8owswx.lean:3:26: error: unexpected token '('; expected '}'", "seconds": 2.6276097297668457}
+{"name": "d_eq_unop_d", "elaborated": false, "why": "/tmp/tmphetn6mjv.lean:3:24: error: Function expected at", "seconds": 3.5457706451416016}
+{"name": "comp_H\u03c3_eq_zero", "elaborated": false, "why": "/tmp/tmpk_gvbr5a.lean:3:53: error: expected token", "seconds": 2.170393705368042}
+{"name": "h_eq", "elaborated": false, "why": "/tmp/tmpz6w002xs.lean:5:0: error: unexpected end of input; expected ')'", "seconds": 2.1880671977996826}
+{"name": "existsUnique_\u03b4_cast_simplex", "elaborated": false, "why": "/tmp/tmpyasdgd19.lean:3:50: error(lean.unknownIdentifier): Unknown identifier `X.\u03b4`", "seconds": 4.041446208953857}
+{"name": "superpolynomialDecay_mul_param_pow_iff", "elaborated": false, "why": "/tmp/tmpfwg1m4ef.lean:3:20: error: Function expected at", "seconds": 2.5126137733459473}
+{"name": "neg", "elaborated": false, "why": "/tmp/tmpqrai4c7o.lean:3:18: error: protected declarations must be in a namespace", "seconds": 2.8711295127868652}
+{"name": "pos_of_mem_ball", "elaborated": false, "why": "/tmp/tmplz1sizxa.lean:3:24: error: Function expected at", "seconds": 2.1553566455841064}
+{"name": "support_eq", "elaborated": false, "why": "/tmp/tmpldulcbxj.lean:3:53: error(lean.invalidField): Invalid field `rOut`: The environment does not contain `Function.rOut`, so it is not possible to project t", "seconds": 2.4951224327087402}
+{"name": "HasDerivAt.le_of_lipschitz", "elaborated": false, "why": "/tmp/tmpc5lletwt.lean:3:50: error(lean.synthInstanceFailed): failed to synthesize instance of type class", "seconds": 2.5110349655151367}
+{"name": "norm_deriv_le_of_lipschitzOn", "elaborated": false, "why": "/tmp/tmpub172j5u.lean:3:68: error(lean.synthInstanceFailed): failed to synthesize instance of type class", "seconds": 2.513855457305908}
+{"name": "lieBracket_add_left", "elaborated": false, "why": "/tmp/tmprqs4nk62.lean:3:18: error(lean.synthInstanceFailed): failed to synthesize instance of type class", "seconds": 2.424957752227783}
+{"name": "log_four_eq", "elaborated": false, "why": "/tmp/tmpmc_jmhol.lean:3:16: error: Function expected at", "seconds": 2.4128763675689697}
+{"name": "log_ten_eq", "elaborated": false, "why": "/tmp/tmpd_bv9sfz.lean:3:16: error: Function expected at", "seconds": 2.5050132274627686}
+{"name": "cuspFunction_zero", "elaborated": false, "why": "/tmp/tmpomno8io2.lean:3:16: error: Function expected at", "seconds": 2.3838202953338623}
+{"name": "norm_qParam_lt_one", "elaborated": false, "why": "/tmp/tmp9z_5_i7k.lean:3:45: error: Function expected at", "seconds": 2.440361976623535}
