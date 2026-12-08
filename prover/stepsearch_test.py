@@ -120,8 +120,16 @@ def main():
          "rw [Finset.sum_range_succ, h1]; ring" in named)
     gate("induction is offered for the variable under the sum",
          "induction h0" in named)
-    gate("candidates are capped and unique",
-         len(named) == len(set(named)) and len(named) <= ss.MAX_CANDIDATES)
+    gate("candidates are unique",
+         len(named) == len(set(named)))
+    # The cap belongs to the search, not to the generator: a ranker is only
+    # worth wiring if it chooses which candidates survive, and it cannot choose
+    # among steps the generator already threw away. This gate pins the tail of
+    # the list in place, which is exactly what an early cut used to remove.
+    wide = ss.candidates(STATE_NAMED, names=["n1", "n2", "n3", "n4", "n5"])
+    gate("the generator does not truncate what a ranker must choose from",
+         len(wide) > ss.MAX_CANDIDATES and "exact n5" in wide,
+         "%d candidates" % len(wide))
 
     gate("a focused goal needs no rotation",
          ss.path_of({"path": ("induction n",), "idx": 0}, "simp")

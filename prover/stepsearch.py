@@ -117,7 +117,11 @@ def candidates(state, names=(), ladder=None):
         if step not in seen:
             seen.add(step)
             unique.append(step)
-    return unique[:MAX_CANDIDATES]
+    # Not capped here. Which candidates survive is the one decision a ranker can
+    # actually make: an earlier version cut the list first, so a model could only
+    # reorder what the heuristic had already kept and never promote a step it
+    # liked. The cap belongs to the caller, after the ranking.
+    return unique
 
 
 def path_of(node, step):
@@ -131,12 +135,21 @@ def path_of(node, step):
 
 
 def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
-           project=None, rank=None, prelude=PRELUDE):
-    """Breadth-first over states until every goal is closed or the budget ends."""
+           project=None, rank=None, prelude=PRELUDE, ns=(),
+           max_nodes=MAX_NODES):
+    """Breadth-first over states until every goal is closed or the budget ends.
+
+    ``rank(state, steps)`` returns one score per candidate, higher meaning more
+    promising. It reorders the candidates and, more to the point, it sets each
+    child's priority: every candidate goes into the same compile, so a wrong
+    order within a node costs nothing, while a wrong *choice of node* spends an
+    expansion on a dead branch. That is the budget the scores are for.
+    """
     project = project if project is not None else leancheck.default_project()
     t0 = time.time()
     root = steprun.run_steps(
-        [{"tag": "root", "statement": statement, "path": [], "step": "skip"}],
+        [{"tag": "root", "statement": statement, "path": [], "step": "skip",
+          "ns": ns}],
         project=project, timeout=timeout, prelude=prelude)
     compiles, cases_run = 1, 1
     root_case = root["cases"][0]
@@ -154,13 +167,20 @@ def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
         batch, plan = [], []
         for k, node in enumerate(nodes):
             steps = candidates(node["state"], names)
-            if rank is not None:
-                steps = rank(node["state"], steps)
+            scores = rank(node["state"], steps) if rank is not None else None
+            if scores is not None:
+                order = sorted(range(len(steps)), key=lambda i: -scores[i])
+                steps = [steps[i] for i in order]
+                scores = [scores[i] for i in order]
+            steps, scores = steps[:MAX_CANDIDATES], (
+                scores[:MAX_CANDIDATES] if scores is not None else None)
             for j, step in enumerate(steps):
                 tag = "d%dn%dj%d" % (depth, k, j)
                 batch.append({"tag": tag, "statement": statement,
-                              "path": path_of(node, step)[:-1], "step": step})
-                plan.append((tag, node, step))
+                              "path": path_of(node, step)[:-1], "step": step,
+                              "ns": ns})
+                plan.append((tag, node, step,
+                             scores[j] if scores is not None else 0.0))
         res = steprun.run_steps(batch, project=project, timeout=timeout,
                                 prelude=prelude)
         compiles += 1
@@ -171,7 +191,7 @@ def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
         # revisiting a state already reached by a longer prefix: a global seen
         # set forbids precisely the interleaving that finishes a two-case proof.
         nxt, seen = [], set()
-        for tag, node, step in plan:
+        for tag, node, step, prio in plan:
             row = rows[tag]
             path = path_of(node, step)
             if row["closed"]:
@@ -200,11 +220,15 @@ def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
                     continue
                 seen.add(key)
                 nxt.append({"path": tuple(path), "idx": i, "state": goal,
-                            "goals": len(row["goals"]),
+                            "goals": len(row["goals"]), "priority": prio,
                             "score": (len(row["goals"]), 0 if structural else 1,
                                       len(path))})
-        nxt.sort(key=lambda n: n["score"])
-        nodes = nxt[:MAX_NODES]
+        # Child priority first: a state reached by the step the model liked is
+        # worth expanding before one reached by a step it did not. Where no
+        # ranker spoke, every priority is 0.0 and the heuristic decides, which
+        # is the control arm of the comparison this exists to make.
+        nxt.sort(key=lambda n: (-n["priority"], n["score"]))
+        nodes = nxt[:max_nodes]
         trace.append({"depth": depth, "expanded": len(nxt),
                       "kept": len(nodes),
                       "nodes": [{"idx": n["idx"], "path": list(n["path"]),
@@ -215,13 +239,16 @@ def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
             "trace": trace, "seconds": round(time.time() - t0, 1)}
 
 
-def verify(statement, steps, project=None, timeout=280):
+def verify(statement, steps, project=None, timeout=280, prelude=PRELUDE,
+           ns=()):
     """Compile the found path as a real proof, which is the only proof."""
     body = []
     for step in steps:
         body.extend("  " + line for line in step.splitlines())
-    src = (PRELUDE + steprun.bare_statement(statement) + " := by\n"
-           + "\n".join(body) + "\n")
+    head = "".join("namespace %s\n" % name for name in ns)
+    tail = "".join("end %s\n" % name for name in reversed(ns))
+    src = (prelude + head + steprun.bare_statement(statement) + " := by\n"
+           + "\n".join(body) + "\n" + tail)
     res = leancheck.compile_lean(
         src, project=project if project is not None
         else leancheck.default_project(), timeout=timeout)

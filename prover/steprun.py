@@ -51,7 +51,10 @@ elab "STEPLOG" tag:str "[" t:Lean.Parser.Tactic.tacticSeq "]" : tactic => do
       logInfo m!"STATELOG {tag} {m} ENDSTATELOG"
 """
 
-NAME_RE = re.compile(r"^theorem\s+[A-Za-z_][A-Za-z0-9_'.]*", re.M)
+# A declaration is renamed whichever keyword introduces it. A ``lemma`` left
+# under its Mathlib name collides with the one the import already defines, and
+# the collision reads as a failed step.
+NAME_RE = re.compile(r"^(?:theorem|lemma)\s+[A-Za-z_][A-Za-z0-9_'.]*", re.M)
 # Lean writes two shapes: ``path:1:2: error: msg`` and
 # ``path:1:2: error(code): msg``. The second was being dropped, which made a
 # failed step read as a step that merely left goals open - the exact way a
@@ -92,11 +95,12 @@ def bare_statement(statement):
 def build_file(cases, prelude=DEFAULT_PRELUDE):
     """One Lean file holding every case, and the line span of each.
 
-    A case is ``{"tag", "statement", "path", "step"}``: the statement to prove,
-    the tactics already applied, and the one step under test. The span is
-    returned so a diagnostic can be mapped back to the case that caused it.
+    A case is ``{"tag", "statement", "path", "step", "ns"}``: the statement to
+    prove, the tactics already applied, the one step under test, and the
+    namespaces the declaration was written in. The span is returned so a
+    diagnostic can be mapped back to the case that caused it.
     """
-    lines = [prelude.rstrip()]
+    lines = prelude.rstrip().splitlines()
     lines.extend(STEP_MACRO.strip().splitlines())
     lines.append("")
     spans = {}
@@ -106,11 +110,17 @@ def build_file(cases, prelude=DEFAULT_PRELUDE):
                            bare_statement(case["statement"]))
         decl_lines = decl.splitlines()
         decl_lines[-1] += " := by"
+        namespaces = list(case.get("ns") or ())
         start = len(lines) + 1
+        lines.extend("namespace %s" % name for name in namespaces)
         lines.extend(decl_lines)
         for step in case.get("path") or []:
             lines.append("  " + step)
         lines.append('  STEPLOG "%s" [%s]' % (case["tag"], case["step"]))
+        # A statement lifted from a Mathlib file only elaborates inside the
+        # namespaces it was written in, and each case opens its own so one
+        # case's names cannot leak into the next one's ``simp``.
+        lines.extend("end %s" % name for name in reversed(namespaces))
         spans[case["tag"]] = (start, len(lines))
     return "\n".join(lines) + "\n", spans, macro_end
 
