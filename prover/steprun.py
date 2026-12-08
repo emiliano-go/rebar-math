@@ -55,6 +55,21 @@ elab "STEPLOG" tag:str "[" t:Lean.Parser.Tactic.tacticSeq "]" : tactic => do
 # under its Mathlib name collides with the one the import already defines, and
 # the collision reads as a failed step.
 NAME_RE = re.compile(r"^(?:theorem|lemma)\s+[A-Za-z_][A-Za-z0-9_'.]*", re.M)
+# A declaration from Mathlib may carry attributes and modifiers, and both matter
+# here: the rename has to reach past them, and a copy that kept ``@[simp]``
+# would change the environment the next probe compiles in.
+RENAME_RE = re.compile(
+    r"^(?P<attrs>(?:@\[[^\n]*\][ \t]*)*)"
+    r"(?P<mods>(?:(?:private|protected|noncomputable|partial|unsafe)[ \t]+)*)"
+    r"(?P<kw>theorem|lemma)[ \t]+[A-Za-z_][A-Za-z0-9_'.]*", re.M)
+
+
+def rename(statement, name):
+    """The declaration under a fresh name, with its attributes taken off."""
+    def sub(m):
+        return "%s%s %s" % (m.group("mods"), m.group("kw"), name)
+    out, n = RENAME_RE.subn(sub, statement, count=1)
+    return out if n else statement
 # Lean writes two shapes: ``path:1:2: error: msg`` and
 # ``path:1:2: error(code): msg``. The second was being dropped, which made a
 # failed step read as a step that merely left goals open - the exact way a
@@ -106,8 +121,8 @@ def build_file(cases, prelude=DEFAULT_PRELUDE):
     spans = {}
     macro_end = len(lines)
     for case in cases:
-        decl = NAME_RE.sub("theorem probe_" + case["tag"],
-                           bare_statement(case["statement"]))
+        decl = rename(bare_statement(case["statement"]),
+                      "probe_" + case["tag"])
         decl_lines = decl.splitlines()
         decl_lines[-1] += " := by"
         namespaces = list(case.get("ns") or ())

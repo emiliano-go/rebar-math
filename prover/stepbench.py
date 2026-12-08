@@ -147,9 +147,8 @@ def compile_decls(items, proof_of, project, timeout=900, prelude=PRELUDE):
         namespaces = list(item.get("ns") or ())
         start = len(lines) + 1
         lines.extend("namespace %s" % name for name in namespaces)
-        decl = steprun.NAME_RE.sub(
-            "theorem check_%d" % k,
-            steprun.bare_statement(statement_of(item)))
+        decl = steprun.rename(steprun.bare_statement(statement_of(item)),
+                              "check_%d" % k)
         decl_lines = decl.splitlines()
         decl_lines[-1] += " := by " + proof_of(k, item)
         lines.extend(decl_lines)
@@ -221,15 +220,23 @@ def ladder_costs(items, project, timeout=900, order=None):
     return {"cost": cost, "seconds": seconds, "order": order}
 
 
-def arm_ranker(arm):
+def arm_ranker(arm, ckpt=None):
+    """The ranker an arm uses, or None for the unranked control.
+
+    ``model`` without a checkpoint is the zero-shot baseline: the rung model
+    asked a question it was never trained for. ``model --ckpt`` is the step
+    model, and the two are separate arms on purpose - a trained ranker and an
+    untrained one answer different questions.
+    """
     if arm == "model":
         import steprank
-        return steprank.step_ranker()
+        return steprank.step_ranker(ckpt)
     return None
 
 
-def run(items, arm, depth, nodes, timeout, top, project, progress=True):
-    rank = arm_ranker(arm)
+def run(items, arm, depth, nodes, timeout, top, project, progress=True,
+        ckpt=None):
+    rank = arm_ranker(arm, ckpt)
     data = premise.load() if top > 0 else None
     rows = []
     t_all = time.time()
@@ -319,6 +326,8 @@ def main():
     ap.add_argument("--which", default="residue",
                     choices=("residue", "open", "all"))
     ap.add_argument("--arm", default="search", choices=("search", "model"))
+    ap.add_argument("--ckpt", default=None,
+                    help="a trained step checkpoint for the model arm")
     ap.add_argument("--limit", type=int, default=0, help="0 means all of them")
     ap.add_argument("--depth", type=int, default=stepsearch.MAX_DEPTH)
     ap.add_argument("--nodes", type=int, default=stepsearch.MAX_NODES)
@@ -386,9 +395,10 @@ def main():
           flush=True)
 
     rows, seconds = run(items, a.arm, a.depth, a.nodes, a.timeout, a.top,
-                        project)
+                        project, ckpt=a.ckpt)
     summary = summarise(rows, a.arm, a.which, seconds)
     summary["ladder_file"] = a.ladder_file
+    summary["ckpt"] = a.ckpt
     summary["depth"], summary["nodes"], summary["top"] = a.depth, a.nodes, a.top
     name = "%s-%s.jsonl" % (a.which, a.arm)
     with open(os.path.join(a.out, name), "w", encoding="utf-8") as fh:

@@ -114,8 +114,9 @@ def main():
     prompt = sk.prompt_of(state, window=48)
     flat = " ".join(state.split())
     gate("the prompt is cut from the front, keeping the goal",
-         prompt.startswith(b"GOAL ") and flat[-30:].encode() in prompt
-         and prompt.endswith(b"\nSTEP "))
+         prompt.startswith(b"STATE ") and flat[-30:].encode() in prompt
+         and prompt.endswith(b"\nSTEP "),
+         prompt[:40])
     gate("a state reaches the model on one line",
          b"\n" in prompt and prompt.count(b"\n") == 1)
 

@@ -250,8 +250,7 @@ def verify(statement, steps, project=None, timeout=280, prelude=PRELUDE,
     # Renamed, exactly as the probe renames it. A bench declaration is usually a
     # Mathlib lemma restated; compiling it under its own name collides with the
     # import and the failure reads as a bad proof rather than a bad harness.
-    decl = steprun.NAME_RE.sub("theorem claim_verified",
-                               steprun.bare_statement(statement))
+    decl = steprun.rename(steprun.bare_statement(statement), "claim_verified")
     src = (prelude + head + decl + " := by\n"
            + "\n".join(body) + "\n" + tail)
     res = leancheck.compile_lean(

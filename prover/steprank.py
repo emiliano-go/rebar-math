@@ -22,13 +22,17 @@ only one of them is honest about what it learned:
            it - which is exactly what the bench has to be told before it is
            allowed to believe a win.
 
-Only ``step`` is built here, for the reason above: the trained head cannot rank
-steps because it does not look at the state, and pretending otherwise would put
-a constant inside a number.
+Only one ranker is built, and two checkpoints drive it. With no checkpoint it is
+the branch's rung model used as a plain byte language model, which is the
+zero-shot baseline. With ``--ckpt`` from ``training/train_steps.py`` it is a
+model trained on exactly this question. The bench reports the two arms apart,
+because a ranker that was never asked the question is not evidence about it.
 
-The prompt is cut to the model's attention from the *front*. A state is a list
-of hypotheses and then the thing to prove, and a step answers the thing to
-prove, so dropping the first hypotheses keeps the question in view.
+The prompt is the one the corpus is written in: ``STATE <state>``, a newline,
+``STEP ``, and then the step text. It is cut to the model's attention from the
+*front* - a state is a list of hypotheses and then the thing to prove, and a
+step answers the thing to prove, so dropping the first hypotheses keeps the
+question in view.
 
 Usage:
     python steprank.py        # the state a step is asked about, scored
@@ -54,9 +58,9 @@ WINDOW = 112
 
 
 def prompt_of(state, window=WINDOW):
-    """The prompt for one state, cut from the front to the model's window."""
+    """The prompt for one state, in the format the step corpus is written in."""
     flat = " ".join(state.split())
-    return ("GOAL %s\nSTEP " % flat[-window:]).encode("utf-8")
+    return ("STATE %s\nSTEP " % flat[-window:]).encode("utf-8")
 
 
 def score_text(model, prompt, text, dev=None):
@@ -90,8 +94,13 @@ def step_ranker(ckpt=None, window=WINDOW):
 
 
 def main():
+    import argparse
+
     import steprun
 
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ckpt", default=None, help="a trained step checkpoint")
+    a = ap.parse_args()
     state = ("case succ\nn\u271d : \u2115\n"
              "a\u271d : \u2211 k \u2208 Finset.range n\u271d, (2 * k + 1) "
              "= n\u271d ^ 2\n"
@@ -99,7 +108,7 @@ def main():
              "(2 * k + 1) = (n\u271d + 1) ^ 2")
     steps = ["simp", "ring", "induction n", "rename_i h0 h1",
              "rw [Finset.sum_range_succ, h1]; ring", "grind"]
-    rank = step_ranker()
+    rank = step_ranker(a.ckpt)
     scores = rank(state, steps)
     for score, step in sorted(zip(scores, steps), reverse=True):
         print("%7.3f  %s" % (score, step))
