@@ -25,6 +25,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import json
+import tempfile
+
 import stepbench as sb  # noqa: E402
 import steprank as sk  # noqa: E402
 
@@ -115,6 +118,39 @@ def main():
          and prompt.endswith(b"\nSTEP "))
     gate("a state reaches the model on one line",
          b"\n" in prompt and prompt.count(b"\n") == 1)
+
+    gate("a missing instance is a statement defect",
+         sb.statement_level("failed to synthesize instance of type class"))
+    gate("an unfinished proof is not a statement defect",
+         not sb.statement_level("unsolved goals"))
+    gate("an unknown name is a statement defect",
+         sb.statement_level("unknown identifier `M`"))
+
+    # "The residue" is everything the first rung leaves: the ones a later rung
+    # got and the ones no rung got. That is the artifact's own definition, and
+    # the reason it is not just "cost >= 2" matters - a declaration no rung
+    # closes is the hardest stratum there is, not an absent one.
+    gate("the residue is everything the first rung leaves",
+         [r["name"] for r in sb.stratum(
+             [row(name="a", ladder_cost=3), row(name="b", ladder_cost=1),
+              row(name="c")], "residue")] == ["a", "c"])
+    gate("the open stratum is the part no rung closed",
+         [r["name"] for r in sb.stratum(
+             [row(name="a", ladder_cost=3), row(name="c")], "open")] == ["c"])
+
+    edit = {"cost": {"1": 3}, "no_elab_names": ["broken_one"]}
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "ladder.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(edit, fh)
+        kept = sb.apply_ladder(path, [row(i=1, name="p", ladder_cost=1),
+                                      row(i=2, name="broken_one"),
+                                      row(i=3, name="q", ladder_cost=None)])
+    gate("a declaration that never elaborated is dropped from the bench",
+         [r["name"] for r in kept] == ["p", "q"])
+    gate("the re-measured cost replaces the artifact's",
+         kept[0]["ladder_cost"] == 3 and kept[0]["artifact_cost"] == 1
+         and kept[1]["ladder_cost"] is None)
 
     print("STEPBENCH-DONE %d/%d" % (TOTAL[0] - len(FAILS), TOTAL[0]))
     return 0 if not FAILS else 1
