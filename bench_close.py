@@ -65,6 +65,18 @@ def forms():
     return tuple(tpl for _label, tpl in STAGE2_RUNGS)
 
 
+def search_forms(goal):
+    """The search stage's inventory: name-free rungs plus enumerated hints.
+
+    Imported from ``hybrid`` for the same reason ``forms`` is: the bench and
+    the pipeline have to measure the same thing. These attempts do not need a
+    retrieved name - Lean chooses the term - so they also close goals where
+    the retriever ranked the gold lemma out of reach.
+    """
+    from hybrid import search_rungs
+    return tuple(script for _label, script in search_rungs(goal))
+
+
 def parse(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", choices=["lexical", "embed", "both"],
@@ -132,6 +144,7 @@ def close_item(goal, control, names, project, timeout=900):
     """Compile every attempt for one item; say which stage closed it."""
     plan = [("ladder", rung) for rung in ladder(goal)]
     plan += [("retrieved", form % name) for name in names for form in forms()]
+    plan += [("search", cand) for cand in search_forms(goal)]
     src, marks = build(goal, control, plan)
     try:
         res = _lean(src, project, timeout)
@@ -174,14 +187,14 @@ def summarise(name, rows):
     known = [r for r in rows if r["ok"] is not None]
     closed = [r for r in known if r["ok"]]
     by_stage = {s: sum(1 for r in closed if r["stage"] == s)
-                for s in ("ladder", "retrieved")}
+                for s in ("ladder", "retrieved", "search")}
     ladder_closed = {r["id"] for r in closed if r["stage"] == "ladder"}
     marginal = [r for r in closed
                 if r["stage"] == "retrieved" and r["id"] not in ladder_closed]
     topics = {}
     for r in rows:
         t = topics.setdefault(r["topic"], {"n": 0, "ladder": 0, "retrieved": 0,
-                                           "unknown": 0})
+                                           "search": 0, "unknown": 0})
         t["n"] += 1
         if r["ok"] is None:
             t["unknown"] += 1
@@ -190,6 +203,7 @@ def summarise(name, rows):
     return {"name": name, "n": n, "known": len(known),
             "unknown": n - len(known), "closed": len(closed),
             "ladder": by_stage["ladder"], "retrieved": by_stage["retrieved"],
+            "search": by_stage["search"],
             "retrieved_marginal": len(marginal),
             "topics": {k: v for k, v in sorted(topics.items())},
             "seconds": round(sum(r["seconds"] for r in rows), 1),
@@ -254,10 +268,11 @@ def main(argv=None):
         summary = summarise(name, rows)
         summary["bench"] = args.bench
         results.append(summary)
-        print("  %-20s closed %d/%d (ladder %d, retrieved %d, marginal %d) "
-              "in %.0fs" % (name, summary["closed"], summary["n"],
-                            summary["ladder"], summary["retrieved"],
-                            summary["retrieved_marginal"],
+        print("  %-20s closed %d/%d (ladder %d, retrieved %d, marginal %d, "
+              "search %d) in %.0fs" % (name, summary["closed"], summary["n"],
+                                       summary["ladder"], summary["retrieved"],
+                                       summary["retrieved_marginal"],
+                                       summary["search"],
                             time.time() - t0), flush=True)
 
     head = "%-24s %3s %8s %8s %8s %9s %7s" % (
@@ -272,8 +287,9 @@ def main(argv=None):
     for r in results:
         print("  %-20s by topic: %s" % (
             r["name"],
-            {k: "%d/%d closed (l%d r%d)" % (v["ladder"] + v["retrieved"],
-                                            v["n"], v["ladder"], v["retrieved"])
+            {k: "%d/%d closed (l%d r%d s%d)"
+                % (v["ladder"] + v["retrieved"] + v["search"], v["n"],
+                   v["ladder"], v["retrieved"], v["search"])
              for k, v in r["topics"].items()}))
 
     if len(results) == 2:

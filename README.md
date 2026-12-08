@@ -592,6 +592,48 @@ search rung placed *last* (2–12 s, paid only by goals the cheap rungs fail),
 hint enumeration for `nlinarith`, and one continuity-to-`Tendsto` macro. None of
 it needs the model.
 
+### The search stage, measured (07/12/26)
+
+The probe became a stage. `hybrid.stage3` runs only after the ladder and every
+retrieved-name template have failed, cheapest rung first:
+
+    gcongr, bound, apply?, exact?, then nlinarith with an enumerated hint
+
+The hint grammar is built from the goal's own real variables - `sq_nonneg v`,
+`sq_nonneg (v ± 1)` - because `nlinarith` can check a hint but cannot invent
+one. `bench_close` runs the same inventory through `hybrid.search_rungs`, so
+the bench and the pipeline cannot drift.
+
+The hard bench, stage by stage:
+
+| stage | goals | n |
+|---|---|---|
+| ladder | h05 `rfl`, h06 `decide`, h07 `simp`, h08 witness, h12 `simp`, h14 `rfl` | 6 |
+| search | h03 `apply?`, h04 `apply?`, h09 `nlinarith [sq_nonneg (x + 1)]`, h10 `gcongr`, h13 `apply?` | 5 |
+| open | h01, h02, h11 | 3 |
+
+**6/14 → 11/14** for 292.9 s against 64.4 s - the search stage is paid only by
+the goals the cheap stages fail, at 2-12 s each. The five it adds are the five
+this branch had written off as needing a proof script: the chain rule, the
+polynomial derivative, the inequality that needed a squared hint, the monomial
+power inequality, and the seven-ply induction sum. `retrieved` is still 0, so
+the conclusion is unchanged and now sharper: a name chosen by embedding
+similarity closes nothing here, and Lean's own search closes five - because it
+unifies against the goal instead of comparing 512 numbers.
+
+The 47-pair bench moves the same way: 44/47 to **47/47**, the three it adds
+(b34, b36, b41) all closed by `apply?`, at 586.5 s against 301.9 s. The search
+stage does not only rescue hard goals - it closes the three items the encoder's
+top five never contained.
+
+What stays open is the honest remainder. h01 and h02 are `Tendsto` goals where
+`continuity` delegates to `aesop` with no real-limit rules registered, and
+their gold is two plies (`have h : Continuous f := by continuity` then
+`simpa using h.tendsto a`). h11 needs its lemma by name and `exact?` does not
+reach it inside 200,000 heartbeats. Both need a different lever - a two-ply
+macro, and a goal printed in the library's own spelling - not a better
+retriever.
+
 ## The inherited codegen harness
 
 `codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus

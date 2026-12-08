@@ -187,6 +187,13 @@ def main():
     gate("hard bench is verified and complete",
          len(hard) == 14 and all(i.get("gold") for i in hard),
          str(len(hard)))
+    probe_goal = "(x : \u211d) : 0 \u2264 x ^ 2 + 2 * x + 1"
+    search = [label for label, _script in hybrid.search_rungs(probe_goal)]
+    gate("the search stage offers the rungs that need no retrieved name",
+         all(l in search for l in ("gcongr", "bound", "apply?", "exact?")),
+         str(search))
+    gate("the search stage enumerates the hint that closes that inequality",
+         "nlinarith [sq_nonneg (x + 1)]" in search, str(search))
     seen = set()
     for it in mathdata.ITEMS + mathbook.LEAN_ITEMS + mathcomplex.items() + hard:
         seen |= set("%s%s%s" % (it.get("prelude", ""), it["statement"],

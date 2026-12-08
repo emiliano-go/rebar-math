@@ -30,6 +30,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 import time
 
@@ -68,6 +69,45 @@ STAGE2_RUNGS = [
     ("rw [L]", "by rw [%s]"),
 ]
 
+# Name-free rungs. Every rung above is a template for a name the retriever
+# chose; these choose the name themselves, by unifying candidate conclusions
+# against the goal. Ordered cheapest first: two seconds for a congruence or a
+# bound, eight to twelve for a library search, which is why they come last.
+SEARCH_RUNGS = [
+    ("gcongr", "by gcongr"),
+    ("bound", "by bound"),
+    ("apply?", "by apply?"),
+    ("exact?", "by exact?"),
+]
+
+REAL_VAR_RE = re.compile(r"\((\w+)\s*:\s*\u211d\)")
+
+
+def hint_terms(goal, span=1):
+    """Candidate ``nlinarith`` hints built from the goal's real variables.
+
+    ``0 \u2264 x ^ 2 + 2 * x + 1`` is one tactic away, but ``nlinarith`` cannot
+    guess the square that closes it: ``nlinarith [sq_nonneg (x + 1)]`` does, in
+    two seconds, and ``nlinarith`` alone does not. The grammar is deliberately
+    small - a variable or a variable shifted by a small integer, squared -
+    because every candidate is a compile.
+    """
+    out = []
+    for var in REAL_VAR_RE.findall(goal):
+        out.append("sq_nonneg %s" % var)
+        for k in range(1, span + 1):
+            out.append("sq_nonneg (%s + %d)" % (var, k))
+            out.append("sq_nonneg (%s - %d)" % (var, k))
+    return out
+
+
+def search_rungs(goal):
+    """The search inventory for one goal: name-free tactics, then hints."""
+    out = list(SEARCH_RUNGS)
+    for hint in hint_terms(goal):
+        out.append(("nlinarith [%s]" % hint, "by nlinarith [%s]" % hint))
+    return out
+
 
 def stage2(item, names, project, timeout):
     """Substitute each name into each rung; first close wins."""
@@ -90,12 +130,41 @@ def stage2(item, names, project, timeout):
             "seconds": round(time.time() - t0, 1), "proof": None}
 
 
+def stage3(item, project, timeout):
+    """The search stage: no retrieved name, Lean picks the term.
+
+    Everything above this assumed the retriever had chosen the lemma, then
+    asked a text template to fit it. These four rungs do the choosing with
+    unification over the environment, which is the one thing an embedding
+    cannot do - measured, one goal at a time, on the eight hard bench goals
+    the cheap stages leave open: ``apply?`` proves the chain rule and the
+    polynomial derivative in eight seconds and a seven-ply induction sum in
+    twelve, ``gcongr`` and ``bound`` prove an inequality in two. The hint
+    rungs are the same idea one level down: ``nlinarith`` cannot guess the
+    square it needs, so the goal's own variables are squared and enumerated.
+    """
+    log = []
+    t0 = time.time()
+    for label, script in search_rungs(item["statement"]):
+        src = mathdata.candidate_source(item, script)
+        res = leancheck.compile_lean(src, project=project, timeout=timeout)
+        log.append({"rung": label, "ok": res["ok"],
+                    "errors": res["errors"][:2],
+                    "seconds": round(res["seconds"], 2)})
+        if res["ok"]:
+            return {"solved": True, "rung": label, "tried": len(log),
+                    "log": log, "seconds": round(time.time() - t0, 1),
+                    "proof": script}
+    return {"solved": False, "rung": None, "tried": len(log), "log": log,
+            "seconds": round(time.time() - t0, 1), "proof": None}
+
+
 def run_item(item, data, args):
     st1 = tactics.solve(item, args.project, args.timeout)
     row = {"id": item["id"], "title": item["title"], "stage1": st1,
            "solved": st1["solved"], "stage": "ladder" if st1["solved"] else None,
            "retrieved": None, "recall": None, "cells": {},
-           "stage2": None, "flag": None}
+           "stage2": None, "stage3": None, "flag": None}
     if st1["solved"]:
         return row
 
@@ -120,6 +189,12 @@ def run_item(item, data, args):
             if label == "oracle":
                 row["flag"] = "retrieval missed the gold lemma"
             return row
+    # Nothing a retrieved name could do closed it; let Lean choose the name.
+    res = stage3(item, args.project, args.timeout)
+    row["stage3"] = res
+    if res["solved"]:
+        row.update({"solved": True, "stage": "search"})
+        return row
     row["stage2"] = None
     row["flag"] = ("templates could not express the gold application"
                    if gold else None)
@@ -127,12 +202,15 @@ def run_item(item, data, args):
 
 
 def summarize(rows, args):
-    by = {"ladder": [], "premise": [], "premise_oracle": [], "open": []}
+    by = {"ladder": [], "premise": [], "premise_oracle": [], "search": [],
+          "open": []}
     for r in rows.values():
         by[r["stage"] if r["solved"] else "open"].append(r["id"])
     compiles = sum(r["stage1"]["tried"] for r in rows.values())
     compiles += sum(c["tried"] for r in rows.values()
                     for c in r["cells"].values())
+    compiles += sum(r["stage3"]["tried"] for r in rows.values()
+                    if r["stage3"])
     recalls = [r for r in rows.values() if r["recall"] is not None]
     return {
         "items": len(rows),
@@ -140,19 +218,23 @@ def summarize(rows, args):
         "ladder_closed": len(by["ladder"]),
         "retrieved_closed": len(by["premise"]),
         "oracle_closed": len(by["premise_oracle"]),
+        "search_closed": len(by["search"]),
         "open": by["open"],
         "top_k": args.top,
         "compiles": compiles,
         "seconds": round(sum(r["stage1"]["seconds"] for r in rows.values())
                          + sum(c["seconds"] for r in rows.values()
-                               for c in r["cells"].values()), 1),
+                               for c in r["cells"].values())
+                         + sum(r["stage3"]["seconds"] for r in rows.values()
+                               if r["stage3"]), 1),
         "recall_hits": sum(1 for r in recalls if r["recall"]),
         "recall_n": len(recalls),
         "premises": args.premises,
         "retrieval_missed_but_oracle_closed": [
             r["id"] for r in rows.values()
             if r["flag"] == "retrieval missed the gold lemma"],
-        "mode": "ladder, then a retrieved premise in a rung template",
+        "mode": "ladder, then a retrieved premise in a rung template, then a"
+                " library search",
         "project": args.project,
     }
 
