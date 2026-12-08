@@ -1,0 +1,324 @@
+{
+ "n": 14,
+ "top": 5,
+ "results": [
+  {
+   "name": "static encoder",
+   "n": 14,
+   "known": 14,
+   "unknown": 0,
+   "closed": 11,
+   "ladder": 6,
+   "retrieved": 0,
+   "search": 5,
+   "retrieved_marginal": 0,
+   "topics": {
+    "deriv": {
+     "n": 2,
+     "ladder": 0,
+     "retrieved": 0,
+     "search": 2,
+     "unknown": 0
+    },
+    "ineq": {
+     "n": 2,
+     "ladder": 0,
+     "retrieved": 0,
+     "search": 2,
+     "unknown": 0
+    },
+    "integral": {
+     "n": 1,
+     "ladder": 1,
+     "retrieved": 0,
+     "search": 0,
+     "unknown": 0
+    },
+    "limit": {
+     "n": 3,
+     "ladder": 0,
+     "retrieved": 0,
+     "search": 0,
+     "unknown": 0
+    },
+    "number": {
+     "n": 2,
+     "ladder": 2,
+     "retrieved": 0,
+     "search": 0,
+     "unknown": 0
+    },
+    "real": {
+     "n": 2,
+     "ladder": 2,
+     "retrieved": 0,
+     "search": 0,
+     "unknown": 0
+    },
+    "sum": {
+     "n": 2,
+     "ladder": 1,
+     "retrieved": 0,
+     "search": 1,
+     "unknown": 0
+    }
+   },
+   "seconds": 292.9,
+   "rows": [
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "nhdsKer_sInter_subset",
+      "nhdsSet_nhdsKer",
+      "Real.tendsto_one_sub_cos_div_nhdsNE_zero",
+      "Real.tendsto_sin_div_nhdsNE_zero",
+      "nhdsKer_mono"
+     ],
+     "seconds": 30.297555923461914,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "h01",
+     "topic": "limit",
+     "lemma": "Continuous.tendsto"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "nhdsKer_sInter_subset",
+      "Real.tendsto_one_sub_cos_div_nhdsNE_zero",
+      "nhdsSet_nhdsKer",
+      "Real.tendsto_sin_div_nhdsNE_zero",
+      "tendsto_log_mul_self_nhdsLT_zero"
+     ],
+     "seconds": 29.975651025772095,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "h02",
+     "topic": "limit",
+     "lemma": "Continuous.tendsto"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.hasDerivAt_sin",
+      "Real.hasDerivAt_cos",
+      "Real.abs_sin_half",
+      "Real.abs_cos_eq_sqrt_one_sub_sin_sq",
+      "Real.abs_sin_eq_sqrt_one_sub_cos_sq"
+     ],
+     "seconds": 45.09532690048218,
+     "cand": "by apply?",
+     "stage": "search",
+     "compiles": 1,
+     "id": "h03",
+     "topic": "deriv",
+     "lemma": "Real.hasDerivAt_sin"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "real_inner_add_add_self",
+      "CharTwo.add_sq",
+      "Complex.norm_add_mul_I",
+      "Hyperreal.coe_add",
+      "real_inner_sub_sub_self"
+     ],
+     "seconds": 10.902268171310425,
+     "cand": "by apply?",
+     "stage": "search",
+     "compiles": 1,
+     "id": "h04",
+     "topic": "deriv",
+     "lemma": "hasDerivAt_pow"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Finset.pi_const_singleton",
+      "MeasureTheory.Measure.sum_coe_finset",
+      "Nat.doubleFactorial_eq_prod_even",
+      "Nat.doubleFactorial_eq_prod_odd",
+      "Finset.range_image_pred_top_sub"
+     ],
+     "seconds": 8.210229873657227,
+     "cand": "by rfl",
+     "stage": "ladder",
+     "compiles": 10,
+     "id": "h05",
+     "topic": "sum",
+     "lemma": "Finset.sum_range_succ"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.nth_prime_one_eq_three",
+      "IsSimpleGroup.prime_card",
+      "Nat.nth_prime_three_eq_seven",
+      "Nat.nth_prime_two_eq_five",
+      "Nat.nth_prime_four_eq_eleven"
+     ],
+     "seconds": 7.785228967666626,
+     "cand": "by decide",
+     "stage": "ladder",
+     "compiles": 5,
+     "id": "h06",
+     "topic": "number",
+     "lemma": "Nat.Prime"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.sqrt_two",
+      "Real.sqrt_monotone",
+      "RCLike.sqrt_complex",
+      "Nat.sqrt_zero",
+      "NNReal.sqrt_zero"
+     ],
+     "seconds": 31.568835973739624,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 16,
+     "id": "h07",
+     "topic": "real",
+     "lemma": "Real.mul_self_sqrt"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.rpow_two",
+      "Bertrand.real_main_inequality",
+      "Real.rpow_one",
+      "NNReal.rpow_two",
+      "Real.sqrt_sq_eq_abs"
+     ],
+     "seconds": 11.757958889007568,
+     "cand": "by use 2 <;> norm_num",
+     "stage": "ladder",
+     "compiles": 2,
+     "id": "h08",
+     "topic": "real",
+     "lemma": "Real.sqrt_eq_iff_sq_eq"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.quadratic_le_exp_of_nonneg",
+      "Real.le_log_one_add_of_nonneg",
+      "Bertrand.real_main_inequality",
+      "Real.rpow_two",
+      "NNReal.rpow_two"
+     ],
+     "seconds": 29.62457799911499,
+     "cand": "by nlinarith [sq_nonneg (x + 1)]",
+     "stage": "search",
+     "compiles": 1,
+     "id": "h09",
+     "topic": "ineq",
+     "lemma": "sq_nonneg"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.rpow_nonneg",
+      "Real.rpow_one_sub'",
+      "Real.rpow_sub_one'",
+      "Real.rpow_one_add'",
+      "Real.rpow_add_one'"
+     ],
+     "seconds": 8.602137804031372,
+     "cand": "by gcongr",
+     "stage": "search",
+     "compiles": 4,
+     "id": "h10",
+     "topic": "ineq",
+     "lemma": "pow_le_pow_left\u2080"
+    },
+    {
+     "ok": false,
+     "why": "",
+     "names": [
+      "tendsto_pow_div_factorial_at_top_aux",
+      "inv_atTop\u2080",
+      "SummationFilter.symmetricIcc_eq_map_Icc_nat",
+      "Stirling.tendsto_self_div_two_mul_self_add_one",
+      "Multiset.filter_add_not"
+     ],
+     "seconds": 27.843480587005615,
+     "cand": null,
+     "stage": null,
+     "compiles": 0,
+     "id": "h11",
+     "topic": "limit",
+     "lemma": "tendsto_one_div_add_atTop_nhds_zero_nat"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Real.rpow_one",
+      "Hyperreal.coe_neg",
+      "Real.rpow_two",
+      "Hyperreal.coe_ne_one",
+      "Hyperreal.coe_eq_one"
+     ],
+     "seconds": 33.435447216033936,
+     "cand": "by simp",
+     "stage": "ladder",
+     "compiles": 15,
+     "id": "h12",
+     "topic": "integral",
+     "lemma": "intervalIntegral.integral_id"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.sum_range_mul_choose",
+      "Nat.doubleFactorial_eq_prod_odd",
+      "Nat.sum_range_choose_sq",
+      "Nat.doubleFactorial_eq_prod_even",
+      "Nat._root_.Finset.prod_range_add_one_eq_factorial"
+     ],
+     "seconds": 9.25353717803955,
+     "cand": "by apply?",
+     "stage": "search",
+     "compiles": 1,
+     "id": "h13",
+     "topic": "sum",
+     "lemma": "Finset.sum_range_succ"
+    },
+    {
+     "ok": true,
+     "why": "",
+     "names": [
+      "Nat.gcd_one_left",
+      "Nat.gcd_one_right",
+      "Nat.extendedGcd_gcd",
+      "Int.gcd_natCast_natCast",
+      "Nat.gcd_zero_right"
+     ],
+     "seconds": 8.575583219528198,
+     "cand": "by rfl",
+     "stage": "ladder",
+     "compiles": 25,
+     "id": "h14",
+     "topic": "number",
+     "lemma": "Nat.gcd"
+    }
+   ],
+   "bench": "mathhard"
+  }
+ ]
+}
