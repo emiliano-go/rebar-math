@@ -190,6 +190,27 @@ def main():
          res["hits"][1] == 1 and res["rows"][0]["top1"] == "Nat.mul_one",
          str(res["rows"][0]))
 
+    # batch closure: one file per item, every attempt on its own line, the
+    # gold control first. Scoring hangs on the line mapping, so that is what
+    # is checked here - the closure numbers themselves are a measurement.
+    import bench_close
+    src, marks = bench_close.build("(n : ℕ) : n + 0 = n", "rfl",
+                                   [("ladder", "by omega")])
+    gate("bench_close puts the control first, one attempt per line",
+         marks[0]["stage"] == "gold" and marks[-1]["line"] == src.count("\n"),
+         "%s vs %s" % (marks[-1]["line"], src.count("\n")))
+    gate("bench_close attributes a diagnostic to its line",
+         bench_close.failed_lines("/tmp/x.lean:7:3: error: boom") == {7}
+         and -1 in bench_close.failed_lines("error: no location"),
+         str(bench_close.failed_lines("/tmp/x.lean:7:3: error: boom")))
+    # the first version duplicated five forms by hand and lost ``rw [L]``,
+    # which closes set identities simp cannot move - so both retrievers were
+    # undercounted. The inventory is imported now; this is what catches a
+    # silent narrowing of it.
+    gate("bench_close scores the pipeline's rungs, rewrite included",
+         "by rw [%s]" in bench_close.forms() and len(bench_close.forms()) >= 6,
+         str(bench_close.forms()))
+
     print("TEST-MATH-DONE fails=%d" % len(FAILS))
     return 1 if FAILS else 0
 

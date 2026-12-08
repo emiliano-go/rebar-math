@@ -13,9 +13,12 @@ the calculus / real-analysis tier (mathcomplex.py) can be verified too.
 and returns:
 
     {"ok": bool, "available": bool, "errors": [str], "exit": int,
-     "seconds": float}
+     "seconds": float, "raw": str}
 
-Warnings never fail a candidate; only ``error:`` diagnostics do.
+Warnings never fail a candidate; only ``error:`` diagnostics do. ``raw``
+keeps Lean's own output, with its file and line prefixes intact, so a
+caller that compiles several attempts in one file can map each diagnostic
+back to the declaration that produced it (see bench_close.py).
 """
 
 import os
@@ -52,7 +55,7 @@ def compile_lean(src, timeout=120, project=None):
         return {"ok": False, "available": False, "exit": -1,
                 "errors": ["lean toolchain not found (expected %s)"
                            % ELAN_LEAN],
-                "seconds": 0.0}
+                "raw": "", "seconds": 0.0}
     fd, path = tempfile.mkstemp(suffix=".lean")
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(src)
@@ -94,11 +97,11 @@ def compile_lean(src, timeout=120, project=None):
         ok = r.returncode == 0 and not errors
         return {"ok": ok, "available": True, "exit": r.returncode,
                 "errors": errors, "warnings": warnings,
-                "seconds": time.time() - t0}
+                "raw": text, "seconds": time.time() - t0}
     except subprocess.TimeoutExpired:
         return {"ok": False, "available": True, "exit": -9,
                 "errors": ["lean timed out after %ds" % timeout],
-                "warnings": [], "seconds": time.time() - t0}
+                "warnings": [], "raw": "", "seconds": time.time() - t0}
     finally:
         os.unlink(path)
 

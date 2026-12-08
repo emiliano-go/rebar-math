@@ -297,6 +297,55 @@ about one item in five, against the templates' 4/5 on the derivative tier. So
 the next measurement should score per family rather than pooled: a retriever
 that is 40% on analysis and 0% on `Nat` should be deployed where it is 40%.
 
+## Does the premise close? The 47 pairs, compiled (07/12/26)
+
+`bench_close.py` answers what `retrieval_bench.py` can only approximate, because
+a rank is not a proof. One Lean file per item: the verified gold proof first as a
+control, then the eight ladder rungs, then each retrieved name in the pipeline's
+own six template forms. One compile per item - a failing `example` does not abort
+the file - and every diagnostic is mapped back to the line that produced it, so
+each attempt is scored by the declaration it sits on. The control is what makes
+that sound: an item whose gold proof does not come back clean is recorded unknown
+rather than counted either way. It did not happen here - 0 unknown of 47 in both
+cells.
+
+| stage | lexical | encoder |
+|---|---|---|
+| closed | 38/47 | **41/47** |
+| ladder alone | 37/47 | 37/47 |
+| closed by a retrieved name | 1/47 | 4/47 |
+| marginal (ladder could not, retrieval did) | 1 | **4** |
+
+The headline misleads alone, because **the ladder closes 37 of 47**: every `nat`,
+`int`, `list` and `finset` goal here is one `omega`, `ring` or `simp` away, so
+retrieval has nothing to add where the goal is a computable identity. The
+denominator that means something is the ten items the ladder cannot close, seven
+of which are the analysis family:
+
+| family | ladder-open | closed by encoder |
+|---|---|---|
+| real | 7 | 4 |
+| set | 2 | 0 |
+| function | 1 | 0 |
+
+On goals that actually need a premise the encoder closes **4 of 10 (40%)** and
+lexical closes **1 of 10**, and all four are derivatives (`Real.hasDerivAt_sin`,
+`_cos`, `_exp`, `Real.sqrt_sq_eq_abs`) taken with `exact L _`. Exactly one
+template form ever wins; `rw [L]`, `simp [L]` and `simpa using L _` closed
+nothing here. The open set and function items are retrieval misses rather than
+template failures: `b28` is `s ∩ t = t ∩ s`, where the gold `Set.inter_comm`
+never reached the top five.
+
+A note on the rung inventory: the first version of this file duplicated five
+forms by hand and left out `rw [L]`, which the pipeline has. That would have
+under-counted silently, so the list is imported from `hybrid.STAGE2_RUNGS` now
+and a suite gate fails if a rewrite form disappears again. Re-measuring with it
+changed no close - the missing rung was a correctness bug, not a lost item.
+
+Two measurements now agree: the encoder is the better scorer (four marginal
+closes to one) and its usefulness is family-shaped, not uniform. The loop should
+not ask it for `Nat` identities.
+
 ## The inherited codegen harness
 
 `codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus
