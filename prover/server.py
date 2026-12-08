@@ -12,6 +12,13 @@ The truth this server is built to keep visible: the ladder solves the
 statements it was measured on, and the byte model does not solve anything the
 ladder misses. Both are offered, labelled, so a result is read for what it is.
 
+A reply is a short Markdown summary, because the reader is a model that is
+talking to a person: the text says what happened, on which rung or in which
+round, with the LaTeX and the Lean it produced. The same fields travel in
+``structuredContent`` for a client that wants them as data, and nothing here
+writes the sentences a model should say. It states the outcome and the model
+phrases it.
+
 Transport is newline-delimited JSON-RPC on stdin and stdout, the stdio
 transport MCP clients speak. One JSON object per line and nothing else on
 stdout: a stray print corrupts the stream, so human text goes to stderr.
@@ -19,6 +26,7 @@ stdout: a stray print corrupts the stream, so human text goes to stderr.
 
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -182,6 +190,12 @@ def do_ladder(args):
     item = item_for(args["statement"], args.get("prelude", ""))
     project = resolve_project(args.get("project", "auto"))
     outcome = tactics.solve(item, project, float(args.get("timeout", 120)))
+    outcome["statement"] = item["statement"]
+    outcome["project"] = project or "core Lean"
+    winner = (outcome.get("rungs") or [None])[-1]
+    if outcome.get("solved") and winner is not None:
+        # The proof as Lean would read it, so a reply can show the theorem.
+        outcome["source"] = mathdata.candidate_source(item, "by " + winner["tactic"])
     return outcome
 
 
@@ -194,6 +208,8 @@ def do_prove(args):
     rounds = max(1, int(args.get("rounds", 2)))
     candidates = max(1, int(args.get("candidates", 2)))
     nbytes = max(16, int(args.get("bytes", 120)))
+    head = {"statement": item["statement"], "rounds": rounds,
+            "candidates": candidates}
     model = load_model()
     attempt, errors, log_rows = None, None, []
     for round_index in range(1, rounds + 1):
@@ -216,16 +232,161 @@ def do_prove(args):
                              "ok": result["ok"],
                              "errors": result["errors"][:3]})
             if result["ok"]:
-                return {"solved": True, "round": round_index,
-                        "proof": text[:400], "attempts": log_rows,
-                        "project": project or "core Lean"}
+                return dict(head, solved=True, round=round_index,
+                            proof=text[:400], source=source,
+                            attempts=log_rows, project=project or "core Lean")
             if best is None:
                 best = (text, result["errors"])
         attempt, errors = best
-    return {"solved": False, "round": None, "proof": None,
-            "last_attempt": attempt[:200] if attempt else "",
-            "last_errors": (errors or [])[:4], "attempts": log_rows,
-            "project": project or "core Lean"}
+    return dict(head, solved=False, round=None, proof=None,
+                last_attempt=attempt[:200] if attempt else "",
+                last_errors=(errors or [])[:4], attempts=log_rows,
+                project=project or "core Lean")
+
+
+# --- replies ---------------------------------------------------------------
+#
+# The text block is what a session shows and what a model reasons about, so it
+# is a summary in sentences: the outcome, the rung or round that produced it,
+# and what came back when it failed. The fields stay in structuredContent, and
+# nothing below phrases a sentence for the model to repeat.
+
+_TEMP_PREFIX = re.compile(r"^[^\s:]*\.lean:\d+:\d+:\s*")
+_VERSION = re.compile(r"version (\d+\.\d+\.\d+)")
+
+
+def tidy(one):
+    """One diagnostic, without the temp file name Lean always prefixes."""
+    return _TEMP_PREFIX.sub("", str(one)).strip()
+
+
+def fence(lang, body):
+    """A fenced block, with the empty case made explicit."""
+    return "```%s\n%s\n```" % (lang, (body or "").rstrip() or "(empty)")
+
+
+def tidy_all(rows, keep=6):
+    """Diagnostics as lines, capped, so a reply stays readable."""
+    out = [tidy(one) for one in rows or []]
+    if not out:
+        return ["(no message)"]
+    if len(out) > keep:
+        return out[:keep] + ["... %d more" % (len(out) - keep)]
+    return out
+
+
+def version_number(text):
+    """The bare version out of `lean --version`, which is one long line."""
+    found = _VERSION.search(text or "")
+    return found.group(1) if found else ""
+
+
+def project_label(project):
+    """How somebody would name the project the oracle ran against."""
+    if not project:
+        return "core Lean"
+    import rebar_paths
+    mathlib = rebar_paths.mathlib_project()
+    if mathlib and os.path.abspath(str(project)) == os.path.abspath(mathlib):
+        return "Mathlib"
+    return os.path.basename(str(project).rstrip(os.sep)) or str(project)
+
+
+def plural(count, word):
+    """`1 round`, `2 rounds`."""
+    return "%d %s" % (count, word if count == 1 else word + "s")
+
+
+def text_status(payload):
+    """What is installed, in the order somebody hits it."""
+    ready = bool(payload.get("ready"))
+    ckpt = payload.get("default_checkpoint") or "(unknown)"
+    lean = payload.get("lean")
+    mathlib = payload.get("mathlib")
+    version = version_number(payload.get("lean_version"))
+    return "\n".join([
+        "- Model: %s" % ("ready at `%s`" % ckpt if ready
+                         else "missing, expected `%s`" % ckpt),
+        "- Lean: %s" % ("`%s` %s" % (lean, version) if lean
+                        else "not installed, `--lean` adds it"),
+        "- Mathlib: %s" % ("`%s`%s" % (mathlib,
+                                        "" if payload.get("mathlib_built")
+                                        else ", not built")
+                            if mathlib else "absent, so only core Lean is available"),
+    ])
+
+
+def text_check(payload):
+    """Lean's verdict, and the messages when it rejected the source."""
+    project = project_label(payload.get("project"))
+    if payload.get("ok"):
+        out = "Compiles against %s in %s s." % (project, payload.get("seconds"))
+        if payload.get("warnings"):
+            out += "\n\nWarnings:\n\n" + fence("text",
+                                               "\n".join(tidy_all(payload["warnings"], 4)))
+        return out
+    return "Lean rejects it against %s:\n\n%s" % (
+        project, fence("text", "\n".join(tidy_all(payload.get("errors")))))
+
+
+def text_ladder(payload):
+    """The rung that closed it, or every rung that did not."""
+    statement = payload.get("statement") or payload.get("id") or ""
+    project = project_label(payload.get("project"))
+    rungs = payload.get("rungs") or []
+    tried = payload.get("tried") or len(rungs)
+    if payload.get("solved"):
+        return ("Solved by `%s` on try %d of %s in %s s, against %s.\n\n%s"
+                % (payload.get("rung"), tried, plural(len(rungs), "rung"),
+                   payload.get("seconds"), project,
+                   fence("lean", payload.get("source"))))
+    names = ", ".join("`%s`" % r.get("name") for r in rungs) or "(none)"
+    last = (rungs[-1].get("errors") if rungs else None) or []
+    return ("None of the %s closed `%s` against %s in %s s: %s.\n\n"
+            "The last rung failed with:\n\n%s"
+            % (plural(tried, "rung"), statement, project,
+               payload.get("seconds"), names,
+               fence("text", "\n".join(tidy_all(last, 4)))))
+
+
+def text_prove(payload):
+    """What the loop tried, and what it ended on."""
+    rounds = payload.get("rounds") or 0
+    candidates = payload.get("candidates") or 0
+    attempts = payload.get("attempts") or []
+    if payload.get("solved"):
+        where = "Solved in round %d" % (payload.get("round") or 0)
+        if rounds > 1:
+            where += " of %s" % plural(rounds, "round")
+        tried = "" if candidates <= 1 else ", with %s" % plural(candidates, "candidate")
+        return "%s%s.\n\n%s" % (where, tried, fence("lean", payload.get("source")))
+    lines = ["Not solved after %s of %s."
+             % (plural(rounds, "round"), plural(candidates, "candidate"))]
+    if attempts:
+        lines += ["", "| round | candidates | compiled | bytes copied |",
+                  "| --- | --- | --- | --- |"]
+        for round_index in sorted({row.get("round") for row in attempts}):
+            rows = [r for r in attempts if r.get("round") == round_index]
+            lines.append("| %s | %d | %d | %d |"
+                         % (round_index, len(rows),
+                            sum(1 for r in rows if r.get("ok")),
+                            sum(r.get("copy_hits") or 0 for r in rows)))
+        blank = sum(1 for row in attempts
+                    if not (row.get("generated") or "").strip())
+        if blank:
+            lines += ["", "Whitespace only, and so rejected: %d of %d candidates."
+                      % (blank, len(attempts))]
+    if (payload.get("last_attempt") or "").strip():
+        lines += ["", "The last thing it wrote:", "",
+                  fence("text", payload["last_attempt"])]
+    if payload.get("last_errors"):
+        lines += ["", "Lean on that attempt:", "",
+                  fence("text", "\n".join(tidy_all(payload["last_errors"], 3)))]
+    return "\n".join(lines)
+
+
+RENDERERS = {"math_status": text_status, "math_check": text_check,
+             "math_ladder": text_ladder, "math_prove": text_prove}
 
 
 HANDLERS = {"math_status": do_status, "math_check": do_check,
@@ -281,9 +442,11 @@ def handle(request):
                                                 name, type(exc).__name__, exc)}],
                                "isError": True})
             return
-        reply(request_id, {"content": [{"type": "text",
-                                        "text": json.dumps(payload, indent=2,
-                                                           default=str)}]})
+        render = RENDERERS.get(name)
+        text = (render(payload) if render is not None
+                else json.dumps(payload, indent=2, default=str))
+        reply(request_id, {"content": [{"type": "text", "text": text}],
+                           "structuredContent": payload})
     else:
         if request_id is not None:
             fail(request_id, -32601, "unsupported method %r" % method)

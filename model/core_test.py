@@ -45,9 +45,14 @@ def main():
     gw = float(m7.copy_gate.net[2].weight.abs().sum())
     gate("v7 checkpoint carries a trained gate", gw > 0.0, gw)
 
-    m6, _ = core.load_model(core.V6_CKPT, dev=dev)
-    gw6 = float(m6.copy_gate.net[2].weight.abs().sum())
-    gate("v6 checkpoint leaves gate at identity", gw6 == 0.0, gw6)
+    if os.path.exists(core.V6_CKPT):
+        m6, _ = core.load_model(core.V6_CKPT, dev=dev)
+        gw6 = float(m6.copy_gate.net[2].weight.abs().sum())
+        gate("v6 checkpoint leaves gate at identity", gw6 == 0.0, gw6)
+    else:
+        # 152 MB is more than a clone can carry, so the v6 comparison is
+        # opt-in: point REBAR_MODEL_DIR at a directory that has the file.
+        print("%-46s skip (no v6 checkpoint in models/)" % "v6 identity gate")
 
     # Plant a 16-byte repeat 32 bytes after the first occurrence, BOTH
     # occurrences inside one 64B tile: only sub-chunk (streaming) timing

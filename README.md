@@ -102,6 +102,13 @@ tools instead of as CLI flags:
 | `math_ladder` | the tactic ladder: search, and no model |
 | `math_prove` | the repair loop: generate, Lean judges, the errors go back in |
 
+A reply is a summary in sentences: which rung closed the goal or which round
+failed, the Lean that came back, and the diagnostics when it failed, with the
+temp file name Lean prefixes stripped off. The same fields travel in
+`structuredContent` for a client that wants them as data. The text is
+Markdown, so a host that typesets LaTeX shows the formulas instead of the
+dollar signs.
+
 `dsh-rebar/scripts/rebar-math-setup.sh` installs the checkout it is served
 from, and the row that starts it is in dsh-rebar's
 `packages/bundle/web-app/cordis.patch.yml`. A machine without that checkout
