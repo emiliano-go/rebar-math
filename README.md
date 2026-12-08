@@ -5,11 +5,17 @@ question is whether a copy-and-rename byte machine can do mathematics -
 state a theorem, attempt a proof, read the compiler's complaint, and try
 again - the way the codegen branch does it for code.
 
-The model and the personal-tool organ live in **`../rebar/`** (the
-standard branch). Scripts import the core through **`core.py`**, the single
-seam; the architecture of record is `docs/ARCHITECTURE.md`. This branch is
-forked from `../rebar-code/` and keeps its codegen harness (corpus
-builders, probe batteries, SFT, eval) as the inherited instrument set.
+The model and the personal-tool organ live in the **base repo, `rebar`**,
+pinned here as the **`vendor/rebar` submodule** so a clone builds the same
+core the branch was measured against. Scripts import the core through
+**`core.py`**, the single seam: it prefers the submodule, falls back to a
+sibling `../rebar` checkout or `REBAR_HOME`, records which checkout it used
+(`REBAR_SOURCE`) and any it skipped and why (`REBAR_SKIPPED`), and puts both
+base layouts on the path. `git submodule update --remote vendor/rebar`
+moves the pin; commit the gitlink to adopt it. The architecture of record
+is `docs/ARCHITECTURE.md`. This branch is forked from `rebar-code` and keeps
+its codegen harness (corpus builders, probe batteries, SFT, eval) as the
+inherited instrument set.
 
 The core is **v7**: `Rebar7` folds the copy gate into the model, and one
 checkpoint (`/data/ornith-byte/rebar8_v7.pt`) carries base + gate. The
