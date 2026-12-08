@@ -153,6 +153,12 @@ def main():
          kept[0]["ladder_cost"] == 3 and kept[0]["artifact_cost"] == 1
          and kept[1]["ladder_cost"] is None)
 
+    # A probe that lets Lean bind the free names itself grades a different
+    # theorem: the statement stays "fine" and the search is scored on a problem
+    # nobody wrote.
+    gate("the probe refuses to invent the variables a section would have bound",
+         "set_option autoImplicit false" in sb.PRELUDE, sb.PRELUDE)
+
     print("STEPBENCH-DONE %d/%d" % (TOTAL[0] - len(FAILS), TOTAL[0]))
     return 0 if not FAILS else 1
 

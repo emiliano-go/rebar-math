@@ -1130,3 +1130,19 @@ closes in two rungs.
 
 **The residue has six problems in it, three of which close.** The win condition cannot
 be evaluated here, and not because the search is weak: there is nothing to win.
+
+### The ranker, on the six that are problems
+
+Same stratum, same budget, strict prelude, ladder reachable:
+
+| arm | elaborate | closed | also closed by the ladder | new | compiles/decl |
+| --- | --- | --- | --- | --- | --- |
+| control | 6 | 3 | 3 | 0 | 1.14 |
+| step corpus (586 pairs, held-out CE 2.45) | 6 | **2** | 2 | 0 | 1.14 |
+
+The trained ranker closes one fewer than the control. Its held-out objective went
+from 6.73 to 2.45, so it learned to write steps; it did not learn to choose between
+them on six rows, and on this sample the choice it makes is worse than the list's own
+order. That is a one-row difference on six rows and means little on its own — what it
+does say is that the corpus can now be built at a size where the question is
+answerable, which it could not be last round.
