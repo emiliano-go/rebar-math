@@ -32,7 +32,15 @@ CACHE = os.environ.get("REBAR_PREMISE", "/tmp/rebar_premise.json")
 SCOPE_RE = re.compile(
     r"^[ \t]*(?:namespace[ \t]+([\w.]+)"
     r"|end[ \t]+([\w.]+)"
-    r"|(?:theorem|lemma)[ \t]+([^\s:{(]+))", re.M)
+    # Attributes and modifiers sit on the same line as the declaration:
+    # ``@[simp, grind =] theorem length_append ...``. Matching only a bare
+    # ``theorem``/``lemma`` at line start left every attributed lemma out of
+    # the index - 11 of 47 bench pairs had a gold name that was never there,
+    # and the shortfall read as a retrieval failure. Attributes on their own
+    # line above the declaration are still missed; that is a known gap.
+    r"|(?:@\[[^\]\n]*\][ \t]*)*"
+    r"(?:(?:protected|private|noncomputable|scoped|partial)[ \t]+)*"
+    r"(?:theorem|lemma)[ \t]+([^\s:{(]+))", re.M)
 COMMENT_RE = re.compile(r"/-.*?-|--[^\n]*", re.S)
 
 # Identifiers alone are not enough: "0 <= x ^ 2" has one identifier and
@@ -113,13 +121,24 @@ def tokens(s):
     return set(keep)
 
 
-def build(root, max_files=1500, max_decls=40000):
+def build(roots, max_files=1500, max_decls=40000):
+    """Index every root's declarations into one table.
+
+    Mathlib alone is not the library a proof sees: ``List.length_append``,
+    ``List.map_append`` and most of the list algebra live in core, under the
+    toolchain's ``src/lean``. An index over Mathlib only reported 11 of 47
+    bench pairs as unretrievable when the truth was that their lemmas were
+    never indexed - a coverage hole that reads as a retrieval failure.
+    """
+    if isinstance(roots, str):
+        roots = [roots]
     decls = []
     files = []
-    for dirpath, _dirnames, names in os.walk(root):
-        for nm in sorted(names):
-            if nm.endswith(".lean"):
-                files.append(os.path.join(dirpath, nm))
+    for root in roots:
+        for dirpath, _dirnames, names in os.walk(root):
+            for nm in sorted(names):
+                if nm.endswith(".lean"):
+                    files.append(os.path.join(dirpath, nm))
     files.sort()
     if len(files) > max_files:
         # Stride, never slice: the first 900 files alphabetically are all
@@ -233,7 +252,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--eval", action="store_true")
-    ap.add_argument("--root", default="/home/eclipse/mathlib4/Mathlib")
+    ap.add_argument("--root", action="append", default=None,
+                    help="repeatable; defaults to the Mathlib checkout")
+    ap.add_argument("--core-root",
+                    default=os.path.expanduser(
+                        "~/.elan/toolchains/leanprover--lean4---v4.37.0-rc2"
+                        "/src/lean"))
     ap.add_argument("--max-files", type=int, default=9000)
     ap.add_argument("--max-decls", type=int, default=200000)
     ap.add_argument("--query", default="")
@@ -242,7 +266,10 @@ def main():
     args = ap.parse_args()
 
     if args.build:
-        data = build(args.root, max_files=args.max_files,
+        roots = args.root or ["/home/eclipse/mathlib4/Mathlib"]
+        if args.core_root and os.path.isdir(args.core_root):
+            roots.append(args.core_root)
+        data = build(roots, max_files=args.max_files,
                      max_decls=args.max_decls)
         print("PREMISE-INDEX decls=%d files=%d cache=%s"
               % (data["n"], data["files"], CACHE), flush=True)

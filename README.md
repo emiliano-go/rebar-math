@@ -342,9 +342,69 @@ under-counted silently, so the list is imported from `hybrid.STAGE2_RUNGS` now
 and a suite gate fails if a rewrite form disappears again. Re-measuring with it
 changed no close - the missing rung was a correctness bug, not a lost item.
 
-Two measurements now agree: the encoder is the better scorer (four marginal
-closes to one) and its usefulness is family-shaped, not uniform. The loop should
-not ask it for `Nat` identities.
+Two measurements now agree: the encoder is the better scorer (three marginal
+closes to one after the scoring fix below) and its usefulness is family-shaped,
+not uniform. The loop should not ask it for `Nat` identities.
+
+## Coverage, the scoring fix, and the complex bench (07/12/26)
+
+Three defects, each found by measuring rather than by reading:
+
+- **The index never held whole families.** `List.length_append` and ten other
+  gold lemmas were reported as retrieval misses when they had not been indexed
+  at all. The extractor matched `^theorem`/`^lemma`, so every declaration
+  written `@[simp, grind =] theorem length_append ...` was invisible - a large
+  share of both Mathlib and core. Allowing attribute blocks and modifiers, and
+  adding the toolchain's `src/lean` root (core, where the list algebra lives),
+  takes the index from 176,459 to **239,004** declarations and the bench's
+  uncovered gold names from 11 to 4.
+- **The pool message was a literal.** `retrieval_bench` printed "pool 176,459
+  declarations" from the format string while querying whatever index was
+  loaded. It reports the loaded size now.
+- **Attempts were scored by their first line.** `bench_close` marked only the
+  opening line of each attempt, so a multi-line proof that failed on its second
+  tactic line looked clean. That reported the hard bench's `Tendsto` goals as
+  closed by `decide`, which cannot close them. Each attempt owns a line span
+  now; one of the encoder's four marginal closes on the 47 was that artefact.
+
+Recall after the fix (47 pairs, gold name and same-lemma-any-namespace):
+
+| retriever | @1 | @3 | @5 | @10 | @5 95% CI |
+|---|---|---|---|---|---|
+| lexical, gold | 1/47 | 4/47 | 5/47 | 7/47 | 4.6-22.6% |
+| lexical, family | 2/47 | 8/47 | 9/47 | 11/47 | 10.4-32.5% |
+| encoder, gold | 5/47 | 7/47 | 7/47 | 10/47 | 7.4-27.7% |
+| encoder, family | 6/47 | 10/47 | **13/47** | 16/47 | 16.9-41.8% |
+| union, family | | | **19/47** | | |
+
+Encoder family@5 is 13/47 (28%) and the union of both retrievers is 19/47 (40%);
+by family it is finset 2/2, function 1/1, real 5/12, list 2/8, nat 2/15, set
+1/5, int 0/4. Closure on the same 47: lexical 38 (ladder 37 + 1), encoder 40
+(ladder 37 + 3), union 41.
+
+### The complex bench
+
+`mathhard.py` is fourteen goals from the same books that need a script - a
+continuity argument for a limit, a chain rule, an induction, an integral - each
+verified before it counts, with several candidate proofs per item so the oracle
+picks the one that compiles (14/14).
+
+| stage | closed |
+|---|---|
+| ladder alone | 5/14 |
+| plus encoder-retrieved names | 5/14 |
+| plus lexical-retrieved names | 5/14 |
+
+The ladder takes h05, h06, h14 (`decide`), h07, h12 (`simp`). Nine stay open:
+both limit goals that need `Continuous.tendsto` plus arithmetic, the chain rule,
+the polynomial derivative, the witness construction (`∃ x, x ^ 2 = 4`), the two
+inequalities, and the induction.
+
+**Retrieval adds nothing here.** Six template forms can apply one name, and none
+of these goals is one application away. h08 is a template gap rather than a
+mathematics gap - no rung constructs a witness - and that is the shape of what
+is missing: the ingredient is a *script*, not a premise. Writing one is the
+model's job, and this model does not write Lean at all.
 
 ## The inherited codegen harness
 

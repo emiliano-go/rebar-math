@@ -174,6 +174,16 @@ def main():
          str(len(bench)))
     gate("bench verification covers every pair",
          len(mathbench.items()) == len(bench), str(len(mathbench.items())))
+    import mathhard
+    hard = mathhard.items()
+    gate("hard bench is verified and complete",
+         len(hard) == 14 and all(i.get("gold") for i in hard),
+         str(len(hard)))
+    import premise
+    rows = premise.decls_in(
+        "@[simp, grind =] theorem attr_lemma : 1 = 1 := rfl\n")
+    gate("extractor indexes attribute-prefixed declarations",
+         any(r[0] == "attr_lemma" for r in rows), str([r[0] for r in rows]))
     lo, hi = retrieval_bench.wilson(5, 10)
     gate("wilson interval brackets the point estimate",
          lo < 50.0 < hi, "%s-%s" % (lo, hi))
@@ -196,9 +206,17 @@ def main():
     import bench_close
     src, marks = bench_close.build("(n : ℕ) : n + 0 = n", "rfl",
                                    [("ladder", "by omega")])
-    gate("bench_close puts the control first, one attempt per line",
-         marks[0]["stage"] == "gold" and marks[-1]["line"] == src.count("\n"),
-         "%s vs %s" % (marks[-1]["line"], src.count("\n")))
+    gate("bench_close puts the control first, one attempt per span",
+         marks[0]["stage"] == "gold" and marks[-1]["end"] == src.count("\n")
+         and marks[0]["start"] == 2,
+         "%s vs %s" % (marks[-1]["end"], src.count("\n")))
+    # a multi-line attempt that fails on its middle line must not read clean
+    src2, marks2 = bench_close.build("True", "trivial",
+                                     [("ladder", "by\n  exact True.intro")])
+    gate("bench_close spans multi-line attempts",
+         marks2[0]["end"] == 2 and marks2[1]["start"] == 3
+         and marks2[1]["end"] == 4,
+         str([(m["start"], m["end"]) for m in marks2]))
     gate("bench_close attributes a diagnostic to its line",
          bench_close.failed_lines("/tmp/x.lean:7:3: error: boom") == {7}
          and -1 in bench_close.failed_lines("error: no location"),

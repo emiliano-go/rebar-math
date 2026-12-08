@@ -140,7 +140,7 @@ def main(argv=None):
         items.append(row)
     if not items:
         raise SystemExit("no verified bench: python mathbench.py --verify")
-    print("bench: %d verified items, pool 176,459 declarations" % len(items))
+    print("bench: %d verified items" % len(items), flush=True)
 
     results = []
     if args.backend in ("lexical", "both"):
@@ -150,12 +150,17 @@ def main(argv=None):
             "lexical idf (%s)" % args.mode,
             lambda q, top: premise.retrieve(lex, q, top=top, mode=args.mode),
             items, args.top))
+        results[-1]["pool"] = len(lex["decls"])
     if args.backend in ("embed", "both"):
         emb = load_embed()
         results.append(measure(
             "static encoder (%s)" % args.embed_backend,
             lambda q, top: premise_emb.retrieve(emb, q, top=top),
             items, args.top))
+        results[-1]["pool"] = len(emb["names"])
+    if results:
+        print("pool: %s declarations"
+              % ", ".join(str(r.get("pool", "?")) for r in results), flush=True)
 
     head = "%-26s %3s %8s %8s %8s %8s   %s" % (
         "retriever / gold name", "n", "@1", "@3", "@5", "@10", "@5 95% CI")

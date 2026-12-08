@@ -67,6 +67,9 @@ def parse(argv):
     ap.add_argument("--project", default="/home/eclipse/mathlib4")
     ap.add_argument("--limit", type=int, default=0,
                     help="only the first N items (smoke tests)")
+    ap.add_argument("--bench", default="mathbench",
+                    choices=["mathbench", "mathhard"],
+                    help="which verified bench to close")
     ap.add_argument("--embed-vec", default="")
     ap.add_argument("--embed-names", default="")
     ap.add_argument("--embed-backend", default="static",
@@ -89,8 +92,10 @@ def build(goal, control, plan):
     marks = []
 
     def add(stage, cand):
-        lines.append("example %s := %s" % (goal, cand))
-        marks.append({"stage": stage, "cand": cand, "line": len(lines)})
+        start = len(lines) + 1
+        lines.extend(("example %s := %s" % (goal, cand)).split("\n"))
+        marks.append({"stage": stage, "cand": cand,
+                      "start": start, "end": len(lines)})
 
     add("gold", control)
     for stage, cand in plan:
@@ -131,7 +136,14 @@ def close_item(goal, control, names, project, timeout=900):
         return {"ok": None, "why": "unattributed error", "names": names,
                 "seconds": res.get("seconds", 0.0), "cand": None,
                 "stage": None, "compiles": 0}
-    good = [m for m in marks if m["line"] not in bad]
+    # An attempt owns a line span, not a line: a multi-line proof that fails
+    # on its second tactic line used to look clean, because only the first
+    # line of each attempt was marked. That scored the hard bench's limits
+    # as closed by ``decide`` when Lean had rejected them.
+    def _failed(m):
+        return any(m["start"] <= b <= m["end"] for b in bad)
+
+    good = [m for m in marks if not _failed(m)]
     if not good or good[0]["stage"] != "gold":
         first = (res.get("errors") or ["no diagnostic"])[0]
         return {"ok": None, "why": "control failed: " + first[:120],
@@ -185,13 +197,14 @@ def main(argv=None):
         os.environ["REBAR_PREMISE_EMB_NAMES"] = args.embed_names
     os.environ["REBAR_EMB_BACKEND"] = args.embed_backend
 
-    import mathbench
+    bench = __import__(args.bench)
     import premise_emb
     from retrieval_bench import DROP
 
-    items = mathbench.items()
+    items = bench.items()
     if not items:
-        raise SystemExit("no verified bench: python mathbench.py --verify")
+        raise SystemExit("no verified bench: python %s.py --verify"
+                         % args.bench)
     if args.limit:
         items = items[:args.limit]
     print("bench_close: %d verified items, top %d names, project %s"
@@ -232,6 +245,7 @@ def main(argv=None):
                 row["stage"] or ("unknown" if row["ok"] is None else "open"),
                 (row["cand"] or row["why"])[:52]), flush=True)
         summary = summarise(name, rows)
+        summary["bench"] = args.bench
         results.append(summary)
         print("  %-20s closed %d/%d (ladder %d, retrieved %d, marginal %d) "
               "in %.0fs" % (name, summary["closed"], summary["n"],
