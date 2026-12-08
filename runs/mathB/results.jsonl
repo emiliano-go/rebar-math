@@ -1,6 +1,0 @@
-{"item": "nat_add_zero", "passed": false, "passed_round": null, "rounds": 2}
-{"item": "nat_omega", "passed": false, "passed_round": null, "rounds": 2}
-{"item": "nat_rw", "passed": false, "passed_round": null, "rounds": 2}
-{"item": "nat_decide", "passed": false, "passed_round": null, "rounds": 2}
-{"item": "bool_not", "passed": false, "passed_round": null, "rounds": 2}
-{"item": "prop_and_comm", "passed": false, "passed_round": null, "rounds": 2}

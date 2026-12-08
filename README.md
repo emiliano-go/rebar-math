@@ -8,37 +8,53 @@ again - the way the codegen branch does it for code.
 The model and the personal-tool organ live in the **base repo, `rebar`**,
 pinned here as the **`vendor/rebar` submodule** so a clone builds the same
 core the branch was measured against. Scripts import the core through
-**`core.py`**, the single seam: it prefers the submodule, falls back to a
-sibling `../rebar` checkout or `REBAR_HOME`, records which checkout it used
+**`model/core.py`**, the single seam: it prefers the submodule, falls back to
+a sibling `../rebar` checkout or `REBAR_HOME`, records which checkout it used
 (`REBAR_SOURCE`) and any it skipped and why (`REBAR_SKIPPED`), and puts both
 base layouts on the path. `git submodule update --remote vendor/rebar`
 moves the pin; commit the gitlink to adopt it. The architecture of record
-is `docs/ARCHITECTURE.md`. This branch is forked from `rebar-code` and keeps
-its codegen harness (corpus builders, probe batteries, SFT, eval) as the
-inherited instrument set.
+is `docs/ARCHITECTURE.md`. Forked from `rebar-code`, whose codegen harness it
+does not carry: this branch keeps only the oracle, the corpora, the proof
+pipeline and the LaTeX layer.
 
 The core is **v7**: `Rebar7` folds the copy gate into the model, and one
 checkpoint (`/data/ornith-byte/rebar8_v7.pt`) carries base + gate. The
 default decoder is `core.decode` - greedy/top-k byte continuation with the
 streaming copy index carried across steps.
 
+## Layout
+
+Same shape as the base: role packages, one README each, every suite next to
+the module it tests.
+
+| Where | What it holds |
+|---|---|
+| `model/` | The seam onto the base, and the two guards — [model/README.md](model/README.md) |
+| `corpus/` | The problems in tiers, each with a gold the oracle re-checks — [corpus/README.md](corpus/README.md) |
+| `prover/` | The oracle and the pipeline that feeds on it — [prover/README.md](prover/README.md) |
+| `research/` | The benches, and `results/` with the measurement record — [research/README.md](research/README.md) |
+| `docs/` | `ARCHITECTURE.md`, the record |
+| `vendor/` | The base repo, as the pinned submodule |
+
+`python3 run_suites.py --heavy` runs every suite, the Lean one included.
+
 ## The math layer
 
 | Piece | What it is |
 |---|---|
-| `mathdata.py` | Core corpus: 16 theorems in core Lean (Nat / Int / Bool / Prop / List), each with a gold proof the oracle re-checks on demand |
-| `mathbook.py` | Book corpus: exercises transcribed from Strang, *Linear Algebra*, 5th ed. (Problem Sets 1.1, 2.1) and Stewart, *Calculus*, 7th ed., with the Lean encoding of the integer-arithmetic ones and the book wording kept for the rest |
-| `mathcomplex.py` | Complex tier: the same books' calculus and real-algebra statements over the reals, checked with **Mathlib** (`project=/home/eclipse/mathlib4`); a statement is offered to the loop only after one of its candidate gold proofs compiles |
-| `leancheck.py` | The oracle: compile one source with `lean` (core) or `lake env lean` (Mathlib project), return structured diagnostics. `sorry`/`admit` never pass |
-| `mathrepair.py` | The recursive loop: rounds x candidates x bytes, statement-conditioned generation, Lean diagnostics fed back into the next prompt, JSONL log plus a LaTeX report |
-| `latexout.py` | The output layer: every run renders to a standalone `report.tex` (no markdown); `pdflatex` produces the PDF |
-| `tactics.py` | Option C: the symbolic ladder - generic tactics in a fixed order, one oracle call per rung, no model; renders its own LaTeX report |
-| `openbook.py` | Option B: a proof corpus prefilled into the same `ByteIndex` the gate copies from, plus the reachability probe and the page-walk check |
-| `premise.py` | The semantic half of B, kept: an idf-weighted statement index over Mathlib's 176k declarations, returning lemma *names*; measures its own recall@k |
-| `premise_emb.py` | Premise selection with a dense scorer: the same index embedded by a small encoder (transformer or static backend), cosine retrieval, header-stripped queries; measures recall@k and supports reciprocal-rank fusion |
-| `mathlemma.py` | The lemma-application tier: eight statements a single named lemma away, every gold verified with the oracle before use |
-| `hybrid.py` | Ladder first, then each retrieved name substituted into a rung template; the gold name is tried as the templates' ceiling |
-| `test_math.py` | Branch guards: oracle accepts a real proof and refuses a placeholder, every corpus gold compiles, prompt shapes, the LaTeX layer survives unicode |
+| `corpus/mathdata.py` | Core corpus: 16 theorems in core Lean (Nat / Int / Bool / Prop / List), each with a gold proof the oracle re-checks on demand |
+| `corpus/mathbook.py` | Book corpus: exercises transcribed from Strang, *Linear Algebra*, 5th ed. (Problem Sets 1.1, 2.1) and Stewart, *Calculus*, 7th ed., with the Lean encoding of the integer-arithmetic ones and the book wording kept for the rest |
+| `corpus/mathcomplex.py` | Complex tier: the same books' calculus and real-algebra statements over the reals, checked with **Mathlib** (`project=/home/eclipse/mathlib4`); a statement is offered to the loop only after one of its candidate gold proofs compiles |
+| `prover/leancheck.py` | The oracle: compile one source with `lean` (core) or `lake env lean` (Mathlib project), return structured diagnostics. `sorry`/`admit` never pass |
+| `prover/mathrepair.py` | The recursive loop: rounds x candidates x bytes, statement-conditioned generation, Lean diagnostics fed back into the next prompt, JSONL log plus a LaTeX report |
+| `prover/latexout.py` | The output layer: every run renders to a standalone `report.tex` (no markdown); `pdflatex` produces the PDF |
+| `prover/tactics.py` | Option C: the symbolic ladder - generic tactics in a fixed order, one oracle call per rung, no model; renders its own LaTeX report |
+| `prover/openbook.py` | Option B: a proof corpus prefilled into the same `ByteIndex` the gate copies from, plus the reachability probe and the page-walk check |
+| `prover/premise.py` | The semantic half of B, kept: an idf-weighted statement index over Mathlib's 176k declarations, returning lemma *names*; measures its own recall@k |
+| `prover/premise_emb.py` | Premise selection with a dense scorer: the same index embedded by a small encoder (transformer or static backend), cosine retrieval, header-stripped queries; measures recall@k and supports reciprocal-rank fusion |
+| `corpus/mathlemma.py` | The lemma-application tier: eight statements a single named lemma away, every gold verified with the oracle before use |
+| `prover/hybrid.py` | Ladder first, then each retrieved name substituted into a rung template; the gold name is tried as the templates' ceiling |
+| `gates_test.py` | Branch guards: oracle accepts a real proof and refuses a placeholder, every corpus gold compiles, prompt shapes, the LaTeX layer survives unicode |
 
 The prompt shapes are the experiment. The bare condition gives the
 statement and stops where the proof goes. `--oneshot` puts a related worked
@@ -49,17 +65,17 @@ seen Lean.
 ## Running it
 
 ```
-python mathdata.py                 # verify the 16 core gold proofs
-python mathbook.py                 # verify the book gold proofs
-python test_math.py                # the whole guard suite
-python mathrepair.py --rounds 3 --candidates 2 --bytes 120 \
-       --out runs/mathA --latex    # the bare condition
-python mathrepair.py --oneshot ... # with a worked example in front
-python mathrepair.py --corpus book --rounds 2 --candidates 2 --bytes 96 \
-       --out runs/mathC --latex
-python mathrepair.py --corpus complex --project /home/eclipse/mathlib4 \
-       --rounds 1 --candidates 1 --bytes 96 --out runs/mathD --latex
-pdflatex runs/mathA/report.tex     # the PDF the branch delivers
+python3 corpus/mathdata.py         # verify the 16 core gold proofs
+python3 corpus/mathbook.py         # verify the book gold proofs
+python3 run_suites.py --heavy      # every suite, the Lean one included
+python3 prover/mathrepair.py --rounds 3 --candidates 2 --bytes 120 \
+        --out research/results/mathA --latex     # the bare condition
+python3 prover/mathrepair.py --oneshot ...       # with a worked example in front
+python3 prover/mathrepair.py --corpus book --rounds 2 --candidates 2 --bytes 96 \
+        --out research/results/mathC --latex
+python3 prover/mathrepair.py --corpus complex --project /home/eclipse/mathlib4 \
+        --rounds 1 --candidates 1 --bytes 96 --out research/results/mathD --latex
+pdflatex research/results/mathA/report.tex       # the PDF the branch delivers
 ```
 
 Every run writes `results.jsonl` (one record per item per round),
@@ -85,7 +101,7 @@ gate's register for a proof is the wrong part of the context.
 The corpora are real: every gold in `mathdata`, `mathbook` and
 `mathcomplex` compiles under the oracle, including Mathlib statements
 (`ring`, `pow_pos`, `norm_num`, a limit law, `hasDerivAt_pow`). So the
-failure is the model's, not the harness's. `runs/math{A,B,C,D}/report.tex`
+failure is the model's, not the harness's. `research/results/math{A,B,C,D}/report.tex`
 and the compiled PDFs carry every attempt with its Lean diagnostics.
 
 ## Options B and C (07/12/26)
@@ -93,7 +109,7 @@ and the compiled PDFs carry every attempt with its Lean diagnostics.
 Two answers to "then feed it something better", measured on the same 16 core
 statements unless noted.
 
-**C - a symbolic tactic ladder (`tactics.py`).** A fixed, ordered ladder of
+**C - a symbolic tactic ladder (`prover/tactics.py`).** A fixed, ordered ladder of
 generic tactics, one oracle call per rung, first close wins, no model at all.
 
 | ladder | statements | closed | per item | miss |
@@ -111,7 +127,7 @@ search - a zero from the model is a property of the model, not of the task.
 The one statement search does not close is the derivative, which needs the
 specific lemma (`hasDerivAt_pow`) rather than any generic rung.
 
-**B - an open book of proofs (`openbook.py`).** The same `ByteIndex`, the
+**B - an open book of proofs (`prover/openbook.py`).** The same `ByteIndex`, the
 same gate, prefilled from a corpus of proven Lean, with a tight prompt that
 ends on `:=` so the boundary can meet a page.
 
@@ -145,13 +161,13 @@ Four layers, each measured separately:
 
 So B reproduces a page that is in the book, and nothing else. Its ceiling is
 the book's coverage, which for a real Mathlib corpus at specific keys is
-zero. `runs/math{F..M}/report.tex` carry the attempts; `tactics_mathlib/`
+zero. `research/results/math{F..M}/report.tex` carry the attempts; `tactics_mathlib/`
 and `tactics/` carry both ladders.
 
 ## The hybrid: ladder, then a retrieved premise in a template (07/12/26)
 
 C and B combined, with one codegen instinct kept: never compose text, substitute
-into a template. `premise.py` indexes **176,459 theorem and lemma declarations**
+into a template. `prover/premise.py` indexes **176,459 theorem and lemma declarations**
 from Mathlib's 8,755 source files (namespace-qualified, statement text only -
 the lemma's own name is not a feature) in 4.6 s and scores a goal against them by
 idf-weighted token overlap. Three tokenizer decisions were made by measurement,
@@ -171,9 +187,9 @@ The misses are structural rather than accidental: for "the derivative of sine",
 the composition rule `HasDerivAt.sin` shares the goal's entire vocabulary and
 outranks the lemma that applies, `Real.hasDerivAt_sin`.
 
-`mathlemma.py` is the tier this is measured on: eight statements whose proof is
+`corpus/mathlemma.py` is the tier this is measured on: eight statements whose proof is
 a single named lemma away, every gold verified before use (two golds were wrong
-on first writing and the oracle caught them). `hybrid.py` runs the ladder, then
+on first writing and the oracle caught them). `prover/hybrid.py` runs the ladder, then
 substitutes each retrieved name into `exact L`, `exact L _`, `exact L _ _`,
 `simpa using L _`, `simp [L]`, `rw [L]`; where retrieval fails it re-runs with
 the gold name, which bounds what the templates can express.
@@ -204,7 +220,7 @@ so the suffix table has nothing to add once the name is known.
 ## The encoder: premise selection with a dense scorer (07/12/26)
 
 The hybrid's ceiling was retrieval, so the scorer was replaced and nothing else:
-`premise_emb.py` keeps the same 176,459-declaration index and the same
+`prover/premise_emb.py` keeps the same 176,459-declaration index and the same
 `load/retrieve` interface, and embeds each signature instead of counting tokens.
 Two backends, both cached locally - `all-MiniLM-L6-v2` (22.7 M parameters, 384
 dimensions) and `potion-retrieval-32M` (a 32 M static retrieval model, 512
@@ -225,7 +241,7 @@ scorer's is 3/47.**
 
 | retriever | @1 | @3 | @5 | @10 |
 |---|---|---|---|---|
-| idf token overlap (`premise.py`) | 0/8 | 0/8 | 2/8 | 3/8 |
+| idf token overlap (`prover/premise.py`) | 0/8 | 0/8 | 2/8 | 3/8 |
 | static encoder, whole signature | **2/8** | **3/8** | **3/8** | **3/8** |
 | static encoder, conclusion only | 0/8 | 0/8 | 0/8 | 1/8 |
 | RRF fusion of encoder and tokens | 1/8 | 2/8 | 2/8 | 3/8 |
@@ -252,7 +268,7 @@ The closed count, on the five items whose proof is one lemma away:
 | lexical top-5 | 1/5 (a variant, `hasDerivAt_id'`) |
 | encoder top-5 | **4/5** |
 
-`runs/hybrid_emb`: five items, five solved, four closed by a retrieved name
+`research/results/hybrid_emb.json`: five items, five solved, four closed by a retrieved name
 (`by exact Real.hasDerivAt_sin _`, and the same shape for cos, exp, sqrt), one
 by the oracle (`lem_id`), 123 compiles, 263 s, gold-name recall 4/5. That is the
 claim the measurement was built to test: with a semantic retriever the pipeline's
@@ -262,7 +278,7 @@ the templates were unchanged and closed four of five once the names arrived.
 ## The honest denominator: 47 verified pairs (07/12/26)
 
 The 8-statement eval was too small, and widening it corrected the read.
-`mathbench.py` is 47 goals - Nat, Int, List, Set, Function, real analysis,
+`corpus/mathbench.py` is 47 goals - Nat, Int, List, Set, Function, real analysis,
 Finset - each one lemma away from closure, each gold proof compiled against
 Mathlib before it counts (47/47 verified; the first pass dropped 7, and the
 proofs were fixed until they compiled, not until they looked right). Theorem
@@ -390,7 +406,7 @@ by family it is finset 2/2, function 1/1, real 5/12, list 2/8, nat 2/15, set
 
 ### The complex bench
 
-`mathhard.py` is fourteen goals from the same books that need a script - a
+`corpus/mathhard.py` is fourteen goals from the same books that need a script - a
 continuity argument for a limit, a chain rule, an induction, an integral - each
 verified before it counts, with several candidate proofs per item so the oracle
 picks the one that compiles (14/14).
@@ -640,15 +656,13 @@ reach it inside 200,000 heartbeats. Both need a different lever - a two-ply
 macro, and a goal printed in the library's own spelling - not a better
 retriever.
 
-## The inherited codegen harness
+## The codegen harness is not here
 
-`codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus
-builders v1-v3), `build_probes3.py`, `codegen_probes2.py`,
-`codegen_samples_to_jsonl.py`, `codegen_sft.py`, `codegen_eval.py`,
-`codegen_gates.py`, `codegen_diag.py`, `codegen_diag2.py`, `obindex.py`,
-`slot_editor.py`, `widen_test.py`, `mem_tokens.py` - all from
-`../rebar-code/`, unchanged, and still verified by `test_core.py`,
-`test_copyfix2.py` and `test_sync.py`.
+The corpus builders, probe batteries, SFT entry point, eval harness, endpoint
+gates, diagnostics, `obindex.py`, `slot_editor.py`, `widen_test.py` and
+`mem_tokens.py` came across with the fork and belong to `../rebar-code/`,
+which owns and tests them. This branch keeps only what it measures: the
+oracle, the corpora, the proof pipeline and the LaTeX layer.
 
 ## Environment
 

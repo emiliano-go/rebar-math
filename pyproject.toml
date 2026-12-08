@@ -1,0 +1,24 @@
+# This repository is not the distributable package: it is the math branch of
+# rebar. This file carries project metadata and lint configuration only, so
+# there is deliberately no build-system here.
+
+[project]
+name = "rebar-math"
+version = "0.1.0"
+description = "The math branch of rebar: Lean as the oracle, a library-search stage after the cheap rungs, and LaTeX reports."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Emiliano", url = "https://github.com/emiliano-go" }]
+
+[project.urls]
+Homepage = "https://github.com/emiliano-go/rebar-math"
+Architecture = "https://github.com/emiliano-go/rebar-math/blob/master/docs/ARCHITECTURE.md"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501", "E402"]

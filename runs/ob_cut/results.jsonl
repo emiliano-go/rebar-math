@@ -1,6 +1,0 @@
-{"item": "nat_add_zero", "passed": true, "passed_round": 1, "rounds": 1}
-{"item": "nat_zero_add", "passed": true, "passed_round": 1, "rounds": 1}
-{"item": "nat_add_comm", "passed": true, "passed_round": 1, "rounds": 1}
-{"item": "nat_two_two", "passed": true, "passed_round": 1, "rounds": 1}
-{"item": "nat_mul_one", "passed": true, "passed_round": 1, "rounds": 1}
-{"item": "list_nil_len", "passed": true, "passed_round": 1, "rounds": 1}

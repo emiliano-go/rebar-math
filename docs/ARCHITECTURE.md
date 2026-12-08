@@ -32,13 +32,16 @@ the model, decoder and eval paths stay importable.
 **Keeping in sync.** `git submodule update --remote vendor/rebar` moves the
 pin; commit the gitlink to adopt it.
 
-**One copied file.** `rebarloop_fast.py` is a copy of the base decoder whose
-loop body is required to stay byte-identical - only its import block differs.
-`test_sync.py` enforces this from the `dev = "cuda"` marker onward and checks
-every seam export still resolves.
+**No copied file.** This branch owns no core file: generation goes through
+`core.decode`, and `model/sync_test.py` proves every core module actually
+loads from the checkout `core.REBAR` resolved, so a stale pin or a stray
+local copy cannot shadow the base.
 
-Forked from `../rebar-code/`; the codegen harness there is inherited
-unchanged (section 6).
+**Layout.** Same shape as the base: `model/` for the seam and its guards,
+`corpus/` for the problems, `prover/` for the oracle and the pipeline,
+`research/` for the benches and their `results/`, `docs/` for this record, and
+`vendor/rebar` for the pinned base. Each package carries a README with its
+module table, and every suite sits next to what it tests.
 
 ## 2. The core
 
@@ -74,9 +77,9 @@ host's `/usr/bin/elan` is the ELAN annotation app, a different program.
 
 | module | tier | verification |
 |---|---|---|
-| `mathdata.py` | 16 core-Lean theorems (Nat arithmetic, Int, Bool, Prop logic, List) | every gold recompiled by `check_golds` |
-| `mathbook.py` | Strang *Linear Algebra* 5th ed. (Problem Sets 1.1, 2.1) and Stewart *Calculus* 7th ed., transcribed; the integer-arithmetic exercises encoded in Lean, the calculus wording kept in `LATEX_ITEMS` | golds recompiled; provenance on every item |
-| `mathcomplex.py` | the same books' real-number statements (`import Mathlib`), 6 items | `check_golds` accepts the first candidate gold that compiles and writes `runs/mathcomplex.json`; only verified statements reach the loop |
+| `corpus/mathdata.py` | 16 core-Lean theorems (Nat arithmetic, Int, Bool, Prop logic, List) | every gold recompiled by `check_golds` |
+| `corpus/mathbook.py` | Strang *Linear Algebra* 5th ed. (Problem Sets 1.1, 2.1) and Stewart *Calculus* 7th ed., transcribed; the integer-arithmetic exercises encoded in Lean, the calculus wording kept in `LATEX_ITEMS` | golds recompiled; provenance on every item |
+| `corpus/mathcomplex.py` | the same books' real-number statements (`import Mathlib`), 6 items | `check_golds` accepts the first candidate gold that compiles and writes `research/results/mathcomplex.json`; only verified statements reach the loop |
 
 Items carry `id`, `statement` (a full Lean signature), `gold`, `latex`
 (the typeset statement), `prelude` (imports/definitions), and `source`
@@ -85,7 +88,7 @@ same role the FastAPI repository plays in the codegen branch.
 
 ## 5. The loop and the output
 
-`mathrepair.py` runs rounds x candidates per item:
+`prover/mathrepair.py` runs rounds x candidates per item:
 
 1. build the prompt - `mathdata.prompt_for` (statement, ending where the
    proof goes) or `mathdata.repair_prompt` (statement + failed attempt +
@@ -106,20 +109,19 @@ attempts go through `ascii_safe` for the verbatim listings, since the
 corpus carries mathematical unicode. Each run also writes `results.jsonl`
 and `summary.json`.
 
-## 6. The inherited codegen harness
+## 6. The codegen harness is not here
 
-`codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py`,
-`build_probes3.py`, `codegen_probes2.py`, `codegen_samples_to_jsonl.py`,
-`codegen_sft.py`, `codegen_eval.py`, `codegen_gates.py`, `codegen_diag.py`,
-`codegen_diag2.py`, `obindex.py`, `slot_editor.py`, `widen_test.py`,
-`mem_tokens.py` - unchanged from `../rebar-code/`.
+The corpus builders, probe batteries, SFT entry point, eval harness, endpoint
+gates, diagnostics, `obindex.py`, `slot_editor.py`, `widen_test.py` and
+`mem_tokens.py` arrived with the fork from `../rebar-code/` and stayed there,
+where they are owned and tested. This branch keeps only the pieces it
+measures: the oracle, the corpora, the proof pipeline and the LaTeX layer.
 
 ## 7. Verification
 
 | check | what it proves |
 |---|---|
-| `test_math.py` | the oracle accepts a real proof and refuses a placeholder; every core and book gold compiles; prompt shapes (prelude, `:=` ending, empty attempt stays empty); the LaTeX report is ASCII-clean and a complete document |
-| `mathdata.py` / `mathbook.py` / `mathcomplex.py` | each corpus recompiles its own golds, runnable standalone |
-| `test_core.py` | the seam loads both checkpoint generations and the gate behaves |
-| `test_sync.py` | the decoder copy matches the base body, every seam export resolves |
-| `test_copyfix2.py` | the branch-owned retrieval index passes its battery |
+| `gates_test.py` | the oracle accepts a real proof and refuses a placeholder; every core and book gold compiles; prompt shapes (prelude, `:=` ending, empty attempt stays empty); the LaTeX report is ASCII-clean and a complete document |
+| `corpus/mathdata.py` / `corpus/mathbook.py` / `corpus/mathcomplex.py` | each corpus recompiles its own golds, runnable standalone |
+| `model/core_test.py` | the seam loads both checkpoint generations and the gate behaves |
+| `model/sync_test.py` | every seam export resolves, and every core module loads from the resolved base |
