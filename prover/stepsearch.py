@@ -134,6 +134,24 @@ def path_of(node, step):
     return list(node["path"]) + extra + [step]
 
 
+def shortlist(steps, scores=None, top=None):
+    """The ranked head, with the ladder appended.
+
+    The ladder is the leaf policy rather than one candidate among many. The first
+    rung sits 42 items down a 65-item list, so cutting to the ranked head removed
+    every rung: an arm could not do what the ladder does, and the comparison
+    between arms measured the cut instead of the ranking. Rungs ride at the
+    bottom, so a ranker still decides the order among the shapes.
+    """
+    top = MAX_CANDIDATES if top is None else top
+    kept = steps[:top]
+    rungs = [step for step in fast_ladder() if step not in kept]
+    out = kept + rungs
+    if scores is None:
+        return out, None
+    return out, list(scores[:len(kept)]) + [0.0] * len(rungs)
+
+
 def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
            project=None, rank=None, prelude=PRELUDE, ns=(),
            max_nodes=MAX_NODES):
@@ -172,8 +190,7 @@ def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
                 order = sorted(range(len(steps)), key=lambda i: -scores[i])
                 steps = [steps[i] for i in order]
                 scores = [scores[i] for i in order]
-            steps, scores = steps[:MAX_CANDIDATES], (
-                scores[:MAX_CANDIDATES] if scores is not None else None)
+            steps, scores = shortlist(steps, scores)
             for j, step in enumerate(steps):
                 tag = "d%dn%dj%d" % (depth, k, j)
                 batch.append({"tag": tag, "statement": statement,

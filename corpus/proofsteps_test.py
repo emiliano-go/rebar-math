@@ -73,43 +73,59 @@ end Foo
     decl = {"name": "t", "sig": "theorem t (n : Nat) : n + 0 = n",
             "ns": ["Foo"], "ctx": ["variable (n : Nat)"],
             "steps": ["simp", "ring"], "file": "F.lean"}
-    cases = proofsteps.cases_for(decl)
-    gate("one probe per step boundary", len(cases) == 2, len(cases))
-    gate("the first probe logs the state before any step",
-         cases[0]["path"] == [] and cases[0]["step"] == "skip", cases[0])
-    gate("the second probe replays only what precedes it",
-         cases[1]["path"] == ["simp"], cases[1])
+    source, marks = proofsteps.probe_source(decl)
+    gate("one declaration holds every state of a proof",
+         source.count("theorem probe_state") == 1,
+         source.count("theorem probe_state"))
+    gate("a state is logged before the first step and after each one",
+         len(marks) == 3 and 'STEPLOG "s0"' in source
+         and 'STEPLOG "s2"' in source, marks)
     gate("a probe carries the declaration's context",
-         decl["ctx"] == ["variable (n : Nat)"])
+         "variable (n : Nat)" in source and "namespace Foo" in source,
+         source.split("\n")[:8])
+    gate("a mark points at the log call it belongs to",
+         source.split("\n")[marks[0] - 1].strip().startswith('STEPLOG "s0"'),
+         source.split("\n")[marks[0] - 1])
 
-    result = {"cases": [
-        {"tag": "p0", "error": None, "closed": False, "goals": ["|- n + 0 = n"]},
-        {"tag": "p1", "error": None, "closed": True, "goals": []},
-    ]}
-    rows = proofsteps.pairs_from(decl, result)
-    gate("a pair is the state and the step that follows it",
-         len(rows) == 1 and rows[0]["step"] == "simp"
-         and rows[0]["next"] == "ring" and rows[0]["state"] == "|- n + 0 = n",
-         rows)
+    states = [{"goals": ["|- n + 0 = n"], "closed": False, "error": None},
+              {"goals": ["|- n = n"], "closed": False, "error": None},
+              {"goals": [], "closed": True, "error": None}]
+    rows = proofsteps.pairs_from(decl, states)
+    gate("a pair is a state and the step it is waiting for",
+         len(rows) == 2 and rows[0]["step"] == "simp"
+         and rows[1]["step"] == "ring"
+         and rows[0]["state"] == "|- n + 0 = n", rows)
+    gate("a state that closed leaves nothing to predict",
+         proofsteps.pairs_from(decl, [{"goals": [], "closed": True,
+                                       "error": None}]) == [])
+    gate("an error contributes nothing at or after it",
+         proofsteps.pairs_from(decl, [{"goals": ["|- x"], "closed": False,
+                                       "error": "unknown identifier"}]) == [])
+    gate("a state with no goals reported contributes nothing",
+         proofsteps.pairs_from(decl, [{"goals": [], "closed": False,
+                                       "error": None}]) == [])
 
-    stopped = {"cases": [
-        {"tag": "p0", "error": "unknown identifier", "closed": False,
-         "goals": []},
-    ]}
-    gate("a boundary that errored contributes nothing",
-         proofsteps.pairs_from(decl, stopped) == [])
-
-    closed_early = {"cases": [
-        {"tag": "p0", "error": None, "closed": True, "goals": []},
-    ]}
-    gate("a boundary that closed leaves nothing to predict",
-         proofsteps.pairs_from(decl, closed_early) == [])
-
-    empty = {"cases": [
-        {"tag": "p0", "error": None, "closed": False, "goals": []},
-    ]}
-    gate("a boundary with no goals reported contributes nothing",
-         proofsteps.pairs_from(decl, empty) == [])
+    raw = ('STATELOG "s0" |- n + 0 = n ENDSTATELOG\n'
+           'STATELOG "s1" |- n = n ENDSTATELOG\n'
+           'F.lean:12:4: error: unknown tactic\n')
+    got = proofsteps.probe_states(raw, [7, 9, 12])
+    gate("a state before an error survives it",
+         len(got) == 3 and got[0]["goals"] == ["|- n + 0 = n"]
+         and got[1]["goals"] == ["|- n = n"], got)
+    gate("the state an error reaches is dropped with its message",
+         got[2]["error"] == "unknown tactic", got[2])
+    gate("an error below the last log leaves every state intact",
+         proofsteps.probe_states(
+             'STATELOG "s0" |- a ENDSTATELOG\nF.lean:40:1: error: bad end\n',
+             [3])[0]["goals"] == ["|- a"])
+    gate("unsolved goals is not an error",
+         proofsteps.probe_states(
+             "F.lean:5:2: error: unsolved goals\n"
+             'STATELOG "s0" |- a ENDSTATELOG\n', [6])[0]["goals"] == ["|- a"])
+    gate("a goal that spans lines is kept whole",
+         proofsteps.probe_states(
+             'STATELOG "s0" |- f\n  x ENDSTATELOG\n', [9])[0]["goals"]
+         == ["|- f\n  x"])
 
     row = {"state": "|- n + 0 =\n  n", "step": "simp"}
     doc = proofsteps.document(row)

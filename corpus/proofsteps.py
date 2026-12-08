@@ -19,9 +19,10 @@ context is therefore reconstructed from the frames around the declaration and
 then *checked* - a declaration whose first replay errors is dropped, and the
 drop is counted rather than hidden.
 
-One compile per declaration returns all of its states, because each boundary is
-its own probe inside the same file: an import is the expensive part and this
-pays it once.
+One compile per declaration returns all of its states: the state log is a tactic,
+so it sits between the steps of the same ``by`` block, and the statement is
+elaborated once instead of once per boundary. An import is the expensive part,
+and a declaration costs a statement and its steps rather than their product.
 
 Usage:
     python corpus/proofsteps.py [--root ~/mathlib4/Mathlib] [--out DIR]
@@ -64,11 +65,10 @@ MAX_STEPS = 24
 #: before the compile is the difference between a corpus scan and a compile of
 #: nothing but one-liners.
 MIN_STEPS = 3
-#: Boundaries are probed independently, so a twenty-step proof becomes twenty
-#: declarations that each re-elaborate the same statement: the price of a
-#: declaration grows with the square of its step count. Ten boundaries bound it,
-#: and they are the states a search would actually stand on.
-MAX_PROBES = 4
+#: Steps replayed per declaration. The states are cheap now that they share one
+#: elaboration, but the proof still has to run, and a forty-step proof is a
+#: minute of elaborator for one declaration's worth of pairs.
+MAX_PROBES = 12
 MAX_CTX_LINES = 60
 
 
@@ -176,57 +176,111 @@ def declarations(path):
                "ctx": list(ctx), "steps": steps}
 
 
-def cases_for(decl, upto=None):
-    """One probe per step boundary: the prefix applied, then log the goals.
+def probe_source(decl, prelude=None):
+    """One declaration, its steps separated by a state log.
 
-    A probe is an independent declaration, so a step that fails to replay does
-    not disturb the boundaries before it - which is what lets a mis-split step
-    stop a declaration partway instead of discarding it.
+    The boundary-at-a-time version elaborated the statement once per boundary,
+    which made a twelve-step proof twelve statements - the square that kept the
+    corpus at a hundred pairs. A log is a tactic, so it can sit between the steps
+    of the same ``by`` block: the statement is elaborated once, each step runs
+    once, and the states fall out in order.
+
+    Returns the source and, for each state, the line its log call sits on. That
+    line is what tells an error the log could reach from one it could not.
     """
-    steps = decl["steps"] if upto is None else decl["steps"][:upto]
+    steps = decl["steps"][:MAX_PROBES]
+    head = steprun.rename(steprun.bare_statement(decl["sig"]), "probe_state")
+    # One element per line: the macro is a block and a mark computed against
+    # element positions would point into it rather than past it.
+    out = (prelude or steprun.DEFAULT_PRELUDE).rstrip("\n").split("\n")
+    out.extend(steprun.STEP_MACRO.strip("\n").split("\n"))
+    out.extend(decl["ctx"])
+    for name in decl["ns"]:
+        out.append("namespace %s" % name)
+    out.append(head + " := by")
+    marks = [len(out) + 1]
+    out.append('  STEPLOG "s0" [skip]')
+    for i, step in enumerate(steps):
+        for line in step.split("\n"):
+            out.append("  " + line)
+        marks.append(len(out) + 1)
+        out.append('  STEPLOG "s%d" [skip]' % (i + 1))
+    for name in reversed(decl["ns"]):
+        out.append("end %s" % name)
+    return "\n".join(out) + "\n", marks
+
+
+def probe_states(raw, marks):
+    """The state at each log call, cut where an error reached past one.
+
+    An error above a log call means the steps that log follows did not run, so
+    the state it would have described never existed. An error below the last
+    call is somebody else's problem - a stray ``end``, a declaration that comes
+    after this one - and leaves the states in front of it intact.
+    """
+    seen, closed, errors = {}, set(), []
+    buf = tag = None
+    for line in raw.splitlines():
+        hit = steprun.CLOSED_RE.search(line)
+        if hit:
+            closed.add(hit.group("tag"))
+            continue
+        opened = steprun.OPEN_RE.search(line)
+        if opened:
+            tag = opened.group("tag")
+            buf = [opened.group("body")]
+        elif buf is not None:
+            buf.append(line)
+        if buf is not None and steprun.END in line:
+            text = "\n".join(buf)
+            seen.setdefault(tag, []).append(
+                text[:text.rindex(steprun.END)].strip())
+            buf, tag = None, None
+            continue
+        err = steprun.ERROR_RE.match(line)
+        if err and err.group("msg").strip() != steprun.OPEN_GOALS:
+            errors.append((int(err.group("line")), err.group("msg")))
     out = []
-    for i in range(min(len(steps), MAX_PROBES)):
-        out.append({"tag": "p%d" % i, "statement": decl["sig"],
-                    "path": steps[:i], "step": "skip", "ns": decl["ns"]})
+    for i, line in enumerate(marks):
+        bad = [msg for at, msg in errors if at <= line]
+        if bad:
+            out.append({"goals": [], "closed": False, "error": bad[0]})
+            break
+        name = "s%d" % i
+        out.append({"goals": seen.get(name, []), "closed": name in closed,
+                    "error": None})
     return out
 
 
-def pairs_from(decl, result):
+def pairs_from(decl, states):
     """The (state, next step) pairs a replayed declaration supports.
 
-    A boundary contributes only when Lean reported goals for it and no error:
-    an error means the context or the split was wrong at that point, so the
-    state it would have produced is not one the next step ever saw. A boundary
-    that closed leaves nothing to predict and contributes nothing.
+    A state contributes only when Lean reported goals for it and the proof had
+    not already finished: a state with no goals leaves nothing to predict, and
+    one an error cut off never held a state the next step saw.
     """
     rows = []
-    steps = decl["steps"]
-    by_tag = {case["tag"]: case for case in result["cases"]}
-    for i in range(len(steps) - 1):
-        case = by_tag.get("p%d" % i)
-        if not case or case["error"] or case["closed"]:
+    steps = decl["steps"][:MAX_PROBES]
+    for i, state in enumerate(states):
+        if i >= len(steps):
             break
-        goals = case["goals"]
-        if not goals:
+        if state.get("error") or state["closed"] or not state["goals"]:
             break
         rows.append({"decl": decl["name"], "file": decl["file"], "i": i,
-                     "goals": len(goals), "state": goals[0],
-                     "all_goals": goals, "step": steps[i],
-                     "next": steps[i + 1]})
+                     "goals": len(state["goals"]), "state": state["goals"][0],
+                     "all_goals": state["goals"], "step": steps[i]})
     return rows
 
 
 def replay(decl, project=None, timeout=180, prelude=None):
-    """Compile every boundary of one declaration into a state."""
-    cases = cases_for(decl)
-    if not cases:
-        return {"rows": [], "seconds": 0.0, "elaborated": False}
-    proof = (prelude or steprun.DEFAULT_PRELUDE) + "".join(
-        line + "\n" for line in decl["ctx"])
-    got = steprun.run_steps(cases, project=project, timeout=timeout,
-                            prelude=proof)
-    first = got["cases"][0] if got["cases"] else None
-    return {"rows": pairs_from(decl, got), "seconds": got["seconds"],
+    """Compile one declaration and keep the state between each pair of steps."""
+    source, marks = probe_source(decl, prelude)
+    got = leancheck.compile_lean(
+        source, project=project if project is not None
+        else leancheck.default_project(), timeout=timeout)
+    states = probe_states(got["raw"], marks)
+    first = states[0] if states else None
+    return {"rows": pairs_from(decl, states), "seconds": got["seconds"],
             "elaborated": bool(first and not first["error"]),
             "error": (first or {}).get("error")}
 

@@ -1023,3 +1023,83 @@ window without repeating it is thousands of declarations, not 48. The builder's
 cost per declaration is the thing to attack first — the batched-probe design pays
 the import once per declaration and then re-elaborates the statement once per
 boundary, which is the square that makes thousands unreachable today.
+
+## Structure: the residue was mostly not problems (08/12/26)
+
+Round 2 left the denominator as a guess. It is now measured, one compile per row,
+the declaration and `skip` and nothing else: **3 of the 43 residue rows elaborate.**
+The other 40 name variables nobody bound — the `variable` block of the section they
+were cut out of — and Lean reports them as `unknown identifier`,
+`failed to synthesize instance of type class`, or `expected token`. They are not hard
+problems; they are not problems.
+
+The bench's own per-row check put that number at 10 and is wrong in the same
+direction the one-compile census was wrong: `Periodic.sub_eq'` carries
+`(h : Periodic f c) : f (c - x) = f (-x)` with `f`, `c` and `x` unbound, and the
+bench recorded no reason for it.
+
+On the three that elaborate:
+
+| row | ladder | control | zero-shot | step-corpus (106 pairs) |
+| --- | --- | --- | --- | --- |
+| `map_natCast_smul` | never | open | open | open |
+| `abs_le_one_iff` | 2 | closed | closed | closed |
+| `abs_sub_lt_of_lt_lt` | 2 | open | open | open |
+
+One closure, every arm, on a row the ladder closes too. So across every denominator
+this bench can offer — 27 rows (4 closed), 43 rows (4), 3 rows (1) — **no arm has
+ever closed anything the ladder could not**, and the objective's win condition, five
+of the 27, has no five to reach.
+
+### The arms could not reach their own leaf policy
+
+The candidate list for one real state is 65 steps long and the first rung sits at
+index 42. The arms keep the ranked head, `--top 5`, so **no arm was offered a single
+ladder rung**: the leaf policy the plan specifies was cut off before the search could
+try it. The comparison between arms was therefore measuring the cut, not the ranking.
+
+`stepsearch.shortlist` now appends the ladder after the ranked head, so a ranker
+still orders the shapes and the rungs are always reachable. Gates: 31/31.
+
+### Why the tail does not fall, in three rows
+
+Each row below is one of the three that elaborate, and its proof in Mathlib names
+what the step needed:
+
+- `map_natCast_smul` — proof is `simp only [Nat.cast_smul_eq_nsmul, map_nsmul]`.
+  Retrieval's top ten are all `map_*` siblings, ending with the declaration itself.
+  Neither needed lemma is offered. **Retrieval.**
+- `Periodic.sub_eq'` — proof is `simpa using h (-x)`, and retrieval's top hit *is*
+  `Function.Periodic.sub_eq'`. The candidate shapes are `rw [name]`, `simp [name]`,
+  `exact name`, so a lemma that closes a goal by application cannot be used.
+  **Candidate generation.**
+- `log_four_eq` — proof is `by norm_num [← log_rpow]`. The needed lemma is not
+  retrieved, and neither `norm_num [name]` nor a backward `← name` is a shape.
+  **Both.**
+
+### The corpus builder, made cheap
+
+The state log is a tactic, so it can sit between the steps of one `by` block: the
+statement is elaborated once instead of once per boundary. A declaration now costs a
+statement plus its steps rather than their product, and one declaration yields every
+state in it — `cardinalMk_lift_le_mul` gave 7 pairs from one compile where the old
+path gave 1.
+
+Three shards, 150 declarations, ~12 minutes: **586 pairs**, 3.9 per declaration,
+578 train / 8 held out. Training on it:
+
+| corpus | pairs | held-out step CE |
+| --- | --- | --- |
+| round 2 | 106 | 5.734 → 6.616 (memorises) |
+| this round | 586 | **6.729 → 2.449** |
+
+Four and a third nats on ten held-out windows: the model does learn the question once
+it is asked with enough documents, which is what round 2 could not show.
+
+### What this changes
+
+The bench cannot evaluate B, and the reason is structural rather than statistical:
+its residue is 93% statements that do not compile. The fix is the corpus that was
+just built — a declaration replayed from Mathlib has a statement known to elaborate,
+because its own proof ran in it. So the residue for the next measurement comes from
+`proofsteps`, not from a scan that cuts declarations out of their files.

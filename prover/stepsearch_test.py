@@ -142,6 +142,17 @@ def main():
     gate("the cheap rungs stay in it",
          "ring" in ss.fast_ladder() and "omega" in ss.fast_ladder())
 
+    shapes = ["rw [h]"] * 60
+    cut, _ = ss.shortlist(shapes, top=5)
+    gate("the leaf policy survives the cut",
+         any(step in ss.fast_ladder() for step in cut), cut[:8])
+    gate("the ranked head still comes first",
+         cut[:5] == shapes[:5] and len(cut) == 5 + len(ss.fast_ladder()),
+         len(cut))
+    head, scores = ss.shortlist(shapes, scores=list(range(60)), top=3)
+    gate("a score rides with the step it belongs to",
+         scores[:3] == [0, 1, 2] and len(scores) == len(head), scores[:6])
+
     print("STEPSEARCH-DONE %d/%d" % (TOTAL[0] - len(FAILS), TOTAL[0]))
     return 0 if not FAILS else 1
 
