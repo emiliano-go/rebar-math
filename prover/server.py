@@ -277,9 +277,10 @@ def do_prove(args):
 def do_ask(args):
     """Read the question, then check the statement the catalogue chose.
 
-    The ladder is search and it is tried first. A calculus statement has no
-    rung, so the catalogue's own proof is compiled as well: that is a fixed
-    proof, not a generated one, and a reply says which of the two landed.
+    A reading that carries a proof is compiled first: a carried proof is a
+    known result, so it is cheaper and more certain than searching for one.
+    The ladder runs only when nothing was carried, which is the arithmetic
+    case it exists for.
     """
     import leancheck
     import mathdata
@@ -295,9 +296,17 @@ def do_ask(args):
     project = resolve_project(args.get("project", "auto"))
     item = item_for(chosen["statement"], chosen.get("prelude", ""))
     timeout = float(args.get("timeout", 120))
+    payload.update({"chosen": chosen, "project": project or "core Lean"})
+    for hint in chosen.get("hints") or []:
+        source = mathdata.candidate_source(item, hint)
+        checked = leancheck.compile_lean(source, project=project, timeout=timeout)
+        if checked["ok"]:
+            payload.update({"solved": True, "via": "catalogue",
+                            "rung": "the catalogue's proof", "source": source,
+                            "seconds": checked["seconds"]})
+            return payload
     outcome = tactics.solve(item, project, timeout)
-    payload.update({"chosen": chosen, "project": project or "core Lean",
-                    "rung": outcome.get("rung"), "tried": outcome.get("tried"),
+    payload.update({"rung": outcome.get("rung"), "tried": outcome.get("tried"),
                     "rungs": outcome.get("rungs") or [],
                     "seconds": outcome.get("seconds"),
                     "solved": bool(outcome.get("solved"))})
@@ -306,14 +315,6 @@ def do_ask(args):
         payload["source"] = mathdata.candidate_source(item,
                                                       "by " + winner["tactic"])
         payload["via"] = "ladder"
-        return payload
-    for hint in chosen.get("hints") or []:
-        source = mathdata.candidate_source(item, hint)
-        if leancheck.compile_lean(source, project=project,
-                                  timeout=timeout)["ok"]:
-            payload.update({"solved": True, "via": "catalogue",
-                            "rung": "the catalogue's proof", "source": source})
-            return payload
     return payload
 
 
@@ -484,10 +485,15 @@ def text_ask(payload):
                         payload.get("seconds"),
                         project_label(payload.get("project"))))
     elif payload.get("via") == "catalogue":
+        took = "%.1f" % float(payload.get("seconds") or 0)
         lines.append("")
-        lines.append("The ladder has no rung for this one; the catalogue's "
-                     "proof closes it against %s."
-                     % project_label(payload.get("project")))
+        if payload.get("rungs"):
+            lines.append("The ladder did not close it; the catalogue's proof "
+                         "does, against %s in %s s."
+                         % (project_label(payload.get("project")), took))
+        else:
+            lines.append("The catalogue's proof closes it against %s in %s s."
+                         % (project_label(payload.get("project")), took))
     else:
         lines.append("")
         lines.append("Lean did not close it: the ladder tried %d rungs and the "
@@ -527,12 +533,15 @@ def text_unread(payload):
             verb = "is not a symbol" if len(others) == 1 else "are not symbols"
             parts.append("%s %s this catalogue knows" % (named, verb))
         if families:
+            shapes = []
+            for word in families:
+                shape = phrase.FAMILY_WORDS[word]
+                if shape not in shapes:
+                    shapes.append(shape)
             named = ", ".join("`%s`" % word for word in families)
             verb = "is a word I read" if len(families) == 1 else "are words I read"
-            parts.append("%s %s, but not in this shape: the only ones I turn "
-                         "into Lean are powers of $x$, as in "
-                         "`limit of x squared as x tends to 3`"
-                         % (named, verb))
+            parts.append("%s %s, but not in this shape: what I do turn into "
+                         "Lean is %s" % (named, verb, " and ".join(shapes)))
         return ("I cannot read %s as a statement: %s.\n\nA statement names its "
                 "objects and their relation, for example "
                 "`theorem claim (n : Nat) : n + 0 = n`."

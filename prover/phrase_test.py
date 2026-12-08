@@ -162,6 +162,34 @@ def main():
                       and reading["statement"].startswith("theorem "))
     gate("every reading is a theorem the ladder can take", all(shapes), shapes)
 
+    # -- the shapes whose proof is carried, not searched for -----------------
+    odd, _ = only("the sum of the first n odd numbers is n squared")
+    gate("an odd sum reads as a Finset sum",
+         odd is not None and "Finset.sum (Finset.range n)" in odd["statement"]
+         and "2 * k + 1" in odd["statement"], odd and odd["statement"])
+    gate("an odd sum carries the induction it needs",
+         odd is not None and any("induction n with" in hint
+                                 for hint in odd["hints"]),
+         odd and odd["hints"])
+    gate("an odd sum is one reading, not an arithmetic guess",
+         odd is not None and odd["type"] == "Nat" and odd["prelude"].strip()
+         == "import Mathlib", odd and odd["type"])
+
+    adding, _ = only("adding up the first n odd numbers gives n squared")
+    gate("the adding-up phrasing reads the same statement",
+         adding is not None and odd is not None
+         and adding["statement"] == odd["statement"],
+         adding and adding["statement"])
+
+    even, unknown = only("the sum of the first n even numbers is n squared")
+    gate("a sum it cannot read is refused and says why",
+         even is None and "sum" in unknown and "even" in unknown, unknown)
+
+    named = [word for word in phrase.FAMILY_WORDS
+             if not isinstance(phrase.FAMILY_WORDS[word], str)
+             or "`" not in phrase.FAMILY_WORDS[word]]
+    gate("every family word names the shape it reads", named == [], named)
+
     total = TOTAL[0]
     print("PHRASE-DONE %d/%d" % (total - len(FAILS), total))
     return 1 if FAILS else 0

@@ -105,10 +105,11 @@ tools instead of as CLI flags:
 
 `math_ask` is the conversational door. A person asks "is n times 1 still n?",
 and `prover/phrase.py` reads the sentence against a fixed catalogue of
-encodings: arithmetic over the naturals and the integers, lists,
-propositions, and the calculus shapes whose answer is a rule rather than a
-search. The reply quotes the statement it chose, so a wrong reading arrives
-as a statement to argue with instead of a verdict to trust:
+encodings: arithmetic over the naturals and the integers, lists, propositions,
+the calculus shapes whose answer is a rule rather than a search, and the closed
+forms of a sum, which are settled by induction and arrive with the induction
+that settles them. The reply quotes the statement it chose, so a wrong reading
+arrives as a statement to argue with instead of a verdict to trust:
 
     You asked: is n times 1 still n?
 

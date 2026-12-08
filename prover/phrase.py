@@ -152,10 +152,24 @@ LIMIT = re.compile(
     r"\s*(?:as\s+x\s+)?(?:tends\s+to|approaches|goes\s+to|\u2192|at)\s*(?P<at>-?\d+)",
     re.I)
 
-# Words whose shapes this module does read. A refusal that meets one of these
-# says the word was understood and the shape was not, which is a different
-# sentence from calling it unknown, and it points at the shape that would work.
-FAMILY_WORDS = ("limit", "limits", "derivative", "derivatives", "d/dx", "rate")
+# Words whose shapes this module does read, and the shape each one covers. A
+# refusal that meets one of these says the word was understood and the shape
+# was not, which is a different sentence from calling it unknown, and it points
+# at the shape that would work.
+FAMILY_WORDS = {
+    "limit": "a power of $x$, as in `limit of x squared as x tends to 3`",
+    "limits": "a power of $x$, as in `limit of x squared as x tends to 3`",
+    "derivative": "a power of $x$, as in `the derivative of x squared at 3`",
+    "derivatives": "a power of $x$, as in `the derivative of x squared at 3`",
+    "d/dx": "a power of $x$, as in `d/dx of x squared at 3`",
+    "rate": "a power of $x$, as in `the derivative of x squared at 3`",
+    "sum": "the first $n$ odd numbers, as in `the sum of the first n odd "
+           "numbers is n squared`",
+    "sums": "the first $n$ odd numbers, as in `the sum of the first n odd "
+            "numbers is n squared`",
+    "series": "the first $n$ odd numbers, as in `the sum of the first n odd "
+              "numbers is n squared`",
+}
 
 
 def reading(statement, latex, over, kind, confidence, note, prelude="",
@@ -238,6 +252,40 @@ def read_calculus(text):
     match = LIMIT.search(text)
     if match is not None:
         found.append(limit_reading(match))
+    return found
+
+
+ODD_SUM = re.compile(
+    r"(?:sum|total|adding\s+up|added\s+up)\s+(?:of\s+)?(?:the\s+)?"
+    r"(?:first\s+)?n\s+(?:odd|uneven)\s+(?:numbers?|integers?|terms?)"
+    r".{0,80}?(?:is|equals|gives|makes|=)\s*n\s*(?:\^\s*2|squared)",
+    re.I | re.S)
+
+#: Closed forms of a sum. These do not close by a tactic: the statement is about
+#: every n at once, so the proof is induction with the recurrence, and the
+#: catalogue carries it the way it carries the power rule.
+SERIES = [
+    (ODD_SUM,
+     "theorem claim (n : Nat) : Finset.sum (Finset.range n) "
+     "(fun k => 2 * k + 1) = n ^ 2",
+     "by\n"
+     "  induction n with\n"
+     "  | zero => simp\n"
+     "  | succ k ih => rw [Finset.sum_range_succ, ih]; ring",
+     "$\\sum_{k<n} (2k+1) = n^{2}$",
+     "each step adds the next odd number, and n^2 + (2n+1) = (n+1)^2, "
+     "so the sum is a proof by induction and not a tactic search"),
+]
+
+
+def read_series(text):
+    """Closed forms of a sum, which close by induction and not by a rung."""
+    found = []
+    for pattern, statement, proof, latex, why in SERIES:
+        if pattern.search(text):
+            found.append(reading(statement, latex, "\\mathbb{N}", "Nat",
+                                 "high", "", prelude="import Mathlib\n",
+                                 hints=[proof], why=why))
     return found
 
 
@@ -360,6 +408,9 @@ def read(text):
         return [reading(statement, "", "as written", "verbatim", "high",
                         "the question was already a Lean statement")], []
     found = read_calculus(raw)
+    if found:
+        return found, []
+    found = read_series(raw)
     if found:
         return found, []
     symbolic, unknown = read_symbolic(raw)

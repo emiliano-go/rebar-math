@@ -151,6 +151,13 @@ def main():
          "`limit` is a word I read" in refusal and "`sine`" in refusal
          and "not symbols this catalogue knows" in refusal, refusal)
 
+    shaped = server.text_unread(
+        {"question": "the sum of the first n even numbers is n squared",
+         "unknown": ["first", "even", "numbers", "sum"]})
+    gate("a known word points at the shape it does read",
+         "`sum` is a word I read" in shaped
+         and "the first $n$ odd numbers" in shaped, shaped[:90])
+
     # -- end to end, which needs Lean ---------------------------------------
     try:
         import rebar_paths
@@ -172,6 +179,9 @@ def main():
                             "arguments": {"question": "is n times 1 still n?"}}),
             ("tools/call", {"name": "math_ask",
                             "arguments": {"question": "what is the colour of the sky"}}),
+            ("tools/call", {"name": "math_ask",
+                            "arguments": {"question": "the sum of the first n "
+                                                      "odd numbers is n squared"}}),
         ])
         tools = answers[1]["result"]["tools"]
         names = sorted(one["name"] for one in tools)
@@ -213,6 +223,18 @@ def main():
              "`colour`" in denial and "`sky`" in denial, denial[:80])
         gate("a refusal is not a silent pass",
              refused.get("structuredContent", {}).get("solved") is None)
+
+        induction = answers[6]["result"]
+        proved = induction["content"][0]["text"]
+        gate("an induction shape comes back closed",
+             induction.get("structuredContent", {}).get("solved") is True
+             and "induction n with" in proved, proved[-140:])
+        gate("the carried proof is named as the reason",
+             induction.get("structuredContent", {}).get("via") == "catalogue"
+             and "catalogue's proof closes it" in proved)
+        gate("a carried proof is not searched for first",
+             "did not close it" not in proved and not
+             induction.get("structuredContent", {}).get("rungs"))
 
     total = TOTAL[0]
     print("SERVER-DONE %d/%d" % (total - len(FAILS), total))
