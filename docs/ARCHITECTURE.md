@@ -51,8 +51,10 @@ module table, and every suite sits next to what it tests.
 - The copy machinery is **copyfix2**: `ByteIndex`, `CopyGate`,
   `stream_hits` with sub-chunk store/retrieve timing, and the mixing
   helpers.
-- Checkpoints under `/data/ornith-byte/`: `rebar8_v7.pt` (base + gate in one
-  state dict) is the branch's default, `rebar8_v6_clean.pt` the clean base.
+- Checkpoints: `models/rebar8_v7.pt` ships in the repository (base + gate in
+  one state dict) and is the default, `rebar8_v6_clean.pt` is the clean base.
+  `REBAR_MODEL_DIR` overrides the directory. There is no fallback path
+  belonging to one machine, because that is how a clone came to have no model.
 
 **Seam policy.** `load_model` always builds `Rebar7`: a v7 checkpoint comes
 back with its trained gate, a v6 checkpoint leaves `copy_gate` at identity.
@@ -65,7 +67,7 @@ and runs it:
 | mode | command | used for |
 |---|---|---|
 | core | `~/.elan/bin/lean <file>` | `mathdata` (Nat / Int / Bool / Prop / List) and `mathbook` |
-| project | `<elan>/lake env lean <file>` in `/home/eclipse/mathlib4` | `mathcomplex` (reals, limits, derivatives) |
+| project | `<elan>/lake env lean <file>` in the Mathlib checkout | `mathcomplex` (reals, limits, derivatives) |
 
 It returns `{"ok", "available", "errors", "warnings", "exit", "seconds"}`.
 Only `error:` diagnostics fail a candidate - except that `sorry` and `admit`

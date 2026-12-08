@@ -8,7 +8,7 @@ Two things sit side by side here, and the difference matters.
 
 | | |
 |---|---|
-| The network | `Rebar7`: the base byte model with the copy gate folded in, 3.1M parameters, one checkpoint at `/data/ornith-byte/rebar8_v7.pt` |
+| The network | `Rebar7`: the base byte model with the copy gate folded in, 3.1M parameters, one checkpoint, committed at `models/rebar8_v7.pt` |
 | Vocabulary | 260 symbols: bytes 0 to 255, plus BOS, EOS, EOT and PAD |
 | Decode | `core.decode`: greedy or top-k continuation, streaming copy index carried across steps, no KV cache |
 | The judge | Lean 4.36 through elan, or a Mathlib project on toolchain `v4.37.0-rc2` |

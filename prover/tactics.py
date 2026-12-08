@@ -16,7 +16,7 @@ because a ladder tuned to its own corpus would measure the author, not the
 mechanism.
 
 Usage:
-    python tactics.py [--corpus math,book,complex] [--project /home/eclipse/mathlib4]
+    python tactics.py [--corpus math,book,complex] [--project PATH]
                       [--out research/results/tactics] [--latex] [--timeout 120]
 """
 
@@ -208,7 +208,7 @@ def main():
     ap.add_argument("--corpus", default="math,book,complex")
     ap.add_argument("--items", default="",
                     help="comma-separated ids; default = the whole corpus")
-    ap.add_argument("--project", default="/home/eclipse/mathlib4")
+    ap.add_argument("--project", default=leancheck.default_project())
     ap.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "research", "results", "tactics"))
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--mathlib-all", action="store_true",

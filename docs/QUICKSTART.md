@@ -17,11 +17,20 @@ From a clone to a LaTeX report of a failed proof attempt, on one CPU.
 The base model comes in as the `vendor/rebar` submodule, so clone with
 `--recurse-submodules` or run `git submodule update --init` afterwards.
 
+The weights are committed at `models/rebar8_v7.pt`, 12 MB, so the model
+arrives with the clone: no download, no account, nothing to assemble. The two
+things a clone does not carry are Lean and Mathlib, and `prover/setup.py`
+reports both with the command that installs each. `REBAR_MODEL_DIR`,
+`REBAR_MATHLIB_PROJECT` and `REBAR_LEAN` point the code at other locations when
+the defaults do not suit; nothing resolves through a path belonging to the
+machine this was written on.
+
 ## One command
 
 ```bash
 git clone --recurse-submodules https://github.com/emiliano-go/rebar-math
 cd rebar-math
+python3 prover/setup.py --smoke     # model, Lean, Mathlib, and a live generation
 python3 corpus/mathdata.py
 ```
 
@@ -84,9 +93,20 @@ report as unverified rather than as model failures.
 | `lake` fails without a parsable diagnostic | two processes sharing one lake workspace. The oracle retries once and then prefers the project's `.leanpath` cache, which bypasses lake entirely |
 | Every corpus gold compiles but the loop compiles nothing | that is the branch's measured result, not a broken install. `docs/MODEL.md` explains why |
 | No PDF after `--latex` | `pdflatex` is missing; `report.tex` is still written and can be compiled anywhere |
+| `model checkpoint missing` | the weights are committed; `git checkout -- models` restores them, and `python3 prover/setup.py` says what else is missing |
+| `no usable base checkout` | the `vendor/rebar` submodule is empty: `git submodule update --init --recursive` |
+| `ModuleNotFoundError: torch` | `python3 prover/setup.py --venv` builds a private interpreter with a CPU torch in `.venv` |
+
+## From a harness
+
+`prover/server.py` serves the same machinery over MCP on stdio, which is how a
+dsh session uses it: `math_status`, `math_check`, `math_ladder`, `math_prove`.
+`prover/serve` starts it with the checkout's own interpreter.
 
 ## Remove it
 
 The repository is self contained in its own directory. Lean lives in `~/.elan`,
-Mathlib in its own checkout, and the corpora are code, so removing the checkout
-removes the branch. Nothing was installed system wide.
+Mathlib in its own checkout, an interpreter built by `--venv` in `.venv`, and
+the corpora are code, so removing the checkout removes the branch. Nothing was
+installed system wide. A copy installed for a harness lives at
+`~/.local/share/rebar-math`, which is the only path outside the checkout.

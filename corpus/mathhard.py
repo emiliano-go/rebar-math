@@ -13,7 +13,7 @@ compile is discarded; the first that does becomes the item's gold proof.
 That keeps the bench honest without hand-checking my own Lean: the oracle
 decides which of my guesses is a proof.
 
-    python mathhard.py --verify [--project /home/eclipse/mathlib4]
+    python mathhard.py --verify [--project PATH]
 """
 
 import json
@@ -22,6 +22,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, os.pardir, "prover"))
+sys.path.insert(0, os.path.join(HERE, os.pardir, "model"))
 
 PRELUDE = "import Mathlib\n"
 OUT = os.path.join(os.path.dirname(HERE), "research", "results",
@@ -182,9 +184,12 @@ def items():
 
 
 def main():
-    project = "/home/eclipse/mathlib4"
+    import leancheck
+
+    project = None
     if "--project" in sys.argv:
         project = sys.argv[sys.argv.index("--project") + 1]
+    project = project or leancheck.default_project()
     if "--verify" in sys.argv:
         _resolve(project)
         return 0

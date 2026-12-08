@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Start the math model's MCP server with this checkout's interpreter.
+#
+# The harness spawns this beside a copy of the repository, so the script
+# resolves its own directory rather than trusting a working directory, and it
+# prefers a .venv inside the checkout (setup.py --venv builds one) so a
+# machine's own interpreter is never modified.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/.." && pwd)"
+
+if [ -x "$ROOT/.venv/bin/python" ]; then
+  PY="$ROOT/.venv/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+  PY="python3"
+else
+  echo "rebar-math: no python3 found; run: python3 prover/setup.py --venv" >&2
+  exit 127
+fi
+
+exec "$PY" "$HERE/server.py"

@@ -1,4 +1,4 @@
-"""Single seam onto the REBAR core the codegen branch builds on.
+"""Single seam onto the REBAR core the math branch builds on.
 
 The core lives in ``../rebar`` (the standard branch) and is imported here,
 so a core change lands in one place instead of in every script:
@@ -141,11 +141,13 @@ from rebarloop import RebarLoop  # noqa: E402
 from v5 import Rebar5  # noqa: E402
 from byte_agent.shards import TargetDataset  # noqa: E402
 
-DATA_ROOT = "/data/ornith-byte"
-GATE_CKPT = os.path.join(DATA_ROOT, "rebar8_copygate2.pt")   # streaming timing
-GATE_CKPT_V1 = os.path.join(DATA_ROOT, "rebar8_copygate.pt")  # tile timing
-V7_CKPT = os.path.join(DATA_ROOT, "rebar8_v7.pt")
-V6_CKPT = os.path.join(DATA_ROOT, "rebar8_v6_clean.pt")
+from rebar_paths import ckpt as _ckpt, model_dir as _model_dir
+
+DATA_ROOT = _model_dir()
+GATE_CKPT = _ckpt("rebar8_copygate2.pt")     # streaming timing
+GATE_CKPT_V1 = _ckpt("rebar8_copygate.pt")   # tile timing
+V7_CKPT = _ckpt("rebar8_v7.pt")
+V6_CKPT = _ckpt("rebar8_v6_clean.pt")
 
 __all__ = [
     "ByteIndex", "CopyGate", "DATA_ROOT", "GATE_CKPT", "GATE_CKPT_V1",

@@ -67,22 +67,45 @@ skipped and why (`REBAR_SKIPPED`). The architecture of record is
 - **No Mathlib, no reals.** The complex tier needs a Mathlib checkout. Core
   Lean cannot state a limit, so a host without that project cannot run those
   five statements at all.
-- **Nothing here trains.** Every number is a fixed checkpoint,
-  `/data/ornith-byte/rebar8_v7.pt`.
+- **Nothing here trains.** Every number is the checkpoint committed at
+  `models/rebar8_v7.pt`.
 
 ## Quick start
 
 ```bash
 git clone --recurse-submodules https://github.com/emiliano-go/rebar-math
 cd rebar-math
+python3 prover/setup.py --smoke     # the model, Lean, Mathlib: what is where
 python3 corpus/mathdata.py          # verify the 16 core gold proofs
 python3 run_suites.py --heavy       # every suite, the Lean one included
 ```
 
-The Lean side needs a toolchain and, for the complex tier, a Mathlib project:
-`~/.elan/bin/lean`, plus `/home/eclipse/mathlib4` or whatever you pass to
-`--project`. Step by step in [`docs/QUICKSTART.md`](docs/QUICKSTART.md). What
-each stage can and cannot close, in [`docs/MODEL.md`](docs/MODEL.md).
+The weights are committed (`models/rebar8_v7.pt`, 12 MB), so there is no
+download step for the model. A clone is missing two things that are not
+Python: Lean, which `prover/setup.py` reports and `--lean` installs through
+elan, and Mathlib, which only the complex tier needs and `--mathlib` clones.
+Everything runs on CPU; `--venv` builds a private interpreter with torch on a
+machine that has none. Paths resolve through `REBAR_MODEL_DIR`,
+`REBAR_MATHLIB_PROJECT` and `REBAR_LEAN`, then through this checkout. Step by
+step in [`docs/QUICKSTART.md`](docs/QUICKSTART.md), and what each stage can
+close in [`docs/MODEL.md`](docs/MODEL.md).
+
+## Use it from a harness
+
+`prover/server.py` speaks MCP over stdio, so a dsh session gets the model as
+tools instead of as CLI flags:
+
+| Tool | What it is |
+|---|---|
+| `math_status` | what is installed, with the path of each piece |
+| `math_check` | compile Lean source through the oracle |
+| `math_ladder` | the tactic ladder: search, and no model |
+| `math_prove` | the repair loop: generate, Lean judges, the errors go back in |
+
+`dsh-rebar/scripts/rebar-math-setup.sh` installs the checkout it is served
+from, and the row that starts it is in dsh-rebar's
+`packages/bundle/web-app/cordis.patch.yml`. A machine without that checkout
+fails that row alone, not the harness.
 
 ## How it is built
 

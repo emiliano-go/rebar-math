@@ -42,6 +42,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, os.pardir, "corpus"))
 sys.path.insert(0, os.path.join(HERE, os.pardir, "model"))
 sys.path.insert(0, os.path.join(HERE, os.pardir, "prover"))
+from rebar_paths import mathlib_project  # noqa: E402
 
 LINENO_RE = re.compile(r":(\d+):\d+: error(?:\([^)]*\))?: ")
 
@@ -86,7 +87,7 @@ def parse(argv):
                     default="both")
     ap.add_argument("--top", type=int, default=5)
     ap.add_argument("--mode", default="cosine")
-    ap.add_argument("--project", default="/home/eclipse/mathlib4")
+    ap.add_argument("--project", default=mathlib_project() or None)
     ap.add_argument("--limit", type=int, default=0,
                     help="only the first N items (smoke tests)")
     ap.add_argument("--bench", default="mathbench",

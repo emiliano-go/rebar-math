@@ -21,7 +21,7 @@ sentinel - so a prefilled table is indistinguishable from one the streaming
 decoder built itself.
 
 Usage:
-    python openbook.py [--golds 1] [--mathlib /home/eclipse/mathlib4]
+    python openbook.py [--golds 1] [--mathlib PATH]
                        [--out research/results/openbook]
 """
 
@@ -43,6 +43,7 @@ import mathcomplex  # noqa: E402
 import mathdata  # noqa: E402
 from core import load_model  # noqa: E402  (also puts the core on sys.path)
 from copyfix2 import ByteIndex  # noqa: E402
+from rebar_paths import ckpt, mathlib_project  # noqa: E402
 
 CHUNK = 2048          # bytes per prefill pass; position < 7 is skipped
 OVERLAP = 8           # one full key of context between chunks
@@ -164,8 +165,10 @@ def coverage(model, bidx, items):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", default="/data/ornith-byte/rebar8_v7.pt")
-    ap.add_argument("--mathlib", default="/home/eclipse/mathlib4/Mathlib")
+    ap.add_argument("--ckpt", default=ckpt())
+    ap.add_argument("--mathlib", default=(
+        os.path.join(mathlib_project(), "Mathlib") if mathlib_project()
+        else ""))
     ap.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "research", "results", "openbook"))
     args = ap.parse_args()
 

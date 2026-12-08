@@ -23,7 +23,7 @@ matters: the oracle closes it, retrieval never offered the name.
 
 Usage:
     python hybrid.py [--items lem_sin,lem_id] [--top 3]
-                     [--project /home/eclipse/mathlib4]
+                     [--project PATH]
                      [--out research/results/hybrid] [--latex] [--timeout 120]
 """
 
@@ -318,7 +318,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--items", default="")
     ap.add_argument("--top", type=int, default=3)
-    ap.add_argument("--project", default="/home/eclipse/mathlib4")
+    ap.add_argument("--project", default=leancheck.default_project())
     ap.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "research", "results", "hybrid"))
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--premises", choices=["lexical", "embed"],

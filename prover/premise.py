@@ -17,7 +17,7 @@ Nothing here parses Lean. The signature window is a heuristic; it is
 measured by recall@k against known lemma names, not trusted.
 
 Usage:
-    python premise.py --build [--root /home/eclipse/mathlib4/Mathlib]
+    python premise.py --build [--root PATH]
     python premise.py --query "HasDerivAt (fun x : ℝ => x^2) 6 3" [--top 10]
 """
 
@@ -27,6 +27,10 @@ import math
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                os.pardir, "model"))
+from rebar_paths import mathlib_project  # noqa: E402
 
 CACHE = os.environ.get("REBAR_PREMISE", "/tmp/rebar_premise.json")
 SCOPE_RE = re.compile(
@@ -274,7 +278,8 @@ def main():
     args = ap.parse_args()
 
     if args.build:
-        roots = args.root or ["/home/eclipse/mathlib4/Mathlib"]
+        roots = args.root or ([os.path.join(mathlib_project(), "Mathlib")]
+                          if mathlib_project() else [])
         if args.core_root and os.path.isdir(args.core_root):
             roots.append(args.core_root)
         data = build(roots, max_files=args.max_files,

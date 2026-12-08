@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "research"))
 
 import latexout  # noqa: E402
 import leancheck  # noqa: E402
+from rebar_paths import ckpt  # noqa: E402
 import mathbook  # noqa: E402
 import mathcomplex  # noqa: E402
 import mathdata  # noqa: E402
@@ -82,7 +83,7 @@ def main():
     # point: 8-gram keys collide across pages (measured 10/28 clean walks),
     # 16-gram keys are the specificity the core documents (25/28).
     import openbook as ob
-    model, _ck = ob.load_model("/data/ornith-byte/rebar8_v7.pt", dev="cpu")
+    model, _ck = ob.load_model(ckpt(), dev="cpu")
     model.key_order = 16
     bidx, info = ob.build_index(model, ob.gold_blob())
     page = "%s%s := %s" % (item.get("prelude", ""), item["statement"],
@@ -170,7 +171,8 @@ def main():
     import hybrid
     import mathlemma
     lem = [i for i in mathlemma.items() if i["id"] == "lem_id"][0]
-    sub = hybrid.stage2(lem, ["hasDerivAt_id"], "/home/eclipse/mathlib4", 120)
+    sub = hybrid.stage2(lem, ["hasDerivAt_id"],
+                        leancheck.default_project(), 120)
     gate("hybrid template closes with the gold name", sub["solved"],
          "%s / %s" % (sub["rung"], sub["tried"]))
 

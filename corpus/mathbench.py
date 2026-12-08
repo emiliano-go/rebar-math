@@ -15,7 +15,7 @@ against Mathlib and a pair that does not compile is dropped, not shipped
 ``mathlemma``).
 
 Usage:
-    python mathbench.py --verify [--project /home/eclipse/mathlib4]
+    python mathbench.py --verify [--project PATH]
 """
 
 import json
@@ -24,6 +24,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, os.pardir, "prover"))
+sys.path.insert(0, os.path.join(HERE, os.pardir, "model"))
 
 PRELUDE = "import Mathlib\n"
 OUT = os.path.join(os.path.dirname(HERE), "research", "results",
@@ -219,10 +221,12 @@ def items(verified=True):
     return [r for r in rows if r["id"] in done]
 
 
-def verify(project="/home/eclipse/mathlib4", verbose=True):
+def verify(project=None, verbose=True):
     """Compile every gold proof; record what passed and what was dropped."""
     import leancheck
     import mathdata
+
+    project = project or leancheck.default_project()
 
     verified, dropped = [], []
     for item in all_items():
@@ -244,7 +248,7 @@ def verify(project="/home/eclipse/mathlib4", verbose=True):
 
 
 def main(argv):
-    ap_project = "/home/eclipse/mathlib4"
+    ap_project = None
     if "--project" in argv:
         ap_project = argv[argv.index("--project") + 1]
     if "--verify" in argv:

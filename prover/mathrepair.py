@@ -33,6 +33,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, os.pardir, "corpus"))
 sys.path.insert(0, os.path.join(HERE, os.pardir, "model"))
 from core import decode, load_model  # noqa: E402
+from rebar_paths import ckpt, mathlib_project  # noqa: E402
 
 import latexout  # noqa: E402
 import leancheck  # noqa: E402
@@ -202,7 +203,7 @@ def summarize(results, args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", default="/data/ornith-byte/rebar8_v7.pt")
+    ap.add_argument("--ckpt", default=ckpt())
     ap.add_argument("--dev", default=None,
                     help="cpu or cuda; default = whatever is free")
     ap.add_argument("--rounds", type=int, default=3)
@@ -270,7 +271,7 @@ def main():
             blob = ob.gold_blob()
             args.book = {"files": 1, "bytes": len(blob), "cap_mb": None}
         elif args.openbook == "mathlib":
-            blob, args.book = ob.lean_blob(["/home/eclipse/mathlib4/Mathlib"])
+            blob, args.book = ob.lean_blob([os.path.join(mathlib_project(), "Mathlib")])
         else:
             blob, args.book = ob.lean_blob([args.openbook])
         args.index, built = ob.build_index(model, blob)

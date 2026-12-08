@@ -11,10 +11,16 @@ gold does not compile is dropped, not shipped (the codegen branch's
 verify-or-drop rule).
 
 Usage:
-    python mathlemma.py [--verify] [--project /home/eclipse/mathlib4]
+    python mathlemma.py [--verify] [--project PATH]
 """
 
+import os
 import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, os.pardir, "prover"))
+sys.path.insert(0, os.path.join(HERE, os.pardir, "model"))
 
 PRELUDE = "import Mathlib\n"
 
@@ -77,7 +83,7 @@ def main():
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify", action="store_true")
-    ap.add_argument("--project", default="/home/eclipse/mathlib4")
+    ap.add_argument("--project", default=leancheck.default_project())
     args = ap.parse_args()
     if not args.verify:
         for it in ITEMS:

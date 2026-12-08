@@ -25,12 +25,28 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, os.pardir, "model"))
+from rebar_paths import mathlib_project  # noqa: E402
 
 ELAN_LEAN = os.path.expanduser("~/.elan/bin/lean")
 ERROR_RE = re.compile(r"^(?P<file>.*?):\d+:\d+: error: (?P<msg>.*)$")
 WARN_RE = re.compile(r"^(?P<file>.*?):\d+:\d+: warning: (?P<msg>.*)$")
+
+
+def default_project():
+    """The local Mathlib project, or ``None`` for core Lean.
+
+    The tiers that begin ``import Mathlib`` need one; the simple tiers must
+    not have one, since Mathlib redeclares names they use. A caller asks for
+    what it wants by passing ``project``; this answers the common case, the
+    Mathlib named by ``REBAR_MATHLIB_PROJECT`` or cloned beside this repo.
+    """
+    return mathlib_project() or None
 
 
 def lean_binary():

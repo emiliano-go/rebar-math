@@ -3,7 +3,7 @@
 Stewart's limits and derivatives and Strang's matrix identities, stated over
 the reals - the tier core Lean cannot even state. Every item carries
 ``prelude = "import Mathlib\\n"`` and the oracle is run with
-``project=/home/eclipse/mathlib4`` so the import resolves.
+``project=<mathlib>`` so the import resolves.
 
 A statement is only offered to the repair loop once one of its candidate
 gold proofs compiles: ``python mathcomplex.py`` walks the candidates, keeps
@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(HERE, os.pardir, "prover"))
 import leancheck  # noqa: E402
 import mathdata  # noqa: E402
 
-PROJECT = "/home/eclipse/mathlib4"
+PROJECT = leancheck.default_project()
 MATHLIB = "import Mathlib\n"
 
 ITEMS = [
