@@ -439,33 +439,38 @@ cannot reach - those need a proof written, and no single application writes one.
 
 ### Depth, or expressiveness? (07/12/26)
 
-Two experiments split the blame for those eight.
+Three experiments split the blame for those eight.
 
 Deeper retrieval changes nothing: `bench_close.py --bench mathhard --top 10`
 returns the same 6/14 (ladder 6, retrieved 0, marginal 0), so depth is not the
 mechanism.
 
-An oracle retriever does move it - it splits the eight three ways. Handing each
-open goal its **gold** lemma as the only candidate, through the same six forms:
+An oracle retriever does move it. Handing each open goal its **gold** lemma as
+the only candidate, through the forms, separates the failures that look alike:
 
 | verdict | goals | who is at fault |
 |---|---|---|
-| closes, and retrieval missed the name | h11 | retrieval |
-| no underscore form closes it | h10 | the inventory's expressiveness |
+| closes on a plain `exact` application | h11 | retrieval: the name ranks outside the top 200 |
+| closes only once the inventory gained refine-with-assumption | h10 | the inventory, then retrieval: also outside the top 200 |
 | no form closes it even with the gold name | h01, h02, h03, h04, h09, h13 | nothing but a script |
 
-The middle row is worth naming precisely, because it looks like a name problem
-and is not. `pow_le_pow_left₀` takes the two local hypotheses as arguments:
-`exact pow_le_pow_left₀ _ _ _` fails with "don't know how to synthesize
-placeholder for argument `hab`" - the holes are not inferable from the goal -
-and every shorter arity fails on "typeclass instance problem is stuck". Only
-`exact pow_le_pow_left₀ hx h 3` compiles. A form that closes it must mention
-*local hypotheses by name*, which the six forms cannot do, and a form that
-guessed at them would be fitting the item rather than generalising.
+The middle row is the one worth naming, because it first read as an arity
+ceiling and was not. `pow_le_pow_left₀` takes the two local hypotheses as
+arguments: `exact pow_le_pow_left₀ _ _ _` fails with "don't know how to
+synthesize placeholder for argument `hab`", every shorter arity fails on
+"typeclass instance problem is stuck", and only `exact pow_le_pow_left₀ hx h 3`
+compiles - which names the hypotheses, so no `exact` form can generalise. What
+generalises is leaving the premises as holes and filling them from the context:
+`refine pow_le_pow_left₀ ?_ ?_ _ <;> assumption` closes it, with the last
+argument left for the goal to fix. Three such forms are in `STAGE2_RUNGS` now.
 
-So the retrieval architecture's honest ceiling here is one extra close (h11,
-6/14 to 7/14), and that is a recall fix rather than a design change. The other
-seven need proof terms built out of the local context: the model's job.
+Re-measured with nine forms, nothing inflates: the 47 stay at 42/47 lexical and
+44/47 encoder, and the hard bench stays 6/14. That is the honest shape of it -
+the inventory was a real gap, closing it moved no measured number, because both
+goals that a single application can now close need a name that neither retriever
+surfaces (h11 and h10 both rank outside the top 200). So the ceiling here is
+**8/14 (57%)**: 6 at the ladder plus those 2, and the remaining six need a proof
+term built out of the local context - the model's job.
 
 ## The inherited codegen harness
 

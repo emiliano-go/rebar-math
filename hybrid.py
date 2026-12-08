@@ -54,6 +54,15 @@ STAGE2_RUNGS = [
     ("exact L", "by exact %s"),
     ("exact L _", "by exact %s _"),
     ("exact L _ _", "by exact %s _ _"),
+    # ``exact L`` cannot reach a lemma whose premises live in the context: its
+    # holes are not inferable ("don't know how to synthesize placeholder for
+    # hab"), and naming them is item-specific. ``refine`` with the premises as
+    # holes and ``assumption`` to fill them is generic, and leaving the last
+    # argument a hole lets the goal fix it - ``refine L ?_ ?_ _ <;> assumption``
+    # closes what no ``exact`` arity could.
+    ("refine L ?_ asm", "by refine %s ?_ <;> assumption"),
+    ("refine L ?_ ?_ asm", "by refine %s ?_ ?_ <;> assumption"),
+    ("refine L ?_ ?_ _ asm", "by refine %s ?_ ?_ _ <;> assumption"),
     ("simpa using L _", "by simpa using %s _"),
     ("simp [L]", "by simp [%s]"),
     ("rw [L]", "by rw [%s]"),
