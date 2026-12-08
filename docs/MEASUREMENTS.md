@@ -716,3 +716,33 @@ measurable bottleneck is premise selection, and it is a ranking problem, which
 is the one job this model has not yet been asked to do.
 
 
+## What the residue actually needs (08/12/26)
+
+The residue is the 27 of 320 held-out declarations that one rung does not close.
+Eight of those are closed by some rung at all; the other 19 are closed by none
+of the ten. Read the eight by what Mathlib's own proof supplies:
+
+| proof head | count | the object it supplies |
+|---|---|---|
+| `by grind` | 4 | nothing - a rung the vocabulary already holds |
+| `by simp [a, b]`, `simp only [..]`, `simpa [x] using h` | 3 | two names |
+| `by aesop (add simp [..])` | 1 | a rule set |
+
+So half of the solvable residue is a rung and half is a *name* that no rung can
+supply. That is ReProver's premise-selection bottleneck measured on our own
+residue instead of quoted: the model's word can be right and the goal still
+stays open because `simp` needs to be told which lemma to use.
+
+Two checks on that reading:
+
+- **The 92%-by-`simp` figure is not an artifact of implicit binding.**
+  Re-emitting the same 320 declarations under `set_option autoImplicit false` -
+  which Mathlib sets in its own files and this harness does not - closes 294
+  with `simp` against the 293 recorded under the ladder, so the laxer setting
+  was not doing the work.
+- **The eight cannot be replayed outside their files.** Their statements mention
+  variables bound in the file's `variable` block, so re-emitted standalone they
+  implicit-bind to a different goal and fail even when handed the right names.
+  A premise experiment has to keep each declaration inside its file; that is a
+  constraint on the harness, not on the idea.
+
