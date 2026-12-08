@@ -515,15 +515,28 @@ def text_ask(payload):
 
 def text_unread(payload):
     """The refusal, with the word that caused it, so the next turn can fix it."""
+    import phrase
     question = payload.get("question") or ""
     unknown = payload.get("unknown") or []
-    if unknown:
-        named = ", ".join("`%s`" % word for word in unknown)
-        verb = "is not a symbol" if len(unknown) == 1 else "are not symbols"
-        return ("I cannot read %s as a statement: %s %s this catalogue "
-                "knows.\n\nA statement names its objects and their relation, "
-                "for example `theorem claim (n : Nat) : n + 0 = n`."
-                % (json.dumps(question), named, verb))
+    families = [word for word in unknown if word in phrase.FAMILY_WORDS]
+    others = [word for word in unknown if word not in phrase.FAMILY_WORDS]
+    if others or families:
+        parts = []
+        if others:
+            named = ", ".join("`%s`" % word for word in others)
+            verb = "is not a symbol" if len(others) == 1 else "are not symbols"
+            parts.append("%s %s this catalogue knows" % (named, verb))
+        if families:
+            named = ", ".join("`%s`" % word for word in families)
+            verb = "is a word I read" if len(families) == 1 else "are words I read"
+            parts.append("%s %s, but not in this shape: the only ones I turn "
+                         "into Lean are powers of $x$, as in "
+                         "`limit of x squared as x tends to 3`"
+                         % (named, verb))
+        return ("I cannot read %s as a statement: %s.\n\nA statement names its "
+                "objects and their relation, for example "
+                "`theorem claim (n : Nat) : n + 0 = n`."
+                % (json.dumps(question), "; ".join(parts)))
     return ("I cannot find a claim in %s: nothing there relates two sides.\n\n"
             "Say the relation, for example `n times 1 is n` or "
             "`theorem claim (n : Nat) : n + 0 = n`." % json.dumps(question))

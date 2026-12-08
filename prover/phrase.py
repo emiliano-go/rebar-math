@@ -152,6 +152,11 @@ LIMIT = re.compile(
     r"\s*(?:as\s+x\s+)?(?:tends\s+to|approaches|goes\s+to|\u2192|at)\s*(?P<at>-?\d+)",
     re.I)
 
+# Words whose shapes this module does read. A refusal that meets one of these
+# says the word was understood and the shape was not, which is a different
+# sentence from calling it unknown, and it points at the shape that would work.
+FAMILY_WORDS = ("limit", "limits", "derivative", "derivatives", "d/dx", "rate")
+
 
 def reading(statement, latex, over, kind, confidence, note, prelude="",
             hints=(), why=""):

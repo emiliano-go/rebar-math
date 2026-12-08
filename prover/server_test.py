@@ -145,6 +145,12 @@ def main():
     gate("plural agrees", server.plural(1, "round") == "1 round"
          and server.plural(2, "round") == "2 rounds")
 
+    refusal = server.text_unread({"question": "the limit of sine x over x is one",
+                                  "unknown": ["limit", "sine", "over"]})
+    gate("a refusal separates a known word from an unknown shape",
+         "`limit` is a word I read" in refusal and "`sine`" in refusal
+         and "not symbols this catalogue knows" in refusal, refusal)
+
     # -- end to end, which needs Lean ---------------------------------------
     try:
         import rebar_paths
