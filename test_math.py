@@ -228,6 +228,19 @@ def main():
     gate("bench_close scores the pipeline's rungs, rewrite included",
          "by rw [%s]" in bench_close.forms() and len(bench_close.forms()) >= 6,
          str(bench_close.forms()))
+    # the ladder had the same drift as the forms: eight hand-copied tactics
+    # while the pipeline had thirteen. Existential goals get witness rungs,
+    # because a witness cannot be invented - the hole stays a metavariable.
+    gate("bench_close runs the pipeline's own ladder",
+         len(bench_close.ladder(" : True")) == len(tactics.LADDER),
+         "%d vs %d" % (len(bench_close.ladder(" : True")),
+                       len(tactics.LADDER)))
+    gate("witness rungs are gated on an existential goal",
+         len(tactics.rungs_for(" : \u2203 x : \u211d, x ^ 2 = 4"))
+         == len(tactics.LADDER) + len(tactics.WITNESS_RUNGS)
+         and len(tactics.rungs_for(" : (3 : \u211d) + 4 = 7"))
+         == len(tactics.LADDER),
+         str(len(tactics.rungs_for(" : \u2203 x : \u211d, x ^ 2 = 4"))))
 
     print("TEST-MATH-DONE fails=%d" % len(FAILS))
     return 1 if FAILS else 0

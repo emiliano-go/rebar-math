@@ -42,8 +42,15 @@ sys.path.insert(0, HERE)
 
 LINENO_RE = re.compile(r":(\d+):\d+: error(?:\([^)]*\))?: ")
 
-LADDER = ("by decide", "by omega", "by ring", "by simp", "by positivity",
-          "by rfl", "by norm_num", "by linarith")
+def ladder(goal):
+    """The pipeline's own ladder, plus witness enumeration for existentials.
+
+    This used to be a hand-copied tuple of eight forms while ``tactics.LADDER``
+    has thirteen - the same drift that once hid ``rw [L]`` from the premise
+    forms, and it undercounted the ladder by exactly the rungs it lacked.
+    """
+    import tactics
+    return tuple("by " + script for _name, script in tactics.rungs_for(goal))
 
 
 def forms():
@@ -123,7 +130,7 @@ def failed_lines(raw):
 
 def close_item(goal, control, names, project, timeout=900):
     """Compile every attempt for one item; say which stage closed it."""
-    plan = [("ladder", rung) for rung in LADDER]
+    plan = [("ladder", rung) for rung in ladder(goal)]
     plan += [("retrieved", form % name) for name in names for form in forms()]
     src, marks = build(goal, control, plan)
     try:

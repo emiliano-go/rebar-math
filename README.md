@@ -406,6 +406,37 @@ mathematics gap - no rung constructs a witness - and that is the shape of what
 is missing: the ingredient is a *script*, not a premise. Writing one is the
 model's job, and this model does not write Lean at all.
 
+## The ladder was also a copy (07/12/26)
+
+The premise forms were a hand-copied inventory; so was the ladder. `bench_close`
+carried eight tactics while `tactics.LADDER` has thirteen, and the five it left
+out (`nlinarith`, `tauto`, `aesop`, `grind`, `simp_all`) closed four bench items
+on their own. Both inventories now come from `tactics`, and a suite gate fails
+if the bench's ladder is shorter than the pipeline's.
+
+The "witness gap" named as a next action was not a template gap.
+`exact ⟨_, by norm_num⟩` does not work: the hole is a metavariable, `norm_num`
+cannot invent a value, and Lean answers "unsolved goals" - measured, not
+assumed. What closes `∃ x, x² = 4` is a witness: `use 2 <;> norm_num`. So
+witness handling is enumeration over small numerals, four rungs at one compile
+each, gated on the goal containing `∃` so a non-existential goal pays nothing.
+It is search, not reasoning, and it would miss a goal whose witness is not a
+small numeral.
+
+Re-measured with the pipeline's own ladder:
+
+| bench | ladder | lexical | encoder | union | ladder-open |
+|---|---|---|---|---|---|
+| 47 simple pairs | 41/47 | 42/47 | **44/47** | 45/47 | 6 |
+| 14 script goals | 6/14 | 6/14 | 6/14 | 6/14 | 8 |
+
+This supersedes the counts above. The ladder is stronger than the copy said, so
+the goals that need a premise are six rather than ten: the encoder closes
+**3 of 6 (50%)** and lexical **1 of 6**. Per family on the 47, the encoder takes
+real analysis 9/12 (6 ladder + 3 retrieved); every other family closes at the
+ladder. On the 14 script goals retrieval closes **none of the eight** the ladder
+cannot reach - those need a proof written, and no single application writes one.
+
 ## The inherited codegen harness
 
 `codegen_corpus.py`, `codegen_corpus2.py`, `codegen_corpus3.py` (corpus

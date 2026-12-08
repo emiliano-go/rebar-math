@@ -57,6 +57,22 @@ LADDER = [
     ("simp_all", "simp_all"),
 ]
 
+# A witness cannot be invented. ``exact ⟨_, by norm_num⟩`` leaves the witness
+# position a metavariable and Lean answers "unsolved goals", so the only
+# mechanical answer is trying small numerals, one compile each. It is
+# enumeration, not reasoning, and it is gated on the goal's shape so the cost
+# lands only where the shape says it can pay: a non-existential goal gets none.
+WITNESS_RUNGS = [("witness %d" % n, "use %d <;> norm_num" % n)
+                 for n in range(4)]
+
+EXISTS = "\u2203"
+
+
+def rungs_for(statement):
+    """The ladder, plus witness enumeration when the goal is existential."""
+    extra = WITNESS_RUNGS if EXISTS in statement else []
+    return LADDER + extra
+
 
 def corpora():
     return {"math": mathdata.ITEMS, "book": mathbook.LEAN_ITEMS,
@@ -81,7 +97,7 @@ def solve(item, project, timeout, mathlib_all=False):
                                           item["statement"]))
     rungs = []
     t0 = time.time()
-    for name, script in LADDER:
+    for name, script in rungs_for(item["statement"]):
         src = mathdata.candidate_source(item, "by " + script)
         res = leancheck.compile_lean(src, project=project, timeout=timeout)
         rungs.append({"name": name, "tactic": script, "ok": res["ok"],
