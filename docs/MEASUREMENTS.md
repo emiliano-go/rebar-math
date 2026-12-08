@@ -1,0 +1,577 @@
+# Measurements
+
+The dated record behind the README. Each section is one measurement, in the
+order it was taken, on the corpus and date named in its heading. Every run's
+JSON is in [`research/results/`](../research/results/).
+
+## What the runs measured (07/12/26)
+
+| run | corpus | statements | proved | attempts | copy-gate bytes copied | wall |
+|---|---|---|---|---|---|---|
+| `mathA` | core, bare prompt | 6 | 0 | 24 | 991 | 260 s |
+| `mathB` | core, worked example in front | 6 | 0 | 24 | 1017 | 313 s |
+| `mathC` | Strang/Stewart items | 7 | 0 | 28 | 1282 | 350 s |
+| `mathD` | Mathlib tier | 5 | 0 | 5 | 426 | 46 s |
+
+24 statements, 81 attempts, **0 compile**; no item improved between round 1
+and round 2. The copy gate fires, but what it copies is Python and JSON
+fragments (`"modifiers .py ();`, `for =`) or nothing at all. A worked
+example in the prompt does not make it emit the example's proof - the
+gate's register for a proof is the wrong part of the context.
+
+The corpora are real: every gold in `mathdata`, `mathbook` and
+`mathcomplex` compiles under the oracle, including Mathlib statements
+(`ring`, `pow_pos`, `norm_num`, a limit law, `hasDerivAt_pow`). So the
+failure is the model's, not the harness's. `research/results/math{A,B,C,D}/report.tex`
+and the compiled PDFs carry every attempt with its Lean diagnostics.
+
+## Options B and C (07/12/26)
+
+Two answers to "then feed it something better", measured on the same 16 core
+statements unless noted.
+
+**C - a symbolic tactic ladder (`prover/tactics.py`).** A fixed, ordered ladder of
+generic tactics, one oracle call per rung, first close wins, no model at all.
+
+| ladder | statements | closed | per item | miss |
+|---|---|---|---|---|
+| corpus preludes as authored (13 rungs) | 28 | 27 (96.4%) | 3.2 s | the derivative |
+| Mathlib imported everywhere (13 rungs, goal renamed) | 28 | 27 (96.4%) | 9.0 s | the derivative |
+
+Wins by rung without `--mathlib-all`: `rfl` 8, `omega` 7, `simp` 4, `decide`
+3, `grind` 2, `ring`, `positivity`, `norm_num` 1 each - `grind` is in this
+core Lean and closes the two propositional items there. With Mathlib
+imported everywhere `tauto` takes those two instead, and the goal has to be
+renamed `rebar_check` because Mathlib already declares `add_zero` (without
+the rename every rung fails on the name clash). The corpus is solvable by
+search - a zero from the model is a property of the model, not of the task.
+The one statement search does not close is the derivative, which needs the
+specific lemma (`hasDerivAt_pow`) rather than any generic rung.
+
+**B - an open book of proofs (`prover/openbook.py`).** The same `ByteIndex`, the
+same gate, prefilled from a corpus of proven Lean, with a tight prompt that
+ends on `:=` so the boundary can meet a page.
+
+| keys | gate | stop at decl | book | passed |
+|---|---|---|---|---|
+| 8 | trained (g = 0.43) | no | golds | 0/16 (635 copy hits) |
+| 8 | pinned 0.9 | no | golds | 0/16 |
+| 8 | pinned 0.9 | no | none | 0/16 |
+| 16 | trained | no | golds | 0/16 |
+| 16 | pinned 0.9 | no | golds | 0/16 |
+| 16 | trained | yes | golds | 0/16 |
+| none | trained | no | none | 0/16 |
+| 16 | pinned 0.9 | **yes** | golds | **13/16** |
+
+Four layers, each measured separately:
+
+* reachability - statement tails that meet a page: gold book 28/28, a 3.3 MB
+  Mathlib book **3/28 at 8-gram keys and 0/28 at 16**;
+* fidelity - clean walks of a page the book certainly holds: **10/28 with
+  8-gram keys, 25/28 with 16**, which is exactly the ambiguity `pack_keys`
+  documents (`key_order=16` is its fix);
+* calibration - at the boundary the book answers the right byte (hit=1,
+  `' '`, `base_p = 0.003`, base top `0.84`) and the trained gate returns
+  `g = 0.432`. The mix gives the retrieved byte `g` and scales the rest by
+  `1-g`, so the copy wins only when `g > 0.456` - it misses by 0.024;
+* structure - even with a right byte, right keys and a pinned gate the copy
+  walks past the proof into the next theorem (`:= rfl` followed by
+  `theorem components_sum : ...`), and the file dies on the truncated
+  declaration. Cutting at the next declaration keyword is what makes the
+  13/16 cell compile.
+
+So B reproduces a page that is in the book, and nothing else. Its ceiling is
+the book's coverage, which for a real Mathlib corpus at specific keys is
+zero. `research/results/math{F..M}/report.tex` carry the attempts; `tactics_mathlib/`
+and `tactics/` carry both ladders.
+
+## The hybrid: ladder, then a retrieved premise in a template (07/12/26)
+
+C and B combined, with one codegen instinct kept: never compose text, substitute
+into a template. `prover/premise.py` indexes **176,459 theorem and lemma declarations**
+from Mathlib's 8,755 source files (namespace-qualified, statement text only -
+the lemma's own name is not a feature) in 4.6 s and scores a goal against them by
+idf-weighted token overlap. Three tokenizer decisions were made by measurement,
+not taste: numerals are dropped (a rare literal outranks the family lemma),
+unicode type sigils are normalised (`ℝ` meets `Real`, `√` meets `sqrt`), and
+single-letter binders are **kept** - dropping them looked right and measured
+worse on a controlled rebuild (recall@5 2/8 -> 0/8, @10 3/8 -> 1/8).
+
+Retrieval quality on its own, against known gold lemma names:
+
+| scoring | recall@1 | @3 | @5 | @10 |
+|---|---|---|---|---|
+| cosine | 0/8 | 0/8 | 2/8 | 3/8 |
+| coverage-normalised | 0/8 | 0/8 | 0/8 | 0/8 |
+
+The misses are structural rather than accidental: for "the derivative of sine",
+the composition rule `HasDerivAt.sin` shares the goal's entire vocabulary and
+outranks the lemma that applies, `Real.hasDerivAt_sin`.
+
+`corpus/mathlemma.py` is the tier this is measured on: eight statements whose proof is
+a single named lemma away, every gold verified before use (two golds were wrong
+on first writing and the oracle caught them). `prover/hybrid.py` runs the ladder, then
+substitutes each retrieved name into `exact L`, `exact L _`, `exact L _ _`,
+`simpa using L _`, `simp [L]`, `rw [L]`; where retrieval fails it re-runs with
+the gold name, which bounds what the templates can express.
+
+| configuration | items | closed | how |
+|---|---|---|---|
+| ladder alone | 8 | 2 | `decide` (Prime 2), `positivity` (x^2 >= 0) |
+| + retrieved premise, top 3 | 8 | +0 | retrieval offered no usable name |
+| + retrieved premise, top 5, corrected tokenizer | 5 | +1 | `exact hasDerivAt_id' _` |
+| + gold name (template ceiling) | 8 | +5 | every one closed with `exact L _` |
+| still open | 8 | 1 | `lem_pow` needs a three-step proof, not one application |
+
+So the plumbing is sound and premise retrieval is the binding constraint - the
+literature's "key bottleneck" claim, measured locally. Note the `lem_id` cell:
+the gold `hasDerivAt_id` was absent from the top five, but `hasDerivAt_id'` was
+there and proves the same goal, so recall@k of the *gold* name understates what
+retrieval is worth. Cost: a ladder sweep is 13 oracle calls (~33 s) on an item no
+rung closes; a template close is one or two (~5 s).
+
+Which codegen tricks transferred: **verify-or-drop** (two tier golds failed and
+were fixed before any measurement), **template plus rename** (the rung and the
+lemma name - the workhorse, five closes), and the **ledger** (every compile
+recorded, every stage labelled, a retrieved close flagged when the gold name was
+never offered). Which did not: **copy-and-rename of source** - a proof is not a
+file with renamable identifiers, and the tactic template already is the rename,
+so the suffix table has nothing to add once the name is known.
+
+## The encoder: premise selection with a dense scorer (07/12/26)
+
+The hybrid's ceiling was retrieval, so the scorer was replaced and nothing else:
+`prover/premise_emb.py` keeps the same 176,459-declaration index and the same
+`load/retrieve` interface, and embeds each signature instead of counting tokens.
+Two backends, both cached locally - `all-MiniLM-L6-v2` (22.7 M parameters, 384
+dimensions) and `potion-retrieval-32M` (a 32 M static retrieval model, 512
+dimensions, via `model2vec`). The name is still not a feature: only the
+statement text is embedded, so the recall numbers stay comparable.
+
+Throughput measured under the machine's real load (average 36 on 16 cores, so
+absolutely not a clean benchmark): MiniLM 88 short texts/s at 8 threads (65 at
+4 and at 16 - more threads oversubscribe), i.e. about 33 minutes for the whole
+index, which was stopped at 16,384 (9 %); the static model encodes the same
+176,459 signatures in **1.3 s**. So the encoder question is also a cost
+decision, and the static retriever is the one measured end to end.
+
+Recall@k of the gold lemma against the 176k-name pool, same eight statements,
+same scoring code - **these eight were too few, and the 47-pair bench below
+supersedes the numbers: the encoder's @5 is 6/47, not 3/8, and the lexical
+scorer's is 3/47.**
+
+| retriever | @1 | @3 | @5 | @10 |
+|---|---|---|---|---|
+| idf token overlap (`prover/premise.py`) | 0/8 | 0/8 | 2/8 | 3/8 |
+| static encoder, whole signature | **2/8** | **3/8** | **3/8** | **3/8** |
+| static encoder, conclusion only | 0/8 | 0/8 | 0/8 | 1/8 |
+| RRF fusion of encoder and tokens | 1/8 | 2/8 | 2/8 | 3/8 |
+
+What the encoder fixes is exactly what vocabulary lost: `Real.hasDerivAt_sin`
+and `Real.hasDerivAt_exp` are rank 1-2, because "the derivative of sine" and
+`HasDerivAt sin (cos x) x` share meaning, not spelling (`Complex.hasDerivAt_sin`
+- a different type - is what token overlap kept choosing). What it does not fix
+is family confusion: `hasDerivAt_pow` and `Nat.prime_two` still lose to
+near-duplicate relatives, and a static average cannot tell a generic instance
+from its special case. The ablations were affordable because the static index
+costs 1.3 s: my hypothesis that the conclusion alone would match better measured
+**0/8 at top 5**, so the binder context stays. One bookkeeping bug was worth
+finding: the item statement carries `theorem lem_sin`, and those two words
+pushed the right lemma out of the top six; stripping the declaration header (as
+the lexical scorer already did with its stop words) restored rank 1 for all four
+derivative and sqrt items.
+
+The closed count, on the five items whose proof is one lemma away:
+
+| stage-2 names | closed by retrieval |
+|---|---|
+| lexical top-3 | 0/5 |
+| lexical top-5 | 1/5 (a variant, `hasDerivAt_id'`) |
+| encoder top-5 | **4/5** |
+
+`research/results/hybrid_emb.json`: five items, five solved, four closed by a retrieved name
+(`by exact Real.hasDerivAt_sin _`, and the same shape for cos, exp, sqrt), one
+by the oracle (`lem_id`), 123 compiles, 263 s, gold-name recall 4/5. That is the
+claim the measurement was built to test: with a semantic retriever the pipeline's
+closed count is a function of the **encoder**, not of the template inventory -
+the templates were unchanged and closed four of five once the names arrived.
+
+## The honest denominator: 47 verified pairs (07/12/26)
+
+The 8-statement eval was too small, and widening it corrected the read.
+`corpus/mathbench.py` is 47 goals - Nat, Int, List, Set, Function, real analysis,
+Finset - each one lemma away from closure, each gold proof compiled against
+Mathlib before it counts (47/47 verified; the first pass dropped 7, and the
+proofs were fixed until they compiled, not until they looked right). Theorem
+names are neutral (`b07`, not `b_nat_mul_comm`) so a name cannot leak the
+answer into the query.
+
+| retriever | @1 | @3 | @5 | @10 | @5 95% CI |
+|---|---|---|---|---|---|
+| lexical, gold name | 1/47 | 3/47 | 3/47 | 4/47 | 2-17% |
+| lexical, same lemma any namespace | 2/47 | 5/47 | 5/47 | 6/47 | 5-23% |
+| static encoder, gold name | 3/47 | 6/47 | 6/47 | 8/47 | 6-25% |
+| static encoder, same lemma any namespace | 4/47 | 8/47 | **9/47** | 10/47 | 10-33% |
+
+The encoder is worth roughly twice the lexical scorer, and @5 is 13% (gold) or
+19% (family) - not the 38% the 8-statement set suggested. Both are weak exactly
+where the goal is a generic algebra identity (encoder: nat 0/15, int 0/4,
+list 0/8) and strongest on real analysis (5/12), which is the family the
+5-item tier was built from. The earlier "4/5 closed" result is real and is not
+representative.
+
+Two causes, both structural:
+
+- **the pool is polluted.** For `n * 1 = n` the encoder returned
+  `Rat.natCast_div_self` and `Cardinal.continuum_add_nat`; for
+  `a + b + c = a + (b + c)` it put `Mathlib.Tactic.Algebra.add_assoc_rev`
+  above `Nat.add_assoc`. Dropping `Mathlib.Tactic.`/`.Meta.`/`.Lean.`/`.Util.`
+  from the candidate list (as the numbers above do) is worth 1-3 items.
+- **a generic lemma answers a concrete goal.** `mul_one` proves `n * 1 = n` as
+  well as `Nat.mul_one`, and `hasDerivAt_id'` closed `lem_id` when
+  `hasDerivAt_id` was outside the top ten. The gold-name column under-counts
+  what the loop can use; the family column is a proxy for that, and only a
+  compile confirms it - which is why the hybrid's real metric stays the closed
+  count, not the rank.
+
+The implication for the loop: at @10 of 10/47 the hybrid needs a handful of
+candidate names per item and the compile ledger to keep only what closes -
+about one item in five, against the templates' 4/5 on the derivative tier. So
+the next measurement should score per family rather than pooled: a retriever
+that is 40% on analysis and 0% on `Nat` should be deployed where it is 40%.
+
+## Does the premise close? The 47 pairs, compiled (07/12/26)
+
+`bench_close.py` answers what `retrieval_bench.py` can only approximate, because
+a rank is not a proof. One Lean file per item: the verified gold proof first as a
+control, then the eight ladder rungs, then each retrieved name in the pipeline's
+own six template forms. One compile per item - a failing `example` does not abort
+the file - and every diagnostic is mapped back to the line that produced it, so
+each attempt is scored by the declaration it sits on. The control is what makes
+that sound: an item whose gold proof does not come back clean is recorded unknown
+rather than counted either way. It did not happen here - 0 unknown of 47 in both
+cells.
+
+| stage | lexical | encoder |
+|---|---|---|
+| closed | 38/47 | **41/47** |
+| ladder alone | 37/47 | 37/47 |
+| closed by a retrieved name | 1/47 | 4/47 |
+| marginal (ladder could not, retrieval did) | 1 | **4** |
+
+The headline misleads alone, because **the ladder closes 37 of 47**: every `nat`,
+`int`, `list` and `finset` goal here is one `omega`, `ring` or `simp` away, so
+retrieval has nothing to add where the goal is a computable identity. The
+denominator that means something is the ten items the ladder cannot close, seven
+of which are the analysis family:
+
+| family | ladder-open | closed by encoder |
+|---|---|---|
+| real | 7 | 4 |
+| set | 2 | 0 |
+| function | 1 | 0 |
+
+On goals that actually need a premise the encoder closes **4 of 10 (40%)** and
+lexical closes **1 of 10**, and all four are derivatives (`Real.hasDerivAt_sin`,
+`_cos`, `_exp`, `Real.sqrt_sq_eq_abs`) taken with `exact L _`. Exactly one
+template form ever wins; `rw [L]`, `simp [L]` and `simpa using L _` closed
+nothing here. The open set and function items are retrieval misses rather than
+template failures: `b28` is `s ∩ t = t ∩ s`, where the gold `Set.inter_comm`
+never reached the top five.
+
+A note on the rung inventory: the first version of this file duplicated five
+forms by hand and left out `rw [L]`, which the pipeline has. That would have
+under-counted silently, so the list is imported from `hybrid.STAGE2_RUNGS` now
+and a suite gate fails if a rewrite form disappears again. Re-measuring with it
+changed no close - the missing rung was a correctness bug, not a lost item.
+
+Two measurements now agree: the encoder is the better scorer (three marginal
+closes to one after the scoring fix below) and its usefulness is family-shaped,
+not uniform. The loop should not ask it for `Nat` identities.
+
+## Coverage, the scoring fix, and the complex bench (07/12/26)
+
+Three defects, each found by measuring rather than by reading:
+
+- **The index never held whole families.** `List.length_append` and ten other
+  gold lemmas were reported as retrieval misses when they had not been indexed
+  at all. The extractor matched `^theorem`/`^lemma`, so every declaration
+  written `@[simp, grind =] theorem length_append ...` was invisible - a large
+  share of both Mathlib and core. Allowing attribute blocks and modifiers, and
+  adding the toolchain's `src/lean` root (core, where the list algebra lives),
+  takes the index from 176,459 to **239,004** declarations and the bench's
+  uncovered gold names from 11 to 4.
+- **The pool message was a literal.** `retrieval_bench` printed "pool 176,459
+  declarations" from the format string while querying whatever index was
+  loaded. It reports the loaded size now.
+- **Attempts were scored by their first line.** `bench_close` marked only the
+  opening line of each attempt, so a multi-line proof that failed on its second
+  tactic line looked clean. That reported the hard bench's `Tendsto` goals as
+  closed by `decide`, which cannot close them. Each attempt owns a line span
+  now; one of the encoder's four marginal closes on the 47 was that artefact.
+
+Recall after the fix (47 pairs, gold name and same-lemma-any-namespace):
+
+| retriever | @1 | @3 | @5 | @10 | @5 95% CI |
+|---|---|---|---|---|---|
+| lexical, gold | 1/47 | 4/47 | 5/47 | 7/47 | 4.6-22.6% |
+| lexical, family | 2/47 | 8/47 | 9/47 | 11/47 | 10.4-32.5% |
+| encoder, gold | 5/47 | 7/47 | 7/47 | 10/47 | 7.4-27.7% |
+| encoder, family | 6/47 | 10/47 | **13/47** | 16/47 | 16.9-41.8% |
+| union, family | | | **19/47** | | |
+
+Encoder family@5 is 13/47 (28%) and the union of both retrievers is 19/47 (40%);
+by family it is finset 2/2, function 1/1, real 5/12, list 2/8, nat 2/15, set
+1/5, int 0/4. Closure on the same 47: lexical 38 (ladder 37 + 1), encoder 40
+(ladder 37 + 3), union 41.
+
+### The complex bench
+
+`corpus/mathhard.py` is fourteen goals from the same books that need a script - a
+continuity argument for a limit, a chain rule, an induction, an integral - each
+verified before it counts, with several candidate proofs per item so the oracle
+picks the one that compiles (14/14).
+
+| stage | closed |
+|---|---|
+| ladder alone | 5/14 |
+| plus encoder-retrieved names | 5/14 |
+| plus lexical-retrieved names | 5/14 |
+
+The ladder takes h05, h06, h14 (`decide`), h07, h12 (`simp`). Nine stay open:
+both limit goals that need `Continuous.tendsto` plus arithmetic, the chain rule,
+the polynomial derivative, the witness construction (`∃ x, x ^ 2 = 4`), the two
+inequalities, and the induction.
+
+**Retrieval adds nothing here.** Six template forms can apply one name, and none
+of these goals is one application away. h08 is a template gap rather than a
+mathematics gap - no rung constructs a witness - and that is the shape of what
+is missing: the ingredient is a *script*, not a premise. Writing one is the
+model's job, and this model does not write Lean at all.
+
+## The ladder was also a copy (07/12/26)
+
+The premise forms were a hand-copied inventory; so was the ladder. `bench_close`
+carried eight tactics while `tactics.LADDER` has thirteen, and the five it left
+out (`nlinarith`, `tauto`, `aesop`, `grind`, `simp_all`) closed four bench items
+on their own. Both inventories now come from `tactics`, and a suite gate fails
+if the bench's ladder is shorter than the pipeline's.
+
+The "witness gap" named as a next action was not a template gap.
+`exact ⟨_, by norm_num⟩` does not work: the hole is a metavariable, `norm_num`
+cannot invent a value, and Lean answers "unsolved goals" - measured, not
+assumed. What closes `∃ x, x² = 4` is a witness: `use 2 <;> norm_num`. So
+witness handling is enumeration over small numerals, four rungs at one compile
+each, gated on the goal containing `∃` so a non-existential goal pays nothing.
+It is search, not reasoning, and it would miss a goal whose witness is not a
+small numeral.
+
+Re-measured with the pipeline's own ladder:
+
+| bench | ladder | lexical | encoder | union | ladder-open |
+|---|---|---|---|---|---|
+| 47 simple pairs | 41/47 | 42/47 | **44/47** | 45/47 | 6 |
+| 14 script goals | 6/14 | 6/14 | 6/14 | 6/14 | 8 |
+
+This supersedes the counts above. The ladder is stronger than the copy said, so
+the goals that need a premise are six rather than ten: the encoder closes
+**3 of 6 (50%)** and lexical **1 of 6**. Per family on the 47, the encoder takes
+real analysis 9/12 (6 ladder + 3 retrieved); every other family closes at the
+ladder. On the 14 script goals retrieval closes **none of the eight** the ladder
+cannot reach - those need a proof written, and no single application writes one.
+
+### Depth, or expressiveness? (07/12/26)
+
+Three experiments split the blame for those eight.
+
+Deeper retrieval changes nothing: `bench_close.py --bench mathhard --top 10`
+returns the same 6/14 (ladder 6, retrieved 0, marginal 0), so depth is not the
+mechanism.
+
+An oracle retriever does move it. Handing each open goal its **gold** lemma as
+the only candidate, through the forms, separates the failures that look alike:
+
+| verdict | goals | who is at fault |
+|---|---|---|
+| closes on a plain `exact` application | h11 | retrieval: the name ranks outside the top 200 |
+| closes only once the inventory gained refine-with-assumption | h10 | the inventory, then retrieval: also outside the top 200 |
+| no form closes it even with the gold name | h01, h02, h03, h04, h09, h13 | nothing but a script |
+
+The middle row is the one worth naming, because it first read as an arity
+ceiling and was not. `pow_le_pow_left₀` takes the two local hypotheses as
+arguments: `exact pow_le_pow_left₀ _ _ _` fails with "don't know how to
+synthesize placeholder for argument `hab`", every shorter arity fails on
+"typeclass instance problem is stuck", and only `exact pow_le_pow_left₀ hx h 3`
+compiles - which names the hypotheses, so no `exact` form can generalise. What
+generalises is leaving the premises as holes and filling them from the context:
+`refine pow_le_pow_left₀ ?_ ?_ _ <;> assumption` closes it, with the last
+argument left for the goal to fix. Three such forms are in `STAGE2_RUNGS` now.
+
+Re-measured with nine forms, nothing inflates: the 47 stay at 42/47 lexical and
+44/47 encoder, and the hard bench stays 6/14. That is the honest shape of it -
+the inventory was a real gap, closing it moved no measured number, because both
+goals that a single application can now close need a name that neither retriever
+surfaces (h11 and h10 both rank outside the top 200). So the ceiling here is
+**8/14 (57%)**: 6 at the ladder plus those 2, and the remaining six need a proof
+term built out of the local context - the model's job.
+
+### Four probes on the two closable goals (07/12/26)
+
+h10 and h11 are the only complex-bench goals a single application can close, and
+neither retriever surfaces their lemma. Four probes, each run rather than
+reasoned about:
+
+| probe | h10 `pow_le_pow_left₀` | h11 `tendsto_one_div_add_atTop_nhds_zero_nat` |
+|---|---|---|
+| a deeper candidate list (`--top 10`) | still open | still open |
+| query respelled in ASCII words | > 200 | > 200 |
+| spelling unified (`𝕜`→`ℝ`, `𝓝`→`nhds`, `Filter.` dropped) | > 3000 | **615 → 330** |
+| signature cleaned of its proof body | > 5000 | 619 → 615 |
+
+Depth is not the mechanism. Notation is not the mechanism. Two hypotheses that
+looked likely, and both died on contact.
+
+The cleaning probe did find a real defect on the way. A signature ended at
+`:=`, and an equation-compiler body has none, so `pow_le_pow_left₀` was indexed
+as
+
+    [PosMulMono M₀] [MulPosMono M₀] (ha : 0 ≤ a) (hab : a ≤ b) : ∀ n, a ^ n ≤ b ^ n
+      | 0 => by simp | 1 => by simpa using hab | n + 2 => by simpa only [pow_succ'] ...
+
+- a signature whose vector was mostly `by simp`. Ending it at the first match arm
+fixes that (12,752 of 239,004 signatures still carry a body, mostly `fun` terms
+inside types, which belong there). Re-embedding the cleaned index moved that
+rank by four places and changed nothing measured: closure stays 42/47 lexical,
+44/47 encoder, 45/47 union, the complex bench stays 6/14, union recall@5 stays
+19/47.
+
+The signatures were not what was wrong, and the two failures differ:
+
+- h11's signature is clean and says what the goal says, in another spelling -
+  `{𝕜 : Type*}` with four typeclass binders against a monomorphic goal over `ℝ`.
+  Unifying the spelling halves its rank, 615 → 330, which is still nowhere near
+  a top five that already holds the NNRat twin of the lemma.
+- h10's signature is schematic (`∀ n, a ^ n ≤ b ^ n`) where the goal is an
+  instance (`x ^ 3 ≤ y ^ 3`). No respelling touches it: the encoder is being
+  asked to see an instantiation, and a token-vector model cannot.
+
+So 8/14 is an oracle ceiling and not a reachable one - reaching either goal
+means ranking past 330 (h11) or 5000 (h10), and six forms over 330 names is 1,980
+compiles for one goal. What the remaining eight need is a writer, not a
+retriever.
+
+## The model stage closes nothing (07/12/26)
+
+`mathrepair.py --corpus hard` runs the branch's actual loop, statement in,
+bytes out, Lean as the judge, diagnostics fed back, over the fourteen script
+goals, with Mathlib imported:
+
+| | value |
+|---|---|
+| attempts | 56 (14 goals × 2 rounds × 2 candidates) |
+| closed | **0 / 14** |
+| improved by a repair round | **0** |
+| copy-gate hits | 2,692 |
+| wall clock | 661 s, CPU |
+
+So the full stack is **6 / 14**, not 8: the ladder closes six, and the model
+adds none. Repair rounds change nothing because a repair needs the diagnostics
+to contain something worth copying, and the attempts are blank or Python-shaped
+before any feedback arrives, the same shape the first core-corpus smoke run
+measured (0 of 3).
+
+Two renderer defects surfaced with it, both caught by the oracle-free gate:
+the report crashed on a corpus item with no `latex` field, and it transliterated
+Lean (`⟨2, by norm_num⟩` became `<2, by norm_num>`), which misrepresents the
+proof. Listings are now Unicode-faithful and typeset through lstlisting's
+`literate` table; the document compiles with pdflatex (lualatex has no font
+metrics on this host and xelatex has no format file), and a gate fails if a
+corpus character is missing from the table: it caught `∘`.
+
+### The library already searched (07/12/26)
+
+The pipeline selects a premise by embedding similarity and then applies it
+through six textual forms. Lean ships searchers that select premises by
+unification against the goal instead, `exact?`, `apply?`, `gcongr`, `bound`, and the branch never called one. Measured one tactic at a time, one compile
+each, on the eight hard goals the pipeline leaves open:
+
+| goal | its gold proof | what closes it | time |
+|---|---|---|---|
+| h03 chain rule | 6 plies, `have`/`simpa` | `apply?` | 8 s |
+| h04 `d/dx (3x³+2x)` | 8 plies, `have`/`simpa` | `apply?` | 8 s |
+| h09 `0 ≤ x²+2x+1` | 1 ply with a hint term | `nlinarith [sq_nonneg (x + 1)]` | 2 s |
+| h10 `x³ ≤ y³` | 1 ply | `gcongr`, `bound` (also `exact?` 7 s) | 2 s |
+| h13 `Σ i = n(n-1)/2` | 7 plies, induction | `apply?` | 12 s |
+| h11 `1/(n+1) → 0` | 1 ply | nothing, `exact?`/`apply?` exhaust 200k heartbeats |, |
+| h01, h02 limits | 5 plies | nothing tried, `continuity`, `fun_prop`, `apply?` all fail |, |
+
+Four of the eight fall to a single call. Nothing about h03, h04 or h13 needed a
+script written: the library already holds the composed lemma, the chain-rule
+instance, the derivative of a monomial, the closed form of the sum, and
+`apply?` enumerates candidate conclusions with discrimination trees until one
+unifies. Their gold proofs are 6, 8 and 7 plies of `have`/`simpa`/`induction`,
+which is what *writing* that lemma costs, not what applying it costs.
+
+That retracts the previous subsection's conclusion. "The other six need a proof
+term composed from local hypotheses, the model's job" is measured wrong for
+four of them: the embedding retriever ranked the lemma at 615 or past 5000
+where `apply?` walks the environment and finds it.
+
+Two measurement notes, because the first version of this probe lied. Running
+twenty-five tactics in one file and attributing diagnostics by line reported
+`exact?` and `apply?` closing all eight goals. A failed search can leave the
+goal unsolved, and that diagnostic does not reliably land inside the attempt's
+line range, so successes were invented. Every number above comes from a
+one-tactic file; in that form `exact?` on h01, h02, h09 and h11 does not close, it exhausts 200,000 heartbeats.
+
+What remains is small. h01 and h02 are `Tendsto` goals, where both `continuity`
+and `fun_prop` fail because `continuity` delegates to `aesop` and no ℝ-limit
+rules are registered for it; their gold is two plies, `have h : Continuous f :=
+by continuity` then `simpa using h.tendsto a`. h11 needs its lemma by name and
+`exact?` times out before reaching it. So the measured route to 13/14 is a
+search rung placed *last* (2-12 s, paid only by goals the cheap rungs fail),
+hint enumeration for `nlinarith`, and one continuity-to-`Tendsto` macro. None of
+it needs the model.
+
+### The search stage, measured (07/12/26)
+
+The probe became a stage. `hybrid.stage3` runs only after the ladder and every
+retrieved-name template have failed, cheapest rung first:
+
+    gcongr, bound, apply?, exact?, then nlinarith with an enumerated hint
+
+The hint grammar is built from the goal's own real variables - `sq_nonneg v`,
+`sq_nonneg (v ± 1)` - because `nlinarith` can check a hint but cannot invent
+one. `bench_close` runs the same inventory through `hybrid.search_rungs`, so
+the bench and the pipeline cannot drift.
+
+The hard bench, stage by stage:
+
+| stage | goals | n |
+|---|---|---|
+| ladder | h05 `rfl`, h06 `decide`, h07 `simp`, h08 witness, h12 `simp`, h14 `rfl` | 6 |
+| search | h03 `apply?`, h04 `apply?`, h09 `nlinarith [sq_nonneg (x + 1)]`, h10 `gcongr`, h13 `apply?` | 5 |
+| open | h01, h02, h11 | 3 |
+
+**6/14 → 11/14** for 292.9 s against 64.4 s - the search stage is paid only by
+the goals the cheap stages fail, at 2-12 s each. The five it adds are the five
+this branch had written off as needing a proof script: the chain rule, the
+polynomial derivative, the inequality that needed a squared hint, the monomial
+power inequality, and the seven-ply induction sum. `retrieved` is still 0, so
+the conclusion is unchanged and now sharper: a name chosen by embedding
+similarity closes nothing here, and Lean's own search closes five - because it
+unifies against the goal instead of comparing 512 numbers.
+
+The 47-pair bench moves the same way: 44/47 to **47/47**, the three it adds
+(b34, b36, b41) all closed by `apply?`, at 586.5 s against 301.9 s. The search
+stage does not only rescue hard goals - it closes the three items the encoder's
+top five never contained.
+
+What stays open is the honest remainder. h01 and h02 are `Tendsto` goals where
+`continuity` delegates to `aesop` with no real-limit rules registered, and
+their gold is two plies (`have h : Continuous f := by continuity` then
+`simpa using h.tendsto a`). h11 needs its lemma by name and `exact?` does not
+reach it inside 200,000 heartbeats. Both need a different lever - a two-ply
+macro, and a goal printed in the library's own spelling - not a better
+retriever.
+
