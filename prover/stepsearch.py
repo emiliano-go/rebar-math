@@ -153,9 +153,16 @@ def shortlist(steps, scores=None, top=None):
 
 
 def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
-           project=None, rank=None, prelude=PRELUDE, ns=(),
-           max_nodes=MAX_NODES):
+           project=None, rank=None, prelude=PRELUDE, ns=(), ctx=(),
+           prefix=(), max_nodes=MAX_NODES):
     """Breadth-first over states until every goal is closed or the budget ends.
+
+    ``prefix`` is the tactics already applied when the search starts. All of the
+    harness until now began at a blank proof of a statement cut out of a file,
+    which meant the search had to invent the whole proof or nothing; a proof that
+    already got somewhere is the more honest start, and its statement has
+    elaborated once already because the prefix ran in it. The prefix stays on the
+    path, so a finished proof is the whole proof rather than the last move of one.
 
     ``rank(state, steps)`` returns one score per candidate, higher meaning more
     promising. It reorders the candidates and, more to the point, it sets each
@@ -166,8 +173,8 @@ def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
     project = project if project is not None else leancheck.default_project()
     t0 = time.time()
     root = steprun.run_steps(
-        [{"tag": "root", "statement": statement, "path": [], "step": "skip",
-          "ns": ns}],
+        [{"tag": "root", "statement": statement, "path": list(prefix),
+          "step": "skip", "ns": ns, "ctx": ctx}],
         project=project, timeout=timeout, prelude=prelude)
     compiles, cases_run = 1, 1
     root_case = root["cases"][0]
@@ -175,7 +182,7 @@ def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
         return {"solved": False, "reason": "the statement does not elaborate: "
                 + root_case["error"], "compiles": compiles, "nodes": 0,
                 "steps": [], "seconds": round(time.time() - t0, 1)}
-    nodes = [{"path": (), "idx": i, "state": g,
+    nodes = [{"path": tuple(prefix), "idx": i, "state": g,
               "goals": len(root_case["goals"])}
              for i, g in enumerate(root_case["goals"])]
     trace = []
@@ -195,7 +202,7 @@ def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
                 tag = "d%dn%dj%d" % (depth, k, j)
                 batch.append({"tag": tag, "statement": statement,
                               "path": path_of(node, step)[:-1], "step": step,
-                              "ns": ns})
+                              "ns": ns, "ctx": ctx})
                 plan.append((tag, node, step,
                              scores[j] if scores is not None else 0.0))
         res = steprun.run_steps(batch, project=project, timeout=timeout,
@@ -257,7 +264,7 @@ def search(statement, names=(), max_depth=MAX_DEPTH, timeout=280,
 
 
 def verify(statement, steps, project=None, timeout=280, prelude=PRELUDE,
-           ns=()):
+           ns=(), ctx=()):
     """Compile the found path as a real proof, which is the only proof."""
     body = []
     for step in steps:
@@ -268,8 +275,12 @@ def verify(statement, steps, project=None, timeout=280, prelude=PRELUDE,
     # Mathlib lemma restated; compiling it under its own name collides with the
     # import and the failure reads as a bad proof rather than a bad harness.
     decl = steprun.rename(steprun.bare_statement(statement), "claim_verified")
-    src = (prelude + head + decl + " := by\n"
-           + "\n".join(body) + "\n" + tail)
+    # The context and the namespaces travel with the statement here for the same
+    # reason they do in a probe: without them the proof is checked against a
+    # statement that only looks the same.
+    ctx_block = "section\n" + "".join(line + "\n" for line in ctx)
+    src = (prelude + ctx_block + head + decl + " := by\n"
+           + "\n".join(body) + "\n" + tail + "end\n")
     res = leancheck.compile_lean(
         src, project=project if project is not None
         else leancheck.default_project(), timeout=timeout)

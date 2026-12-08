@@ -54,6 +54,11 @@ STATEMENT = ("import Mathlib\n"
              "theorem claim (n : Nat) : "
              "Finset.sum (Finset.range n) (fun k => 2 * k + 1) = n ^ 2")
 
+#: A statement that cannot elaborate without the section it was written in,
+#: which is the whole point of carrying the context along with it.
+CTX_LINE = "variable {\u03b1 : Type} [AddCommMonoid \u03b1]"
+CTX_STATEMENT = "theorem claim (a : \u03b1) : a + 0 = a"
+
 
 def main():
     gate("a statement loses its prelude",
@@ -66,13 +71,31 @@ def main():
               "path": ["induction n"], "step": "skip"}]
     src, spans, macro_end = sr.build_file(cases)
     lines = src.splitlines()
-    gate("a span counts lines, not list elements",
-         "theorem probe_a" in lines[spans["a"][0] - 1])
-    gate("a later span is still on its declaration",
-         "theorem probe_b" in lines[spans["b"][0] - 1])
-    gate("a span ends on its own step line",
-         "STEPLOG" in lines[spans["b"][1] - 1])
+    gate("a span opens on the case's own section",
+         lines[spans["a"][0] - 1].strip() == "section")
+    gate("a span holds its own declaration",
+         any("theorem probe_b" in lines[i - 1]
+             for i in range(spans["b"][0], spans["b"][1] + 1)))
+    gate("a span covers its own log and closes the section",
+         any("STEPLOG" in lines[i - 1]
+             for i in range(spans["b"][0], spans["b"][1] + 1))
+         and lines[spans["b"][1] - 1].strip() == "end")
     gate("the header ends before the first case", macro_end < spans["a"][0])
+
+    with_ctx = [{"tag": "c", "statement": CTX_STATEMENT, "path": [],
+                 "step": "skip", "ctx": [CTX_LINE]}]
+    src_ctx, spans_ctx, _ = sr.build_file(with_ctx)
+    ctx_lines = src_ctx.splitlines()
+    lo, hi = spans_ctx["c"]
+    gate("a case carries the context it was written in",
+         any(CTX_LINE in ctx_lines[i - 1] for i in range(lo, hi + 1)))
+    body = "\n".join(ctx_lines[lo - 1:hi])
+    gate("the context sits inside a section, not at the top level",
+         body.index("section") < body.index("variable")
+         < body.index("theorem"))
+    gate("one section per case, so a universe cannot be declared twice",
+         src.count("\nsection\n") == len(cases)
+         and src.count("\nend\n") == len(cases))
 
     raw = ('STATELOG "a" n : \u2115\n'
            '\u22a2 n + 0 = n ENDSTATELOG\n'

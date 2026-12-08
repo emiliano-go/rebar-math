@@ -110,10 +110,11 @@ def bare_statement(statement):
 def build_file(cases, prelude=DEFAULT_PRELUDE):
     """One Lean file holding every case, and the line span of each.
 
-    A case is ``{"tag", "statement", "path", "step", "ns"}``: the statement to
-    prove, the tactics already applied, the one step under test, and the
-    namespaces the declaration was written in. The span is returned so a
-    diagnostic can be mapped back to the case that caused it.
+    A case is ``{"tag", "statement", "path", "step", "ns", "ctx"}``: the
+    statement to prove, the tactics already applied, the one step under test,
+    the namespaces the declaration was written in, and the ``variable`` lines
+    that were in force where it stood. The span is returned so a diagnostic can
+    be mapped back to the case that caused it.
     """
     lines = prelude.rstrip().splitlines()
     lines.extend(STEP_MACRO.strip().splitlines())
@@ -127,15 +128,37 @@ def build_file(cases, prelude=DEFAULT_PRELUDE):
         decl_lines[-1] += " := by"
         namespaces = list(case.get("ns") or ())
         start = len(lines) + 1
+        # A declaration lifted from a file may take its types from the
+        # ``variable`` block of the section it stood in, and a statement whose
+        # free names are left to the elaborator is not the statement that was
+        # cut out: ``autoImplicit`` binds them to whatever it likes.
+        #
+        # The context goes inside a section of the case's own. ``universe u``
+        # and ``variable`` are scoped by a section and not by anything else, so
+        # writing them at the top level once per case made the second case in a
+        # frontier fail with "a universe level named u has already been
+        # declared" - a batched case that closes on its own read as a failed
+        # step, and the search was charged for the harness's file.
+        lines.append("section")
+        lines.extend(case.get("ctx") or ())
         lines.extend("namespace %s" % name for name in namespaces)
         lines.extend(decl_lines)
         for step in case.get("path") or []:
-            lines.append("  " + step)
-        lines.append('  STEPLOG "%s" [%s]' % (case["tag"], case["step"]))
+            lines.extend("  " + part for part in step.splitlines())
+        # The step is emitted as a tactic and the log follows it, rather than
+        # being handed to the macro as an argument. A step is often several
+        # lines - ``constructor`` and the bullets under it, an ``induction`` and
+        # its cases - and as a macro argument only its first line was indented,
+        # so the bullets arrived at column zero and Lean called them an
+        # unexpected token instead of a tactic.
+        for part in (case.get("step") or "skip").splitlines():
+            lines.append("  " + part)
+        lines.append('  STEPLOG "%s" [skip]' % case["tag"])
         # A statement lifted from a Mathlib file only elaborates inside the
         # namespaces it was written in, and each case opens its own so one
         # case's names cannot leak into the next one's ``simp``.
         lines.extend("end %s" % name for name in reversed(namespaces))
+        lines.append("end")
         spans[case["tag"]] = (start, len(lines))
     return "\n".join(lines) + "\n", spans, macro_end
 

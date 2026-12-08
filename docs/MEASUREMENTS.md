@@ -1205,3 +1205,61 @@ carry a decision*. The next measurement that matters is not a bigger number here
 but a harder one: whether a shortlist ordered this way closes goals the ladder
 cannot, which needs a bench whose statements elaborate - and replaying a
 declaration establishes exactly that, because its own proof ran in it.
+
+## Structure: three ways the harness graded a statement nobody wrote (08/12/26)
+
+The bench this branch needs has to admit a row before it measures it, and this
+round built the admission test: replay the proof the row came from, and keep the
+row only if its last step still closes the goal from the prefix. Three defects
+surfaced, and the third had been in every batched measurement this branch made.
+
+**A multi-line step lost its indentation.** A step is often several lines -
+`constructor` and the bullets under it, an `induction` and its cases - and
+handing it to the state macro as an argument indented only its first line, so the
+bullets arrived at column zero and Lean answered `unexpected token '·'` instead
+of running a tactic. A step is now emitted as a normal tactic line and the log
+follows it. On the same sample, rows that replayed went from 2 of 6 to 6 of 10.
+
+**A universe was declared once per case.** `universe u` and `variable` are scoped
+by a section and by nothing else, so writing a declaration's context at the top
+level of a batch file failed from the second case on with `a universe level named
+uι has already been declared`. Each case now opens its own section. Before that,
+`mul_one` closed when compiled alone and failed when batched: the search was being
+charged for the harness's file.
+
+**The search gave its root the context and its children none.** `search` passed
+`ctx` to the root probe and to none of the batched candidates, so every child
+elaborated a *different* statement - the context lines gone, the free names bound
+by `autoImplicit`. This is the round-3 bench's defect one layer down, and it is
+why `mul_one` reported twenty-one candidates of which none closed while the same
+twenty-one compiled by hand closed one.
+
+### The bench, and what it says
+
+Rows are Mathlib declarations of two to six steps, admitted only if they replay,
+started one step from the end:
+
+| | control | PMI ranker |
+| --- | --- | --- |
+| rows | 20 | 20 |
+| replay (admission) | 15 | 15 |
+| true last step was a rung | 2 | 2 |
+| true last step was among the candidates | 2 | 2 |
+| closed | **4** | **4** |
+| closed by Mathlib's own step | 2 | 0 |
+| compiles per row | 2.7 | 2.7 |
+
+Four of fifteen, both arms, and the ranker's four are not the file's four: where
+it closes, it closes by a step Mathlib did not use. On fifteen rows that is a
+tie. It is also the first closure number in this branch measured only on
+statements that elaborate.
+
+The five rows that did not replay are those whose context depends on a top-level
+`instance`, which the collector deliberately will not splice: half a copied
+instance command is a syntax error, and a row lost at admission is cheaper than a
+row whose statement silently changed.
+
+Two things this does not say. Fifteen rows cannot separate four closures from
+five, which is the same power limit the choice metric had at 49 pairs. And the
+ranker was trained on this corpus, so its closures are not out-of-sample - the
+row's own file is in the training split about as often as not.
